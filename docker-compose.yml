@@ -1,0 +1,52 @@
+services:
+  backend:
+    build:
+      context: ./back_end
+      dockerfile: Dockerfile
+    container_name: spring-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - gradle-cache:/root/.gradle  # Gradle 캐시 볼륨
+    restart: unless-stopped
+    networks:
+      - app-network
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+      # 필요한 환경변수 추가 (DB 설정 등)
+
+  frontend:
+    build:
+      context: ./front_end
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    volumes:
+      # 소스 코드 볼륨 마운트 (실시간 수정을 위해)
+      - ./front_end:/app
+    environment:
+      - NODE_ENV=development
+      - VITE_HOST=0.0.0.0  # Vite 호스트 설정
+    stdin_open: true
+    tty: true
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+
+volumes:
+  gradle-cache:  # 도커 관리 볼륨 정의
+  redis_data:
+
+networks:
+  app-network:
+    driver: bridge

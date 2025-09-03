@@ -1,0 +1,199 @@
+services:
+  backend1:
+    image: rabent0207/matching-ssafy-backend:latest  # build 대신 image
+    depends_on:
+      - postgres
+    container_name: spring-backend1
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    env_file:
+      - .env
+    volumes:
+      - gradle-cache:/root/.gradle
+    restart: always
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  backend2:
+    image: rabent0207/matching-ssafy-backend:latest  # build 대신 image
+    depends_on:
+      - postgres
+    container_name: spring-backend2
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    env_file:
+      - .env
+    volumes:
+      - gradle-cache:/root/.gradle
+    restart: always
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  backend3:
+    image: rabent0207/matching-ssafy-backend:latest  # build 대신 image
+    depends_on:
+      - postgres
+    container_name: spring-backend3
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    env_file:
+      - .env
+    volumes:
+      - gradle-cache:/root/.gradle
+    restart: always
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    image: rabent0207/matching-ssafy-frontend:latest  # build 대신 image
+    container_name: react-frontend
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./ssl:/etc/ssl:ro  # 읽기 전용으로 마운트
+    depends_on:
+      backend1:
+        condition: service_healthy
+      backend2:
+        condition: service_healthy
+      backend3:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  postgres:
+    image: postgres:15
+    container_name: team_search_db  // 서버
+    environment:
+      - POSTGRES_DB=mydb         // 데이터베이스
+      - POSTGRES_USER=postgres           // 사용자이름
+      - POSTGRES_PASSWORD=my_password  // 비밀번호
+    ports:
+      - "5432:5432"  # 호스트에서 접근용
+    volumes:
+      - /home/ubuntu/Deploy/postgres:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter
+    environment:
+      DATA_SOURCE_NAME: postgresql://postgres:my_password@postgresql:5432/mydb?sslmode=disable
+    networks:
+      - app-network
+
+  adminer:
+    image: adminer
+    ports:
+      - "8084:8080"
+    depends_on:
+      - postgres
+    networks:
+      - app-network
+
+  jenkins:
+    image: jenkins/jenkins:lts
+    ports:
+      - "18080:8080"
+    volumes:
+      - /home/user/jenkins_home:/var/jenkins_home  # 영구 저장
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - app-network
+
+  sonarqube:
+    image: sonarqube:community
+    ports:
+      - "9000:9000"
+    environment:
+        - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data      # 영구 저장
+      - sonarqube_logs:/opt/sonarqube/logs      # 로그 저장
+      - sonarqube_extensions:/opt/sonarqube/extensions  # 플러그인 저장
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./alerts.yml:/etc/prometheus/alerts.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--web.enable-admin-api'
+    networks:
+      - app-network
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - app-network
+    depends_on:
+      - prometheus
+
+
+volumes:
+  gradle-cache:  # 도커 관리 볼륨 정의
+  prometheus_data:
+  grafana_data:
+
+networks:
+  app-network:
+    driver: bridge

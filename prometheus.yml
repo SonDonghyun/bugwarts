@@ -1,0 +1,28 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# 알람 규칙 파일
+rule_files:
+  - "alerts.yml"
+
+# 스크랩 설정
+scrape_configs:
+  # Spring Boot 애플리케이션 메트릭
+  - job_name: 'spring-apps'
+    static_configs:
+      - targets:
+          - 'spring-backend1:8080'
+          - 'spring-backend2:8080'
+          - 'spring-backend3:8080'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 5s
+
+  # Prometheus 자체 메트릭
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'postgres'
+    static_configs:
+      - targets: [ 'postgres-exporter:9187' ]
