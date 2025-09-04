@@ -9,3 +9,10 @@ docker compose 파일을 배포용, 로컬에서 테스트 할 때 사용할 용
 가장 좋은 방법 같긴 하지만 저는 포트폴리오를 만들고 새로운걸 배워야 하는 교육생 입장이기도 하다고 생각합니다.  
 컨설턴트님은 우리는 프로젝트를 하러 온 것이다, 공부하러 온 것이 아니다 라고 말씀하셨는데 k8s, msa, kafka 같은 얼토당토 않는 오버엔지니어링이 아니라면 이러한 새로운 기술적 도전을 프로젝트에 녹여내는 것이
 괜찮을 지 좀 궁금합니다.
+
+2025-09-04  
+오늘은 spring initializer로 백엔드 프로젝트를 생성하고 백엔드 팀원들과 사용할 기술 스택에 대해 논의했습니다. 그리고 앞으로 있을 개발을 위해 어제 만든 docker compose  
+파일과 설정들을 토대로 Spring과 Redis, PostgreSQL, Prometheus, Grafana를 Docker에 띄워 통합하고 연결이 잘 된 것을 메트릭으로 확인했습니다.  
+배포 환경이 아닌데 redis 등을 local 환경의 docker compose에 통합하는 것이 맞을까 생각했지만 배포 환경과 비슷한 환경에서 테스트하고 저 또한 PromQL을 연습하기 위해  
+통합하는 것이 맞다고 생각했습니다. 백엔드 팀원들에게는 Prometheus, Grafana가 빠진 기본 docker compose 파일을 사용하게 하고, 저는 docker-compose.metric  
+파일로 Grafana의 Dashboard 생성과 PromQL을 서버를 지급받기 전까지 연습해 볼 예정입니다.
