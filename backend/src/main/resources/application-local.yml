@@ -1,7 +1,7 @@
 spring:
   data:
     redis:
-      host: redis  # Docker 환경에서는 서비스명
+      host: host.docker.internal
       port: 6379
       timeout: 2000ms
       lettuce:
@@ -24,7 +24,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create-drop  # 개발시에만, 운영에서는 validate
+      ddl-auto: create-drop
     show-sql: true
     properties:
       hibernate:
@@ -34,7 +34,7 @@ spring:
 
   sql:
     init:
-      mode: always  # data.sql 실행하려면
+      mode: always
 
 logging:
   level:

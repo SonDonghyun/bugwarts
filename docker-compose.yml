@@ -44,7 +44,7 @@ services:
       - app-network
 
 volumes:
-  gradle-cache:  # 도커 관리 볼륨 정의
+  gradle-cache:
   redis_data:
 
 networks:
