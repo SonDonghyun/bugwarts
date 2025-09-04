@@ -1,0 +1,56 @@
+spring:
+  data:
+    redis:
+      host: redis  # Docker 환경에서는 서비스명
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+    cache:
+      type: redis
+      redis:
+        time-to-live: 600000  # 10분 (밀리초)
+
+  datasource:
+    url: jdbc:postgresql://postgres:5432/mydb
+    username: postgres
+    password: my_password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop  # 개발시에만, 운영에서는 validate
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    defer-datasource-initialization: true
+
+  sql:
+    init:
+      mode: always  # data.sql 실행하려면
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  health:
+    redis:
+      enabled: true
+    db:
+      enabled: true
