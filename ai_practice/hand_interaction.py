@@ -9,29 +9,19 @@ GestureRecognizerOptions = mp.tasks.vision.GestureRecognizerOptions
 VisionRunningMode = mp.tasks.vision.RunningMode
 ClassifierOptions = mp.tasks.components.processors.ClassifierOptions
 
-# --- 전환 설정 ---
-TARGET_FROM = "Closed_Fist"
-TARGET_TO   = "Open_Palm"
-
 # 스무딩(다수결) + 디바운스(연속 프레임) + 쿨다운
 SMOOTH_WINDOW   = 5     # 최근 N프레임 다수결
 DEBOUNCE_FRAMES = 3     # FROM/TO 각각 최소 연속 프레임 수
 COOLDOWN_SEC    = 0.3   # 트리거 후 재발동 대기시간 (원치 않으면 0)
 
-ALLOWLIST = [TARGET_FROM, TARGET_TO]
-
 options = GestureRecognizerOptions(
     base_options=BaseOptions(model_asset_path="gesture_recognizer.task"),
     running_mode=VisionRunningMode.VIDEO,
-    num_hands=1,
+    num_hands=2,
     canned_gesture_classifier_options=ClassifierOptions(
         score_threshold=0.6,
-        max_results=1,
-        category_allowlist=ALLOWLIST,
-    ),
-    min_hand_detection_confidence=0.5,
-    min_hand_presence_confidence=0.5,
-    min_tracking_confidence=0.5,
+        max_results=2,
+    )
 )
 
 # --- 스무딩 ---
@@ -78,7 +68,7 @@ with GestureRecognizer.create_from_options(options) as recognizer:
         # --- 상태 머신 ---
         if state == "WAIT_FROM":
             # FROM이 연속 DEBOUNCE_FRAMES 프레임 나오면 'FROM 준비 완료'
-            if smoothed == TARGET_FROM:
+            if smoothed == "Closed_Fist":
                 from_cnt += 1
             elif smoothed is not None:
                 from_cnt = 0
@@ -90,9 +80,9 @@ with GestureRecognizer.create_from_options(options) as recognizer:
 
         elif state == "WAIT_TO":
             # TO가 연속 DEBOUNCE_FRAMES 프레임 나오면 트리거
-            if smoothed == TARGET_TO:
+            if smoothed == "Open_Palm":
                 to_cnt += 1
-            elif smoothed == TARGET_FROM:
+            elif smoothed == "Closed_Fist":
                 # 다시 FROM으로 충분히 돌아가면 카운터 리셋(뒤로 가는 느낌)
                 to_cnt = 0
             # None은 그대로 카운터 유지
