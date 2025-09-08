@@ -1,48 +1,4 @@
 services:
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: spring-backend
-    ports:
-      - "8080:8080"
-    volumes:
-      - gradle-cache:/root/.gradle  # Gradle 캐시 볼륨
-    restart: unless-stopped
-    depends_on:
-      - postgres
-      - redis
-    networks:
-      - app-network
-    environment:
-      - SPRING_PROFILES_ACTIVE=local
-      # 필요한 환경변수 추가 (DB 설정 등)
-
-  redis:
-    image: redis:7-alpine
-    container_name: redis
-    ports:
-      - "6379:6379"
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    networks:
-      - app-network
-
-  postgres:
-    image: postgres:15
-    container_name: postgres
-    environment:
-      - POSTGRES_DB=mydb
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=my_password
-    ports:
-      - "5432:5432"  # 호스트에서 접근용
-    volumes:
-      - /home/ubuntu/Deploy/postgres:/var/lib/postgresql/data
-    networks:
-      - app-network
-
   postgres-exporter:
     image: prometheuscommunity/postgres-exporter
     ports:
@@ -50,7 +6,7 @@ services:
     environment:
       DATA_SOURCE_NAME: postgresql://postgres:my_password@postgres:5432/mydb?sslmode=disable
     networks:
-      - app-network
+      - monitoring
     depends_on:
       - postgres
 
@@ -63,7 +19,7 @@ services:
       - /sys:/host/sys:ro
       - /:/rootfs:ro
     networks:
-      - app-network
+      - monitoring
 
   # Prometheus
   prometheus:
@@ -83,9 +39,8 @@ services:
       - '--web.enable-lifecycle'
       - '--web.enable-admin-api'
     networks:
-      - app-network
+      - monitoring
     depends_on:
-      - backend
       - postgres-exporter
       - node-exporter
 
@@ -103,7 +58,7 @@ services:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning
     networks:
-      - app-network
+      - monitoring
     depends_on:
       - prometheus
 
@@ -115,7 +70,7 @@ services:
     volumes:
       - ./loki-config.yml:/etc/loki/local-config.yaml
     networks:
-      - app-network
+      - monitoring
 
     # Promtail - 로그 수집 에이전트
   promtail:
@@ -127,18 +82,41 @@ services:
       - ./promtail-config.yml:/etc/promtail/config.yml
     command: -config.file=/etc/promtail/config.yml
     networks:
-      - app-network
+      - monitoring
+
+  jenkins:
+    image: jenkins/jenkins:lts
+    ports:
+      - "8084:8080"
+    volumes:
+      - /home/user/jenkins_home:/var/jenkins_home  # 영구 저장
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - monitoring
+
+  sonarqube:
+    image: sonarqube:community
+    ports:
+      - "9000:9000"
+    environment:
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data      # 영구 저장
+      - sonarqube_logs:/opt/sonarqube/logs      # 로그 저장
+      - sonarqube_extensions:/opt/sonarqube/extensions  # 플러그인 저장
+    networks:
+      - monitoring
 
 
 
 volumes:
   gradle-cache:
-  redis_data:
   prometheus_data:
   grafana_data:
 
 
 networks:
-  app-network:
-    driver: bridge
+  monitoring:
+    name: monitoring_network
+    external: false
 
