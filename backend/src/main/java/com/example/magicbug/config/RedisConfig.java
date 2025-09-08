@@ -23,7 +23,8 @@ public class RedisConfig {
     @Bean
     public RedisConnectionFactory redisConnectionFactory() {
         RedisStandaloneConfiguration redisStandaloneConfiguration = new RedisStandaloneConfiguration();
-        redisStandaloneConfiguration.setHostName("host.docker.internal");
+        redisStandaloneConfiguration.setHostName("redis");
+        redisStandaloneConfiguration.setPassword("magicredis");
         LettuceConnectionFactory factory = new LettuceConnectionFactory(redisStandaloneConfiguration);
         return factory;
     }

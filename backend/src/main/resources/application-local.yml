@@ -3,9 +3,10 @@ spring:
     name: magicbug
   data:
     redis:
-      host: host.docker.internal
+      host: redis
       port: 6379
       timeout: 2000ms
+      password: magicredis
       lettuce:
         pool:
           max-active: 8
