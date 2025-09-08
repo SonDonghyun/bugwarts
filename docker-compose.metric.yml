@@ -54,6 +54,17 @@ services:
     depends_on:
       - postgres
 
+  node-exporter:
+    image: prom/node-exporter:latest
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    networks:
+      - app-network
+
   # Prometheus
   prometheus:
     image: prom/prometheus:latest
@@ -75,6 +86,8 @@ services:
       - app-network
     depends_on:
       - backend
+      - postgres-exporter
+      - node-exporter
 
   # Grafana
   grafana:
@@ -93,6 +106,28 @@ services:
       - app-network
     depends_on:
       - prometheus
+
+  loki:
+    image: grafana/loki:2.9.0
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./loki-config.yml:/etc/loki/local-config.yaml
+    networks:
+      - app-network
+
+    # Promtail - 로그 수집 에이전트
+  promtail:
+    image: grafana/promtail:2.9.0
+    volumes:
+      - /var/log:/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./promtail-config.yml:/etc/promtail/config.yml
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      - app-network
 
 
 
