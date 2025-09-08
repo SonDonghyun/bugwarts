@@ -1,36 +1,25 @@
 services:
   backend:
-    build:
-      context: ./back_end
-      dockerfile: Dockerfile
-    container_name: spring-backend
+    image: rabent0207/matching-ssafy-backend:latest  # build 대신 image
+    depends_on:
+      - postgres
     ports:
       - "8080:8080"
-    volumes:
-      - gradle-cache:/root/.gradle  # Gradle 캐시 볼륨
-    restart: unless-stopped
-    networks:
-      - app-network
+    container_name: spring-backend
     environment:
       - SPRING_PROFILES_ACTIVE=local
-      # 필요한 환경변수 추가 (DB 설정 등)
-
-  frontend:
-    build:
-      context: ./front_end
-      dockerfile: Dockerfile
-    ports:
-      - "80:80"
     volumes:
-      # 소스 코드 볼륨 마운트 (실시간 수정을 위해)
-      - ./front_end:/app
-    environment:
-      - NODE_ENV=development
-      - VITE_HOST=0.0.0.0  # Vite 호스트 설정
-    stdin_open: true
-    tty: true
+      - gradle-cache:/root/.gradle
+    restart: always
     networks:
-      - app-network
+      - monitoring
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
 
   redis:
     image: redis:7-alpine
@@ -41,12 +30,25 @@ services:
     volumes:
       - redis_data:/data
     networks:
-      - app-network
+      - monitoring
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      - POSTGRES_DB=mydb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=my_password
+    ports:
+      - "5432:5432"  # 호스트에서 접근용
+    volumes:
+      - /home/ubuntu/Deploy/postgres:/var/lib/postgresql/data
+    networks:
+      - monitoring
 
 volumes:
-  gradle-cache:  # 도커 관리 볼륨 정의
+  gradle-cache:
   redis_data:
 
 networks:
-  app-network:
-    driver: bridge
+  monitoring:

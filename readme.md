@@ -15,4 +15,15 @@ docker compose 파일을 배포용, 로컬에서 테스트 할 때 사용할 용
 파일과 설정들을 토대로 Spring과 Redis, PostgreSQL, Prometheus, Grafana를 Docker에 띄워 통합하고 연결이 잘 된 것을 메트릭으로 확인했습니다.  
 배포 환경이 아닌데 redis 등을 local 환경의 docker compose에 통합하는 것이 맞을까 생각했지만 배포 환경과 비슷한 환경에서 테스트하고 저 또한 PromQL을 연습하기 위해  
 통합하는 것이 맞다고 생각했습니다. 백엔드 팀원들에게는 Prometheus, Grafana가 빠진 기본 docker compose 파일을 사용하게 하고, 저는 docker-compose.metric  
-파일로 Grafana의 Dashboard 생성과 PromQL을 서버를 지급받기 전까지 연습해 볼 예정입니다.
+파일로 Grafana의 Dashboard 생성과 PromQL을 서버를 지급받기 전까지 연습해 볼 예정입니다.  
+
+2025-09-08  
+오늘은 서버가 배포되어 로컬에서 시험하던 grafana의 대쉬보드 구축을 서버 환경으로 마이그레이션 했습니다. 대쉬보드는 이후의 성능 튜닝을 위해  
+JVM, HTTP 응답률과 에러율 등을 확인하기 위한 Spring, 서버가 현재 인프라와 앱을 포함해서 어느 정도의 부하를 견디는 지 볼 수 있는 node exporter,  
+추후 db에서 slow query 등을 확인하기 위한 postgreSQL 이렇게 4가지를 구성했습니다.  
+그 과정에서 docker 환경에선 log를 확인하기가 불편한데, 그 부분을 grafana에서 한 눈에 로그를 볼 수 있게 함으로써 해결하는 loki의 존재를 알게 되었습니다.  
+반드시 필요한 부분이라 느껴져 관련 설정을 끝내고 grafana와 연동할 수 있었습니다. 서버 상에서 대쉬보드가 로컬과 같이 잘 작동하는 것을 확인했고,  
+Jenkins도 기본 설정을 끝내고 기본적인 CI 파이프라인까지는 구축을 끝낼 수 있었습니다. 그 과정에서 docker compose를 한번 켜지면 계속 구동되는 docker-compose.infra와  
+CD가 될 때마다 계속해서 restart되는 백엔드, 프론트엔드 부분이 담긴 docker-compose로 분리하고 같은 docker 네트워크를 사용하도록 설정했습니다.  
+개인적으로 이런 메트릭을 띄우는 것 자체는 아무나 할 수 있는 일이지만 메트릭을 해석하고, 문제점을 찾아내는 능력이 진짜 역량이라 생각되어 이제부터는  
+메트릭의 각 부분을 분석하고 의미를 해석하는 것을 공부할 예정입니다. 
