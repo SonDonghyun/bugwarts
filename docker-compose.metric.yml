@@ -130,7 +130,6 @@ services:
       - app-network
 
 
-
 volumes:
   gradle-cache:
   redis_data:
