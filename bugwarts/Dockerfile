@@ -1,6 +1,6 @@
 # 멀티 스테이지 빌드
 # Stage 1: React 앱 빌드
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 # 작업 디렉터리 설정
 WORKDIR /app
