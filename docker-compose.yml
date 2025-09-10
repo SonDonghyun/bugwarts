@@ -3,6 +3,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    image: rabent0207/matching-ssafy-backend:latest
     container_name: spring-backend
     ports:
       - "8080:8080"
