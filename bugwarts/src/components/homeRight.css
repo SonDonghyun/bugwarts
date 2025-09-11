@@ -1,0 +1,92 @@
+/* .content {
+    position: fixed;
+    background: #fff;
+    margin-left: 18%;
+    height: 90%;
+
+} */  
+
+.board {
+  margin-left: 5%;        /* 사이드바 폭만큼 띄우기 */
+  margin-bottom: 3%;
+  margin-top: 3%;
+  display: grid;
+  grid-template-columns: 600px 520px; /* 좌/우 폭 */
+  grid-auto-rows: minmax(230px, auto);
+  row-gap: 24px;
+  column-gap: 40px;   
+  align-content: start;
+  /* grid-template-rows: repeat(2fr, 1fr); */
+  /* grid-template-rows: 30% 80%; */
+  /* grid-template-columns: 33.33% 66.67%; */
+}
+
+.board__cell { display: grid; place-items: center; }
+
+
+/* 위치 지정 */
+.area.titles  { 
+    grid-column: 1; 
+    grid-row: 1; 
+}
+.area.books { grid-column: 1; grid-row: 2; }
+.area.doll { 
+    grid-column: 2; 
+    grid-row: 1 / span 2; 
+    margin-left: 90px;
+    width: 94%;}
+
+.right-grid {
+  display: grid;
+  grid-template-rows: 64px 1fr;   /* ↑ 검색 영역 높이 */
+  row-gap: 16px;                  /* 검색과 카드 사이 간격 */
+}
+
+.search-wrap {
+    display: grid;
+    place-items: center;
+}
+
+.search-pill {
+    width: 80%;
+    height: 56px;
+    padding: 6px 10px;
+    margin-left: 10%;
+    border-radius: 999px;
+    background: #e31646;
+    display: flex;
+    align-items: center;
+    columns: #fff;
+}
+
+.search-ico {
+    font-size: center;
+    color: #fff;
+}
+.search-pill input {
+  flex: 1; height: 44px;
+  border: 3px dashed #fff;
+  border-radius: 999px;
+  padding: 0 14px;
+  background: #fff; outline: none;
+}
+
+.right-card {
+  height: 445px;                  /* ← 원하는 높이로 조절 */
+  align-self: start;              /* 행 전체를 안 채우고 위로 정렬 */
+  padding: 20px;
+}
+
+/* 안쪽 공용 도우미 */
+.card-title { font-weight: 700; font-size: 20px; color: #3b2f15; }
+.title-white { color: #fff; font-size: 28px; margin: 0 0 16px; }
+.row { display: flex; gap: 24px; align-items: center; }
+.stat { font-size: 28px; color: #111; }
+.cover { width: 260px; height: 200px; border-radius: 12px; overflow: hidden; }
+.placeholder {
+  width: 100%; height: 100%;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,0.2); color: #222; font-weight: 700;
+}
+.fit { width: 100%; height: 100%; object-fit: cover; }
+

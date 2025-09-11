@@ -1,0 +1,23 @@
+/* src/components/sideBar.css */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 30px;               /* 좌측 여백 */
+  /* border: 1px solid; */
+  height: 90vh;            /* 전체 화면 높이 */
+  width: 140px;             /* 사이드바 너비 */
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);  /* 1/4씩 */
+  align-items: center;
+  z-index: 3;
+}
+
+.sidebar__cell { display: grid; place-items: center; }
+
+.sb-icon { 
+    width: var(--icon-size, 80px); 
+    height: var(--icon-size, 80px); 
+    object-fit: contain; 
+    margin-bottom: 6px; }
+.sb-label { font-weight: 800; font-size: 18px; line-height: 1; }
+.sb-label--up { transform: translateY(-6px); } /* 원하는 만큼 조정해랑 */
