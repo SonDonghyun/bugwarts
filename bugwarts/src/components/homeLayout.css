@@ -1,0 +1,30 @@
+.home-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+}
+
+.side {
+  width: 37vh;
+  height: 100%;
+  align-items: center;
+  /* align-content: center; */
+}
+
+.bar {
+  margin-left: 19%;
+  margin-top: 3%;
+}
+
+
+.home-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}

@@ -1,6 +1,8 @@
 .hR-container {
   display: flex;
-  width: 100%;
+  width: 95%;
+  height: 80%;
+  margin-bottom: 4%;
   padding: 2% 0 2% 0px;
   gap: 35px;
 }

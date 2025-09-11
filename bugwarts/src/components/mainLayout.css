@@ -1,0 +1,54 @@
+.main-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* .sidebar {
+  width: 13%;
+  height: 100%;
+} */
+
+.side {
+  width: 37vh;
+  height: 100%;
+  align-items: center;
+  /* align-content: center; */
+}
+
+.bar {
+  margin-left: 19%;
+  margin-top: 3%;
+}
+
+
+
+
+.main-content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+
+}
+
+.card-warpper {
+  width: 85%;
+  height: 70%;
+  position: absolute; 
+  
+}
+
+.yellow-card-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+
