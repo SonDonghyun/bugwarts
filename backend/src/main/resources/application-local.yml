@@ -27,7 +27,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
@@ -38,6 +38,19 @@ spring:
   sql:
     init:
       mode: always
+
+  cloud:
+    aws:
+      s3:
+        bucket: magicbug
+        presigned-url-expiration: ${AWS_S3_PRESIGNED_EXPIRATION}
+      region:
+        static: ap-northeast-2
+      stack:
+        auto: false
+      credentials:
+        accessKey: ${AWS_ACCESS_KEY_ID}
+        secretKey: ${AWS_SECRET_ACCESS_KEY}
 
 logging:
   file:
