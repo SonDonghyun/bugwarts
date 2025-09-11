@@ -20,6 +20,15 @@
   flex: 1 0 0;
 }
 
+.board {
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+}
+
 .hR-Right {
   /* border: 1px solid black; */
   display: flex;
@@ -37,4 +46,9 @@
 .hR-Right-Card {
   flex: 5 0 0;
   width: 96%;
+}
+
+.homeChar {
+  width: 100%;
+  height: 100%;
 }

@@ -1,0 +1,13 @@
+.PinkCircle-container {
+  width: 45px; /* 원 크기 */
+  height: 45px;
+  border-radius: 50%; /* 완전한 원 */
+  background: linear-gradient(
+    to bottom,
+    #ffdbf8 0%,
+    /* 위쪽 밝은 분홍 (FEB0EE보다 밝게) */ #feb0ee 50%,
+    /* 중간 기본색 */ #d18ac3 100% /* 아래쪽 진한 분홍 (FEB0EE보다 어둡게) */
+  );
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2), 4px 4px 8px rgba(0, 0, 0, 0.2),
+    2px 2px 1px rgba(0, 0, 0, 0.15), 8px 8px 16px rgba(0, 0, 0, 0.1);
+}
