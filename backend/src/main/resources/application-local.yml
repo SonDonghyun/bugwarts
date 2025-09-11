@@ -56,17 +56,6 @@ spring:
   sql:
     init:
       mode: always
-jwt:
-  auth:
-    iss: ${JWT_ISSUER}
-  access:
-    secret: ${JWT_ACCESS_SECRET}
-    expiration: ${JWT_ACCESS_EXPIRATION}
-    aud: ${JWT_ACCESS_AUDIENCE}
-  refresh:
-    secret: ${JWT_REFRESH_SECRET}
-    expiration: ${JWT_REFRESH_EXPIRATION}
-    aud: ${JWT_REFRESH_AUDIENCE}
 
   cloud:
     aws:
@@ -80,6 +69,18 @@ jwt:
       credentials:
         accessKey: ${AWS_ACCESS_KEY_ID}
         secretKey: ${AWS_SECRET_ACCESS_KEY}
+
+jwt:
+  auth:
+    iss: ${JWT_ISSUER}
+  access:
+    secret: ${JWT_ACCESS_SECRET}
+    expiration: ${JWT_ACCESS_EXPIRATION}
+    aud: ${JWT_ACCESS_AUDIENCE}
+  refresh:
+    secret: ${JWT_REFRESH_SECRET}
+    expiration: ${JWT_REFRESH_EXPIRATION}
+    aud: ${JWT_REFRESH_AUDIENCE}
 
 logging:
   file:
