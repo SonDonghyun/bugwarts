@@ -1,15 +1,13 @@
-import "../index.css";
-import Home from "../components/homeRight";
-import SideBar from "../components/sideBar";
-// import '../App.css';
-
+import './homePage.css';
+import SideBar from '../components/sideBar';
+import HomeRight from '../components/homeRight';
 
 function homePage() {
   return (
-    <>
+    <div className="homePage">
       <SideBar />
-      <Home />
-    </>
+      <HomeRight />
+    </div>
   );
 }
 

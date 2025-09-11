@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'BinggraeMelona';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/BinggraeMelona.woff')
+    format('woff');
+  font-weight: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BinggraeMelona';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/BinggraeMelona-Bold.woff')
+    format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
