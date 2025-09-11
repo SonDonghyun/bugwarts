@@ -1,10 +1,11 @@
-import DottedCard from "../components/dottedCard";
-import "./homePage.css";
+import DottedCard from "./dottedCard";
+import "./homeRight.css";
 
 export default function HomeBoard() {
   return (
 
     <section className="board">
+
       {/* 예시 레이아웃 — 필요에 맞게 수정 */}
       <div className="area titles">
         <DottedCard width="100%" height="300px" bgColor="#FFD028" borderColor="#FF7A1A">
@@ -17,6 +18,7 @@ export default function HomeBoard() {
           <h2 className="title-white">내가 읽은 책</h2>
         </DottedCard>
       </div>
+
       
       <div className="area doll">
          <div className="right-grid">

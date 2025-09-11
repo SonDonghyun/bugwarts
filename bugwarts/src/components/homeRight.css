@@ -7,17 +7,22 @@
 } */  
 
 .board {
-  margin-left: 20%;        /* 사이드바 폭만큼 띄우기 */
+  margin-left: 5%;        /* 사이드바 폭만큼 띄우기 */
   margin-bottom: 3%;
   margin-top: 3%;
-  /* padding: 30px; */
   display: grid;
   grid-template-columns: 600px 520px; /* 좌/우 폭 */
   grid-auto-rows: minmax(230px, auto);
   row-gap: 24px;
   column-gap: 40px;   
   align-content: start;
+  /* grid-template-rows: repeat(2fr, 1fr); */
+  /* grid-template-rows: 30% 80%; */
+  /* grid-template-columns: 33.33% 66.67%; */
 }
+
+.board__cell { display: grid; place-items: center; }
+
 
 /* 위치 지정 */
 .area.titles  { 
@@ -28,7 +33,7 @@
 .area.doll { 
     grid-column: 2; 
     grid-row: 1 / span 2; 
-    margin-left: 130px;
+    margin-left: 90px;
     width: 94%;}
 
 .right-grid {
@@ -37,7 +42,7 @@
   row-gap: 16px;                  /* 검색과 카드 사이 간격 */
 }
 
-.search-warp {
+.search-wrap {
     display: grid;
     place-items: center;
 }
