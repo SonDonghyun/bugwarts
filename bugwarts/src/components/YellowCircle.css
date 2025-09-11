@@ -1,0 +1,8 @@
+.YellowCircle-container {
+  width: 45px; /* 원 크기 */
+  height: 45px;
+  border-radius: 100px; /* 완전한 원 */
+  background: linear-gradient(to bottom, #f4f5b3 0%, #eaeb13 50%, #c1c210 100%);
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2), 4px 4px 8px rgba(0, 0, 0, 0.2),
+    2px 2px 1px rgba(0, 0, 0, 0.15), 8px 8px 16px rgba(0, 0, 0, 0.1);
+}

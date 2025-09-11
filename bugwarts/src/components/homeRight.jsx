@@ -1,6 +1,9 @@
 import './homeRight.css';
 import DottedCard from './dottedCard.jsx';
 import SearchBox from './searchBox.jsx';
+import Board from './board.jsx';
+import HomeMyLibrary from './HomeMyLibrary.jsx';
+import HomeChar from './HomeChar.jsx';
 
 function homeRight() {
   return (
@@ -12,7 +15,11 @@ function homeRight() {
             height={'94%'}
             bgColor={'#FFDA0E'}
             borderColor={'#DC0527'}
-          ></DottedCard>
+          >
+            <div className="board">
+              <Board />
+            </div>
+          </DottedCard>
         </div>
         <div className="hR-Left-Bottom">
           <DottedCard
@@ -20,7 +27,9 @@ function homeRight() {
             height={'91%'}
             bgColor={'#023F86'}
             borderColor={'#FFFFFF'}
-          ></DottedCard>
+          >
+            <HomeMyLibrary />
+          </DottedCard>
         </div>
       </div>
 
@@ -34,7 +43,11 @@ function homeRight() {
             height={'95%'}
             bgColor={'#F9E4B7'}
             borderColor={'#ED6F00'}
-          ></DottedCard>
+          >
+            <div className="homeChar">
+              <HomeChar />
+            </div>
+          </DottedCard>
         </div>
       </div>
     </div>
