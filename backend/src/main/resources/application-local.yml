@@ -36,16 +36,6 @@ spring:
             token-uri: https://kauth.kakao.com/oauth/token
             user-info-uri: https://kapi.kakao.com/v2/user/me
             user-name-attribute: id
-    auth:
-      iss: ${JWT_ISSUER}
-      aud: ${JWT_AUDIENCE}
-    jwt:
-      access:
-        secret: ${JWT_ACCESS_SECRET}
-        expiration: ${JWT_ACCESS_EXPIRATION}
-      refresh:
-        secret: ${JWT_REFRESH_SECRET}
-        expiration: ${JWT_REFRESH_EXPIRATION}
 
   datasource:
     url: jdbc:postgresql://postgres:5432/mydb
@@ -66,6 +56,17 @@ spring:
   sql:
     init:
       mode: always
+jwt:
+  auth:
+    iss: ${JWT_ISSUER}
+  access:
+    secret: ${JWT_ACCESS_SECRET}
+    expiration: ${JWT_ACCESS_EXPIRATION}
+    aud: ${JWT_ACCESS_AUDIENCE}
+  refresh:
+    secret: ${JWT_REFRESH_SECRET}
+    expiration: ${JWT_REFRESH_EXPIRATION}
+    aud: ${JWT_REFRESH_AUDIENCE}
 
   cloud:
     aws:
