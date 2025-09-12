@@ -40,7 +40,7 @@ INSERT INTO page (id, page_number, content) VALUES
 
 -- Page-AAC 관계 데이터 (JPA가 생성한 중간 테이블명에 맞춤)
 -- 테이블명이 page_aac 또는 page_aacs일 수 있음 (JPA 설정에 따라)
-INSERT INTO page_aac (page_id, aac_id) VALUES
+INSERT INTO aacs (page_id, aac_id) VALUES
 -- 페이지 1: 안녕, 감사
 (1, 1), (1, 2),
 -- 페이지 2: 감사, 도움
