@@ -19,5 +19,10 @@ class S3Controller {
     public String getDownloadUrl(@RequestParam String fileName) {
         return s3Service.generateDownloadUrl(fileName);
     }
+
+    @GetMapping("/presigned/upload")
+    public String getUploadUrl(@RequestParam String fileName, @RequestParam String contentType) {
+        return s3Service.generateUploadUrl(fileName, contentType);
+    }
 }
 
