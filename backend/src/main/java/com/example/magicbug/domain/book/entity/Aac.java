@@ -1,13 +1,13 @@
 package com.example.magicbug.domain.book.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -27,4 +27,8 @@ public class Aac {
     @Column(nullable = false)
     @Comment("AAC URL")
     private String url;
+
+    @ManyToMany(mappedBy = "aacs", fetch = FetchType.LAZY)
+    private Set<Page> pages = new HashSet<>();
+
 }
