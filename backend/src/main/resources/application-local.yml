@@ -37,7 +37,8 @@ spring:
 
   sql:
     init:
-      mode: always
+      mode: always  # 또는 embedded
+      data-locations: classpath:data.sql
 
   cloud:
     aws:
