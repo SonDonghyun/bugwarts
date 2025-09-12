@@ -9,7 +9,7 @@ from collections import deque
 # 설정 (여기서 class_num만 바꾸세요)
 # =========================
 gesture = {0: 'run', 1: 'search', 2: 'greet', 3: 'cold', 4: 'bored'}
-class_num = 3                     # <<== 수집할 클래스 선택
+class_num = 2                     # <<== 수집할 클래스 선택
 SEQ_LEN   = 45                    # 시퀀스 길이(프레임 수, 1.5초@30fps)
 STRIDE    = 5                     # 시퀀스 추출 간격(1이면 매 프레임, 5면 5프레임마다)
 SAVE_DIR  = '../main_data'
@@ -138,7 +138,7 @@ cap = cv2.VideoCapture(0)
 
 FEATURE_DIM = 36
 # 기존 스타일처럼 default_array 누적(첫 행은 더미)
-default_array = np.zeros((1, SEQ_LEN * FEATURE_DIM), dtype=np.float32)
+default_array = np.zeros((1, SEQ_LEN * FEATURE_DIM + 1), dtype=np.float32)
 seq_buffer = deque(maxlen=SEQ_LEN)
 frame_count = 0
 
@@ -171,8 +171,9 @@ with mp_holistic.Holistic(
         # 시퀀스가 가득 찼고, STRIDE 간격이 맞으면 1 샘플로 저장
         if len(seq_buffer) == SEQ_LEN and (frame_count % STRIDE == 0):
             sample = np.stack(list(seq_buffer), axis=0)     # (T,F)
-            row    = sample.reshape(-1).astype(np.float32)  # (T*F,)
-            default_array = np.vstack((default_array, row[None, :]))
+            row = sample.reshape(-1).astype(np.float32)  # (T*F,)
+            row_with_label = np.concatenate([row, [float(class_num)]], dtype=np.float32)
+            default_array = np.vstack((default_array, row_with_label[None, :]))
 
         # 미리보기(선택)
         if DRAW_PREVIEW:
