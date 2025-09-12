@@ -12,7 +12,7 @@ import org.hibernate.annotations.Comment;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Comment("회원")
-public class UserEntity {
+public class Users {
 
     @Id
     @Comment("회원 아이디")
