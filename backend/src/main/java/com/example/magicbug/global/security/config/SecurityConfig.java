@@ -4,6 +4,7 @@ import com.example.magicbug.global.security.oauth2.handler.OIDCLoginSuccessHandl
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -31,20 +32,24 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/actuator/**").permitAll()
                 .requestMatchers(AUTH_URLS).permitAll()
                 .anyRequest().authenticated()
             )
             // TODO : jwt -> decoder (찾아보셈)
             .oauth2Login(oauth -> oauth
                 .userInfoEndpoint(u -> u.oidcUserService(customOidcUserService))
-                .successHandler((req, res, auth) -> {
-                    // 여기서 우리 서비스의 JWT를 만들어 앱/프론트로 전달
-                    OAuth2User principal = (OAuth2User) auth.getPrincipal();
-                    // TODO: 카카오 프로필 파싱 예: principal.getAttributes()
-                    String jwt = "temp";/* TODO: 우리 JwtService로 액세스 토큰 생성 */
-                    res.sendRedirect(
-                        "https://your-frontend.example.com/login/success?token=" + jwt);
-                })
+                .successHandler(
+                    successHandler
+//                    (req, res, auth) -> {
+//                        // 여기서 우리 서비스의 JWT를 만들어 앱/프론트로 전달
+//                        OAuth2User principal = (OAuth2User) auth.getPrincipal();
+//                        // TODO: 카카오 프로필 파싱 예: principal.getAttributes()
+//                        String jwt = "temp";/* TODO: 우리 JwtService로 액세스 토큰 생성 */
+//                        res.sendRedirect(
+//                            "https://your-frontend.example.com/login/success?token=" + jwt);
+//                    }
+                )
                 .failureHandler(failureHandler)
             );
         return http.build();
