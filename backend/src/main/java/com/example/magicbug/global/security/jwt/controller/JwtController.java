@@ -28,7 +28,7 @@ public class JwtController {
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(@CookieValue(value = "refresh_token", required = false) String refreshToken) {
         if (refreshToken == null) {
-            return ResponseEntity.status(401).body(Map.of("error", "missing_refresh"));
+            return ApiResponse.failedOf(HttpStatus.UNAUTHORIZED, "리프레시 토큰이 없습니다.");
         }
         try {
             // 리프레시 토큰 검증
@@ -55,9 +55,9 @@ public class JwtController {
                     .body(Map.of("access", newAccess));
 
         } catch (ExpiredJwtException e) {
-            return ApiResponse.failedOf(HttpStatus.UNAUTHORIZED, "refresh_expired");
+            return ApiResponse.failedOf(HttpStatus.UNAUTHORIZED, "리프레시 토큰이 만료됐습니다.");
         } catch (JwtException e) {      // 서명/iss/aud 불일치 등
-            return ApiResponse.failedOf(HttpStatus.UNAUTHORIZED, "invalid_refresh");
+            return ApiResponse.failedOf(HttpStatus.UNAUTHORIZED, "올바르지 않은 리프레시 토큰입니다.");
         }
     }
 }
