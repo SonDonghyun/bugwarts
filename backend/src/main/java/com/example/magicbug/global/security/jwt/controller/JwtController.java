@@ -1,16 +1,15 @@
 package com.example.magicbug.global.security.jwt.controller;
 
+import com.example.magicbug.global.common.response.ApiResponse;
 import com.example.magicbug.global.security.jwt.service.JwtProvider;
 import io.jsonwebtoken.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 import java.util.Map;
@@ -56,9 +55,9 @@ public class JwtController {
                     .body(Map.of("access", newAccess));
 
         } catch (ExpiredJwtException e) {
-            return ResponseEntity.status(401).body(Map.of("error", "refresh_expired"));
-        } catch (JwtException e) { // 서명/iss/aud 불일치 등
-            return ResponseEntity.status(401).body(Map.of("error", "invalid_refresh"));
+            return ApiResponse.failedOf(HttpStatus.UNAUTHORIZED, "refresh_expired");
+        } catch (JwtException e) {      // 서명/iss/aud 불일치 등
+            return ApiResponse.failedOf(HttpStatus.UNAUTHORIZED, "invalid_refresh");
         }
     }
 }
