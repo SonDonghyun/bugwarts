@@ -3,6 +3,7 @@ package com.example.magicbug.global.security.jwt.controller;
 import com.example.magicbug.global.common.response.ApiResponse;
 import com.example.magicbug.global.security.jwt.service.JwtProvider;
 import io.jsonwebtoken.*;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -59,5 +60,42 @@ public class JwtController {
         } catch (JwtException e) {      // 서명/iss/aud 불일치 등
             return ApiResponse.failedOf(HttpStatus.UNAUTHORIZED, "올바르지 않은 리프레시 토큰입니다.");
         }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @CookieValue(value = "refresh_token", required = false) String refreshToken,
+            HttpServletRequest request
+    ) {
+
+        var session = request.getSession(false);
+        if (session != null) session.invalidate();
+
+        // 쿠키 제거
+        ResponseCookie clearRefresh = ResponseCookie.from("refresh_token", "")
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("None")
+//                .secure(false)        // 로컬 테스트용
+//                .sameSite("Lax")
+                .path("/")
+                .maxAge(0)
+                .build();
+
+        ResponseCookie clearJsession = ResponseCookie.from("JSESSIONID", "")
+                .httpOnly(true)
+                .secure(true)
+//                .secure(false)        // 로컬 테스트용
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(0)
+                .build();
+
+        return ResponseEntity.noContent()
+                .headers(h -> {
+                    h.add(HttpHeaders.SET_COOKIE, clearRefresh.toString());
+                    h.add(HttpHeaders.SET_COOKIE, clearJsession.toString());
+                })
+                .build();
     }
 }

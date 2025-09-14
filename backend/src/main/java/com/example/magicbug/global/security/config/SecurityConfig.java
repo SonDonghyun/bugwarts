@@ -35,7 +35,7 @@ public class SecurityConfig {
 
     private static final String ACTUATOR_URLS = "/actuator/**";     // 운영, 모니터링 엔드포인트
     private static final String[] OAUTH2_URLS = {"/oauth2/**", "/login/oauth2/**"};
-    private static final String REFRESH_TOKEN_URL = "/auth/refresh";
+    private static final String[] AUTH_URLS = {"/auth/refresh", "/auth/logout"};
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -45,7 +45,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(ACTUATOR_URLS).permitAll()
                 .requestMatchers(OAUTH2_URLS).permitAll()
-                .requestMatchers(REFRESH_TOKEN_URL).permitAll()
+                .requestMatchers(AUTH_URLS).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .anyRequest().authenticated()
             )
