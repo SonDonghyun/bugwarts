@@ -3,8 +3,8 @@ package com.example.magicbug.global.security.oauth2.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
@@ -16,6 +16,7 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CustomOIDCUserService implements OAuth2UserService<OidcUserRequest, OidcUser> {
@@ -34,11 +35,8 @@ public class CustomOIDCUserService implements OAuth2UserService<OidcUserRequest,
         OidcUserInfo ui = oidc.getUserInfo();
         if (ui != null) claims.putAll(ui.getClaims());
 
-        // 카카오는 kakao_account.email에서 가져오고 구글은 바로 추출함
-        String email = "kakao".equals(provider)
-            ? Optional.ofNullable((Map<String,Object>) claims.get("kakao_account"))
-            .map(m -> (String) m.get("email")).orElse(null)
-            : (String) claims.get("email");
+        // 카카오도 구글처럼 OIDC 적용해서 바로 받아올 수 있음
+        String email = (String) claims.get("email");
 
         // 이메일 없으면 예외 던짐
         if (email == null) {

@@ -4,16 +4,24 @@ import com.example.magicbug.global.security.oauth2.handler.OIDCLoginSuccessHandl
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
-import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.time.Duration;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -22,8 +30,8 @@ public class SecurityConfig {
 
     private final OIDCLoginSuccessHandler successHandler;
     private final AuthenticationFailureHandler failureHandler;
-
     private final OAuth2UserService<OidcUserRequest, OidcUser> customOidcUserService;
+    private final JwtDecoder jwtDecoder;
 
     private static final String[] AUTH_URLS = {"/oauth2/**", "/login/oauth2/**"};
 
@@ -31,27 +39,49 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
+            .cors(c -> c.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/**").permitAll()
                 .requestMatchers(AUTH_URLS).permitAll()
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/api/**").authenticated()
                 .anyRequest().authenticated()
             )
             // TODO : jwt -> decoder (찾아보셈)
             .oauth2Login(oauth -> oauth
                 .userInfoEndpoint(u -> u.oidcUserService(customOidcUserService))
-                .successHandler(
-                    successHandler
-//                    (req, res, auth) -> {
-//                        // 여기서 우리 서비스의 JWT를 만들어 앱/프론트로 전달
-//                        OAuth2User principal = (OAuth2User) auth.getPrincipal();
-//                        // TODO: 카카오 프로필 파싱 예: principal.getAttributes()
-//                        String jwt = "temp";/* TODO: 우리 JwtService로 액세스 토큰 생성 */
-//                        res.sendRedirect(
-//                            "https://your-frontend.example.com/login/success?token=" + jwt);
-//                    }
-                )
+                .successHandler(successHandler)
                 .failureHandler(failureHandler)
+            )
+            .oauth2ResourceServer(o -> o
+                    .jwt(j -> j.decoder(jwtDecoder)) // JwtDecoder 빈을 사용
+                    .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())
+                    .accessDeniedHandler(new BearerTokenAccessDeniedHandler())
             );
+
         return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration cfg = new CorsConfiguration();
+
+        cfg.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "http://localhost:5500",      // VSCode Live Server
+                "http://127.0.0.1:5500",
+                "https://j13a206.p.ssafy.io"  // 배포 도메인
+        ));
+
+        cfg.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));
+        cfg.setAllowedHeaders(List.of("*"));
+        cfg.setAllowCredentials(true);
+        cfg.setExposedHeaders(List.of("Authorization", "Set-Cookie"));
+        cfg.setMaxAge(Duration.ofHours(1));
+
+        UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
+        src.registerCorsConfiguration("/**", cfg);
+        return src;
     }
 }

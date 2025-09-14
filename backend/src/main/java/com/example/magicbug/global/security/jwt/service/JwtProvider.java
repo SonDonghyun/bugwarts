@@ -23,9 +23,6 @@ public class JwtProvider {
     @Value("${jwt.auth.iss}")
     private String issuer;
 
-    @Value("${jwt.auth.aud}")
-    private String audience;
-
     @Value("${jwt.access.secret}")
     private String accessKey;
 

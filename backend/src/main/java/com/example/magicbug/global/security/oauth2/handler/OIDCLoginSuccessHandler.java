@@ -16,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
 @RequiredArgsConstructor
@@ -27,7 +28,7 @@ public class OIDCLoginSuccessHandler implements AuthenticationSuccessHandler {
     private Duration refreshExpiration;
 
     // 프런트로 최종 이동할 URL // TODO : 경로 설정
-    @Value("${app.frontend.redirect-uri:https://localhost:5173/oauth/success}")
+    @Value("${app.frontend.redirect-uri:http://localhost:5500/oauth/success.html}")
     private String frontendRedirectUri;
 
     @Override
@@ -39,6 +40,7 @@ public class OIDCLoginSuccessHandler implements AuthenticationSuccessHandler {
             .orElse(principal.getSubject())
             .toString();
 
+        String access  = jwtProvider.createAccessToken(userId);
         String refresh = jwtProvider.createRefreshToken(userId);
 
         ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", refresh)
@@ -50,6 +52,12 @@ public class OIDCLoginSuccessHandler implements AuthenticationSuccessHandler {
             .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
-        response.sendRedirect(frontendRedirectUri);
+
+        // 성공 페이지 결정: 요청 파라미터 우선
+        String front = Optional.ofNullable(request.getParameter("front_redirect"))
+                .orElse(Optional.ofNullable(request.getParameter("redirect_uri"))
+                        .orElse(frontendRedirectUri));
+
+        response.sendRedirect(front);
     }
 }
