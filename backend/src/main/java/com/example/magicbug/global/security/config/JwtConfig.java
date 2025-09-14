@@ -1,5 +1,7 @@
 package com.example.magicbug.global.security.config;
 
+import io.jsonwebtoken.JwtParser;
+import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,6 +25,7 @@ public class JwtConfig {
     ) {
         SecretKey key = hs256Key(accessSecretBase64OrUrl);
 
+        // 액세스 토큰 : 필터 체인에서 자동 인증되므로 스프링 표준인 Nimbus 사용
         NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withSecretKey(key)
                 .macAlgorithm(MacAlgorithm.HS256)
@@ -44,6 +47,24 @@ public class JwtConfig {
 
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(withIssuer, withAudience));
         return decoder;
+    }
+
+    @Bean
+    public JwtParser refreshJwtParser(
+            @Value("${jwt.refresh.secret}") String refreshSecretBase64OrUrl,
+            @Value("${jwt.auth.iss}") String issuer,
+            @Value("${jwt.refresh.aud}") String refreshAud
+    ) {
+
+        SecretKey key = hs256Key(refreshSecretBase64OrUrl);
+
+        // 리프레시 토큰 : 검증 및 발급이 용이한 JJWT 사용
+        return Jwts.parser()
+                .verifyWith(key)             // HS256 서명 검증
+                .requireIssuer(issuer)       // iss 일치
+                .requireAudience(refreshAud) // aud=refresh 만 허용
+                .clockSkewSeconds(60)        // 시계 오차 허용
+                .build();
     }
 
     private static SecretKey hs256Key(String base64OrUrl) {

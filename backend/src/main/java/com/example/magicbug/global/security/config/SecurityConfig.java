@@ -33,7 +33,9 @@ public class SecurityConfig {
     private final OAuth2UserService<OidcUserRequest, OidcUser> customOidcUserService;
     private final JwtDecoder jwtDecoder;
 
-    private static final String[] AUTH_URLS = {"/oauth2/**", "/login/oauth2/**"};
+    private static final String ACTUATOR_URLS = "/actuator/**";     // 운영, 모니터링 엔드포인트
+    private static final String[] OAUTH2_URLS = {"/oauth2/**", "/login/oauth2/**"};
+    private static final String REFRESH_TOKEN_URL = "/auth/refresh";
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -41,18 +43,19 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(c -> c.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/**").permitAll()
-                .requestMatchers(AUTH_URLS).permitAll()
+                .requestMatchers(ACTUATOR_URLS).permitAll()
+                .requestMatchers(OAUTH2_URLS).permitAll()
+                .requestMatchers(REFRESH_TOKEN_URL).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/**").authenticated()
                 .anyRequest().authenticated()
             )
-            // TODO : jwt -> decoder (찾아보셈)
+            // 소셜 로그인 수행
             .oauth2Login(oauth -> oauth
                 .userInfoEndpoint(u -> u.oidcUserService(customOidcUserService))
                 .successHandler(successHandler)
                 .failureHandler(failureHandler)
             )
+            // 액세스 토큰 검증
             .oauth2ResourceServer(o -> o
                     .jwt(j -> j.decoder(jwtDecoder)) // JwtDecoder 빈을 사용
                     .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())

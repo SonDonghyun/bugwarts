@@ -47,6 +47,8 @@ public class OIDCLoginSuccessHandler implements AuthenticationSuccessHandler {
             .httpOnly(true)         // 프론트에서 쿠키 설정 불가
             .secure(true)           // HTTPS로만 전송
             .sameSite("None")       // CORS 요청에도 쿠키 허용
+//            .secure(false)           // 로컬 테스트 전용
+//            .sameSite("Lax")
             .path("/")              // 쿠키 전송할 URL 경로 범위
             .maxAge(Duration.ofSeconds(refreshExpiration.getSeconds()))
             .build();
