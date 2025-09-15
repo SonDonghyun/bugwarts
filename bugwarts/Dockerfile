@@ -31,3 +31,4 @@ EXPOSE 80
 
 # nginx 실행 (기본 CMD이므로 생략 가능)
 CMD ["nginx", "-g", "daemon off;"]
+
