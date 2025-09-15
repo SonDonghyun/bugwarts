@@ -43,7 +43,7 @@ public class CustomOIDCUserService implements OAuth2UserService<OidcUserRequest,
 
         // 카카오도 구글처럼 OIDC 적용해서 바로 받아올 수 있음
         String email = (String) claims.get("email");
-        String nickname = (String) claims.get("nickname");
+        String nickname = provider.equals("kakao") ? (String) claims.get("nickname") : (String) claims.get("name");
 
         // 이메일 없으면 예외 던짐
         if (email == null) {

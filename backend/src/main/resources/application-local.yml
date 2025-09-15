@@ -30,6 +30,11 @@ spring:
             client-authentication-method: client_secret_post
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
             scope: openid, account_email, profile_nickname
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email
         provider:
           kakao:
             issuer-uri: https://kauth.kakao.com
@@ -37,6 +42,8 @@ spring:
             token-uri: https://kauth.kakao.com/oauth/token
             user-info-uri: https://kapi.kakao.com/v2/user/me
             user-name-attribute: sub    # OIDC에선 표준 식별자가 sub(OAuth2는 id임)
+          google:
+            issuer-uri: https://accounts.google.com
 
   datasource:
     url: jdbc:postgresql://postgres:5432/mydb
