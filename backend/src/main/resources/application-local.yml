@@ -19,6 +19,32 @@ spring:
       redis:
         time-to-live: 600000  # 10분 (밀리초)
 
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-id: ${KAKAO_REST_KEY}
+            client-secret: ${KAKAO_SECRET_KEY}
+            authorization-grant-type: authorization_code
+            client-authentication-method: client_secret_post
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid, account_email, profile_nickname
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email
+        provider:
+          kakao:
+            issuer-uri: https://kauth.kakao.com
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: sub    # OIDC에선 표준 식별자가 sub(OAuth2는 id임)
+          google:
+            issuer-uri: https://accounts.google.com
+
   datasource:
     url: jdbc:postgresql://postgres:5432/mydb
     username: postgres
@@ -58,6 +84,18 @@ spring:
       credentials:
         accessKey: ${AWS_ACCESS_KEY_ID}
         secretKey: ${AWS_SECRET_ACCESS_KEY}
+
+jwt:
+  auth:
+    iss: ${JWT_ISSUER}
+  access:
+    secret: ${JWT_ACCESS_SECRET}
+    expiration: ${JWT_ACCESS_EXPIRATION}
+    aud: ${JWT_ACCESS_AUDIENCE}
+  refresh:
+    secret: ${JWT_REFRESH_SECRET}
+    expiration: ${JWT_REFRESH_EXPIRATION}
+    aud: ${JWT_REFRESH_AUDIENCE}
 
 logging:
   file:
