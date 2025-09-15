@@ -47,6 +47,7 @@ public class SecurityConfig {
                 .requestMatchers(OAUTH2_URLS).permitAll()
                 .requestMatchers(AUTH_URLS).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/**").permitAll()
                 .anyRequest().authenticated()
             )
             // 소셜 로그인 수행
