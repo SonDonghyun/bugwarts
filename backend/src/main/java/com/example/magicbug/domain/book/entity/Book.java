@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.book.entity;
 
+import com.example.magicbug.domain.page.entity.Page;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -31,11 +32,11 @@ public class Book {
 
     @Column(nullable = false)
     @Comment("표지")
-    private String url;
+    private String cover;
 
     @Column(nullable = false)
     @Comment("전체 페이지 수")
-    private long totalPage;
+    private int totalPage;
 
     @Column(nullable = false)
     @Comment("주인공 유형")
@@ -48,15 +49,11 @@ public class Book {
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Page> pages = new ArrayList<>();
 
-    private Book(String title, String url, int totalPage, String protagonist, String plot) {
+    private Book(String title, String cover, int totalPage, String protagonist, String plot) {
         this.title = title;
-        this.url = url;
+        this.cover = cover;
         this.totalPage = totalPage;
         this.protagonist = protagonist;
         this.plot = plot;
-    }
-
-    public static Book of(String title, String url, int totalPage, String protagonist, String plot) {
-        return new Book(title, url, totalPage, protagonist, plot);
     }
 }
