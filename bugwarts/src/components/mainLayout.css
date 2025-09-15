@@ -21,29 +21,22 @@
   margin-top: 3%;
 }
 
-
-
-
 .main-content {
-  position: relative;
-  flex: 1;
+  position: relative; /* 추가 */
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
   flex-direction: column;
-  height: 100%;
+  justify-content: flex-start;
+  align-items: flex-start;
+  height: 85%;
   width: 100%;
-  position: relative;
-  overflow: hidden;
-
 }
 
 .card-warpper {
   width: 95%;
-  height: 70%;
-  position: relative; 
+  height: 73%;
+  position: absolute;
+  bottom: 0;
   display: flex;
-  
 }
 
 .yellow-card-inner {
@@ -55,4 +48,10 @@
   margin-top: 1%;
 }
 
-
+.search-fix {
+  position: absolute;
+  top: 9%;
+  right: 65px;
+  width: 33%;
+  height: 13%;
+}
