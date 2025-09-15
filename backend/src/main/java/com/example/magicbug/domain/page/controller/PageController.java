@@ -1,4 +1,4 @@
-package com.example.magicbug.domain.book.controller;
+package com.example.magicbug.domain.page.controller;
 
 import com.example.magicbug.domain.book.dto.response.PresignedUrlRes;
 import com.example.magicbug.domain.book.service.S3Service;

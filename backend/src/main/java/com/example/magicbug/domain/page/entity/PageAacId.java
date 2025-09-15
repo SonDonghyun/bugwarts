@@ -1,6 +1,5 @@
-package com.example.magicbug.domain.userpage.entity;
+package com.example.magicbug.domain.page.entity;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import java.io.Serializable;
 import lombok.AllArgsConstructor;
@@ -13,12 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode
-public class UserPageId implements Serializable {
-
-    @Column(name = "user_id")
-    private Long userId;
-
-    @Column(name = "page_id")
+public class PageAacId implements Serializable {
     private Long pageId;
+    private Long aacId;
 }
-

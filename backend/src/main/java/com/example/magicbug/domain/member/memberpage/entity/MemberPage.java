@@ -1,7 +1,7 @@
-package com.example.magicbug.domain.userpage.entity;
+package com.example.magicbug.domain.member.memberpage.entity;
 
-import com.example.magicbug.domain.book.entity.Page;
-import com.example.magicbug.domain.user.entity.Users;
+import com.example.magicbug.domain.page.entity.Page;
+import com.example.magicbug.domain.member.entity.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -18,15 +18,15 @@ import org.hibernate.annotations.Comment;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Comment("사용자별 페이지 녹음")
-public class UserPage {
+public class MemberPage {
 
     @EmbeddedId
-    private UserPageId id;
+    private MemberPageId id;
 
-    @MapsId("userId")
+    @MapsId("memberId")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private Users user;
+    @JoinColumn(name = "member_id", nullable = false)
+    private Member member;
 
     @MapsId("pageId")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -37,14 +37,18 @@ public class UserPage {
     @Comment("녹음 파일 URL")
     private String url;
 
-    private UserPage(Users user, Page page, String url) {
-        this.id = new UserPageId(user.getId(), page.getId());
-        this.user = user;
+    private MemberPage(Member member, Page page, String url) {
+        this.id = new MemberPageId(member.getId(), page.getId());
+        this.member = member;
         this.page = page;
         this.url = url;
     }
 
-    public static UserPage of(Users user, Page page, String url) {
-        return new UserPage(user, page, url);
+    public static MemberPage of(Member member, Page page, String url) {
+        return new MemberPage(member, page, url);
+    }
+
+    public void updateUrl(String url) {
+        this.url = url;
     }
 }

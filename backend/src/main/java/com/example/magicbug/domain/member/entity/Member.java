@@ -1,4 +1,4 @@
-package com.example.magicbug.domain.user.entity;
+package com.example.magicbug.domain.member.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,11 +12,11 @@ import org.hibernate.annotations.Comment;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Comment("회원")
-public class Users {
+public class Member {
 
     @Id
     @Comment("회원 아이디")
-    private long id;
+    private Long id;
 
     @Column(nullable = false)
     @Comment("이메일")
