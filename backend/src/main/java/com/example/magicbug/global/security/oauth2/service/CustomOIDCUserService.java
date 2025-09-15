@@ -1,5 +1,7 @@
 package com.example.magicbug.global.security.oauth2.service;
 
+import com.example.magicbug.domain.member.entity.Member;
+import com.example.magicbug.domain.member.service.MemberService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +25,7 @@ public class CustomOIDCUserService implements OAuth2UserService<OidcUserRequest,
 
     // 스프링 기본 OIDC : ID 토큰 검증 및 UserInfo 엔드포인트까지 호출 실행
     private final OidcUserService delegate = new OidcUserService();
+    private final MemberService memberService;
 
     @Override
     public OidcUser loadUser(OidcUserRequest req) throws OAuth2AuthenticationException {
@@ -35,13 +38,19 @@ public class CustomOIDCUserService implements OAuth2UserService<OidcUserRequest,
         OidcUserInfo ui = oidc.getUserInfo();
         if (ui != null) claims.putAll(ui.getClaims());
 
+        // 유저 식별자 : OIDC는 sub가 유니크
+        String providerSub = oidc.getSubject();
+
         // 카카오도 구글처럼 OIDC 적용해서 바로 받아올 수 있음
         String email = (String) claims.get("email");
+        String nickname = (String) claims.get("nickname");
 
         // 이메일 없으면 예외 던짐
         if (email == null) {
             throw new OAuth2AuthenticationException(new OAuth2Error("email_required"), "email required");
         }
+
+        Member member = memberService.upsertOAuthUser(provider, providerSub, email, nickname);
 
         // 최소 권한만 부여해서 반환
         return new DefaultOidcUser(

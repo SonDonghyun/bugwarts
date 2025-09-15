@@ -1,7 +1,7 @@
 package com.example.magicbug.global.security.oauth2.handler;
 
+import com.example.magicbug.domain.member.repository.MemberRepository;
 import com.example.magicbug.global.security.jwt.service.JwtProvider;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,13 +16,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
 @RequiredArgsConstructor
 public class OIDCLoginSuccessHandler implements AuthenticationSuccessHandler {
 
     private final JwtProvider jwtProvider;
+    private final MemberRepository memberRepository;
 
     @Value("${jwt.refresh.expiration}")
     private Duration refreshExpiration;
@@ -36,12 +36,12 @@ public class OIDCLoginSuccessHandler implements AuthenticationSuccessHandler {
         Authentication authentication) throws IOException, ServletException {
 
         OidcUser principal = (OidcUser) authentication.getPrincipal();
-        String userId = Optional.ofNullable(principal.getAttribute("email"))
-            .orElse(principal.getSubject())
-            .toString();
 
-        String access  = jwtProvider.createAccessToken(userId);
-        String refresh = jwtProvider.createRefreshToken(userId);
+        String email = principal.getAttribute("email");
+        Long memberId = memberRepository.getByEmail(email).getId();
+        String subject = String.valueOf(memberId);
+
+        String refresh = jwtProvider.createRefreshToken(subject);
 
         ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", refresh)
             .httpOnly(true)         // 프론트에서 쿠키 설정 불가
