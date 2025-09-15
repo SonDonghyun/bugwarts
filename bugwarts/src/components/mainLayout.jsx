@@ -14,6 +14,9 @@ export default function MainLayout({ children }) {
       </div>
 
       <div className="main-content">
+        <div className="search-fix">
+          <SearchBox />
+        </div>
         <div className="card-warpper">
           <DottedCard
             width="100%" // 전체 영역 차지 (비율 조정 가능)
