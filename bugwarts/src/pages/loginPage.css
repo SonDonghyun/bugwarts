@@ -1,0 +1,40 @@
+.loginPage-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30vw;
+  height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.loginbug {
+  width: 60%;
+  height: 80%;
+}
+.kakaoBtn {
+  width: 70%;
+  height: 30%;
+}
+.googleBtn {
+  width: 70%;
+  margin-top: 3%;
+  height: 30%;
+}
+
+.loginTop {
+  width: 100%;
+  flex: 2 0 0;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+.loginBottom {
+  flex: 1 0 0;
+  display: flex;
+  justify-content: top;
+  align-items: center;
+  flex-direction: column;
+  width: 100%;
+}
