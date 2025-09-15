@@ -62,40 +62,5 @@ public class JwtController {
         }
     }
 
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout(
-            @CookieValue(value = "refresh_token", required = false) String refreshToken,
-            HttpServletRequest request
-    ) {
 
-        var session = request.getSession(false);
-        if (session != null) session.invalidate();
-
-        // 쿠키 제거
-        ResponseCookie clearRefresh = ResponseCookie.from("refresh_token", "")
-                .httpOnly(true)
-                .secure(true)
-                .sameSite("None")
-//                .secure(false)        // 로컬 테스트용
-//                .sameSite("Lax")
-                .path("/")
-                .maxAge(0)
-                .build();
-
-        ResponseCookie clearJsession = ResponseCookie.from("JSESSIONID", "")
-                .httpOnly(true)
-                .secure(true)
-//                .secure(false)        // 로컬 테스트용
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(0)
-                .build();
-
-        return ResponseEntity.noContent()
-                .headers(h -> {
-                    h.add(HttpHeaders.SET_COOKIE, clearRefresh.toString());
-                    h.add(HttpHeaders.SET_COOKIE, clearJsession.toString());
-                })
-                .build();
-    }
 }
