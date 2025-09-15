@@ -47,6 +47,7 @@ spring:
 
   datasource:
     url: jdbc:postgresql://postgres:5432/mydb
+    #url: jdbc:postgresql://localhost:5432/mydb
     username: postgres
     password: my_password
     driver-class-name: org.postgresql.Driver
@@ -69,8 +70,7 @@ spring:
 
   sql:
     init:
-      mode: always  # 또는 embedded
-      data-locations: classpath:data.sql
+      mode: always
 
   cloud:
     aws:
@@ -125,6 +125,7 @@ management:
   health:
     redis:
       enabled: true
+      #enabled: false
     db:
       enabled: true
   prometheus:

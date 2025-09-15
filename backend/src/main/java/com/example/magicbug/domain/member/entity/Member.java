@@ -2,6 +2,10 @@ package com.example.magicbug.domain.member.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -15,10 +19,11 @@ import org.hibernate.annotations.Comment;
 public class Member {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Comment("회원 아이디")
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     @Comment("이메일")
     private String email;
 
@@ -28,5 +33,19 @@ public class Member {
 
     @Column(nullable = false)
     @Comment("소셜 로그인 타입")
-    private String social;
+    @Enumerated(EnumType.STRING)
+    private Social social;
+
+    private Member(String email, String nickname, Social social) {
+        this.email = email;
+        this.nickname = nickname;
+        this.social = social;
+    }
+
+    public static Member of(String email, String nickname, Social social) {
+        return new Member(email, nickname, social);
+    }
+
+    public void changeNickname(String nickname) { this.nickname = nickname; }
+    public void changeSocial(Social social) { this.social = social; }
 }
