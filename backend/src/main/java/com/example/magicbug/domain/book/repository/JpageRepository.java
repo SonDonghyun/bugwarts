@@ -14,11 +14,9 @@ public interface JpageRepository extends JpaRepository<Jpage, Long> {
 
     // 기본 조회만 제공
 
-    // 1. 특정 AAC ID를 가진 Jpage들 조회
-    @Query(value = "SELECT * FROM jpage WHERE aacs @> '[{\"id\": :aacId}]'::jsonb", nativeQuery = true)
+    @Query(value = "SELECT * FROM jpage WHERE aacs @> jsonb_build_array(jsonb_build_object('id', :aacId))", nativeQuery = true)
     List<Jpage> findByAacId(@Param("aacId") Long aacId);
 
-    // 2. 특정 AAC 이름을 가진 Jpage들 조회
-    @Query(value = "SELECT * FROM jpage WHERE aacs @> '[{\"name\": :aacName}]'::jsonb", nativeQuery = true)
+    @Query(value = "SELECT * FROM jpage WHERE aacs @> jsonb_build_array(jsonb_build_object('name', :aacName))", nativeQuery = true)
     List<Jpage> findByAacName(@Param("aacName") String aacName);
 }
