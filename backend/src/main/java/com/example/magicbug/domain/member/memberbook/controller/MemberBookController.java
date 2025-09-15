@@ -2,7 +2,6 @@ package com.example.magicbug.domain.member.memberbook.controller;
 
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.MemberReadingStatsRes;
-import com.example.magicbug.domain.member.memberbook.dto.response.updateReadPage.UpdatePageReq;
 import com.example.magicbug.domain.member.memberbook.service.MemberBookService;
 import com.example.magicbug.global.common.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
