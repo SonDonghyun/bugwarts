@@ -5,9 +5,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 public record ApiResponse<T>(
-        boolean error,
-        String message,
-        T data
+    boolean error,
+    String message,
+    T data
 ) {
 
     public static <T> ResponseEntity<ApiResponse<T>> of(HttpStatus status) {
@@ -44,7 +44,7 @@ public record ApiResponse<T>(
 
     public static <T> ResponseEntity<ApiResponse<T>> create(T data) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new ApiResponse<>(false, null, data));
+            .body(new ApiResponse<>(false, null, data));
     }
 
 }

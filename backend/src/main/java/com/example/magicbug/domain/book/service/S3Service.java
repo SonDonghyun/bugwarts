@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.book.service;
 
+import com.example.magicbug.domain.book.dto.response.PresignedUrlRes;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -41,7 +42,7 @@ public class S3Service {
         return presignedRequest.url().toString();
     }
 
-    public String generateUploadUrl(String objectKey, String contentType) {
+    public PresignedUrlRes generateUploadUrl(String objectKey, String contentType) {
         PutObjectRequest putObjectRequest = PutObjectRequest.builder()
             .bucket(bucket)
             .key(objectKey)
@@ -55,6 +56,6 @@ public class S3Service {
 
         PresignedPutObjectRequest presignedRequest = s3Presigner.presignPutObject(presignRequest);
 
-        return presignedRequest.url().toString();
+        return new PresignedUrlRes(presignedRequest.url().toString());
     }
 }

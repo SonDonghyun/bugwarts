@@ -16,6 +16,7 @@ services:
     networks:
       - app-network
     environment:
+      # 필요한 환경변수 추가 (DB 설정 등)
       - SPRING_PROFILES_ACTIVE=local
       - KAKAO_REST_KEY=${KAKAO_REST_KEY}
       - KAKAO_SECRET_KEY=${KAKAO_SECRET_KEY}
@@ -28,7 +29,9 @@ services:
       - JWT_ACCESS_AUDIENCE=${JWT_ACCESS_AUDIENCE}
       - JWT_REFRESH_AUDIENCE=${JWT_REFRESH_AUDIENCE}
       - JWT_ISSUER=${JWT_ISSUER}
-      # 필요한 환경변수 추가 (DB 설정 등)
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_S3_PRESIGNED_EXPIRATION=${AWS_S3_PRESIGNED_EXPIRATION}
 
 
   redis:
