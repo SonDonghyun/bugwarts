@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.book.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -33,5 +34,6 @@ public class Page {
             joinColumns = @JoinColumn(name = "page_id"),        // 현재 엔티티의 외래키
             inverseJoinColumns = @JoinColumn(name = "aac_id")   // 상대방 엔티티의 외래키
     )
+    @JsonManagedReference
     private Set<Aac> aacs = new HashSet<Aac>();
 }

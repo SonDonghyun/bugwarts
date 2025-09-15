@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.book.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -29,6 +30,7 @@ public class Aac {
     private String url;
 
     @ManyToMany(mappedBy = "aacs", fetch = FetchType.LAZY)
+    @JsonBackReference
     private Set<Page> pages = new HashSet<>();
 
 }
