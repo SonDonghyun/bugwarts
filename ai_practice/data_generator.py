@@ -8,8 +8,24 @@ from collections import deque
 # =========================
 # 설정 (여기서 class_num만 바꾸세요)
 # =========================
-gesture = {0: 'run', 1: 'search', 2: 'greet', 3: 'cold', 4: 'bored'}
-class_num = 2                     # <<== 수집할 클래스 선택
+gesture = {
+    0: 'run',
+    1: 'search',
+    2: 'greet',
+    3: 'cold',
+    4: 'bored',
+    5: 'pray',
+    6: 'think',
+    7: 'cheer',
+    8: 'refuse',
+    9: 'shout',
+    10: 'sleep',
+    11: 'good',
+    12: 'love',
+    13: 'angry',
+    14: 'listen',
+}
+class_num = 3                     # <<== 수집할 클래스 선택
 SEQ_LEN   = 45                    # 시퀀스 길이(프레임 수, 1.5초@30fps)
 STRIDE    = 5                     # 시퀀스 추출 간격(1이면 매 프레임, 5면 5프레임마다)
 SAVE_DIR  = '../main_data'

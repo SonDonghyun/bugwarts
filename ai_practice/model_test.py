@@ -12,35 +12,13 @@ import mediapipe as mp
 # =========================
 # 설정
 # =========================
-MODEL_PATH = 'model/best_model_v1.pth'   # <- 다운로드한 모델 경로
+MODEL_PATH = 'model/model.pt'   # <- 다운로드한 모델 경로
 SEQ_LEN    = 45
 FEAT_DIM   = 36
 GESTURE    = {0: 'run', 1: 'search', 2: 'greet', 3: 'cold', 4: 'bored'}
 NUM_CLASSES = len(GESTURE)
 SMOOTH_N   = 5       # 최근 N회 확률 평균
-THRESHOLD  = 0.5     # 이 이상일 때만 라벨 표기
-
-# =========================
-# 모델 정의 (입력: (B, 45, 36))
-# =========================
-class CNN_LSTM(nn.Module):
-    def __init__(self, input_feat_dim=36, cnn_out=64, lstm_units=32, num_classes=NUM_CLASSES):
-        super().__init__()
-        self.conv1 = nn.Conv1d(in_channels=input_feat_dim, out_channels=cnn_out, kernel_size=3, stride=1, padding=1)
-        self.bn1   = nn.BatchNorm1d(cnn_out)
-        self.relu  = nn.ReLU()
-        self.lstm  = nn.LSTM(input_size=cnn_out, hidden_size=lstm_units, num_layers=1,
-                             dropout=0.2, batch_first=True, bidirectional=False)
-        self.fc    = nn.Linear(lstm_units, num_classes)
-
-    def forward(self, x):               # x: (B, T, C)
-        x = x.permute(0, 2, 1)          # (B, C, T)
-        x = self.relu(self.bn1(self.conv1(x)))  # (B, 64, T)
-        x = x.permute(0, 2, 1)          # (B, T, 64)
-        out, _ = self.lstm(x)           # (B, T, units)
-        x = out[:, -1, :]               # (B, units)
-        x = self.fc(x)                  # (B, num_classes)  (logits)
-        return x
+THRESHOLD  = 0.8     # 이 이상일 때만 라벨 표기
 
 # =========================
 # MediaPipe 유틸 (학습과 동일)
@@ -133,22 +111,20 @@ def main():
     device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 
     # 모델 로드
-    model = CNN_LSTM(input_feat_dim=FEAT_DIM, cnn_out=64, lstm_units=32, num_classes=NUM_CLASSES).to(device)
-    if not os.path.exists(MODEL_PATH):
-        raise FileNotFoundError(f"MODEL_PATH not found: {MODEL_PATH}")
-    state = torch.load(MODEL_PATH, map_location=device)
-
-    # state_dict/전체모델 모두 호환
-    if isinstance(state, dict) and 'state_dict' in state:
-        state = state['state_dict']
-    if isinstance(state, dict) and any(k.startswith('module.') for k in state.keys()):
-        state = OrderedDict((k.replace('module.', ''), v) for k, v in state.items())
-    try:
-        model.load_state_dict(state, strict=True)
-    except Exception as e:
-        print('[warn] strict load failed:', e)
-        model.load_state_dict(state, strict=False)
+    model = torch.load(MODEL_PATH, map_location=device, weights_only=False)
     model.eval()
+
+    # # state_dict/전체모델 모두 호환
+    # if isinstance(state, dict) and 'state_dict' in state:
+    #     state = state['state_dict']
+    # if isinstance(state, dict) and any(k.startswith('module.') for k in state.keys()):
+    #     state = OrderedDict((k.replace('module.', ''), v) for k, v in state.items())
+    # try:
+    #     model.load_state_dict(state, strict=True)
+    # except Exception as e:
+    #     print('[warn] strict load failed:', e)
+    #     model.load_state_dict(state, strict=False)
+    # model.eval()
 
     # 버퍼
     seq_buf = deque(maxlen=SEQ_LEN)
