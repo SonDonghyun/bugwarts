@@ -3,18 +3,27 @@ import React from 'react';
 import '../font/merona.css';
 
 function DottedCard({
-  width = 120, // props 안 주면 기본 크기
+  width = 120,
   height = 120,
-  bgColor = '#0a4a86', // 기본 파란 배경
-  borderColor = '#fff', // 기본 흰 점선
+  bgColor = '#0a4a86',
+  borderColor = '#fff',
+  textColor = '#000',
+  style = {},
   children,
 }) {
   return (
     <div
       className="dotted-card"
-      style={{ backgroundColor: bgColor, width, height }}
+      style={{ backgroundColor: bgColor, width, height, ...style }}
     >
-      <div className="dotted-border" style={{ borderColor }}>
+      <div
+        className="dotted-border"
+        style={{
+          borderColor,
+          color: textColor,
+          borderRadius: style.borderRadius || '20px',
+        }}
+      >
         {children}
       </div>
     </div>
