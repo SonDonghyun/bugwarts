@@ -12,7 +12,7 @@ import mediapipe as mp
 # =========================
 # 설정
 # =========================
-MODEL_PATH = 'model/model.pt'   # <- 다운로드한 모델 경로
+MODEL_PATH = 'model/model_v2.pt'   # <- 다운로드한 모델 경로
 SEQ_LEN    = 45
 FEAT_DIM   = 36
 GESTURE    = {0: 'run', 1: 'search', 2: 'greet', 3: 'cold', 4: 'bored'}
