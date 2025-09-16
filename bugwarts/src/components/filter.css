@@ -1,0 +1,39 @@
+.filter-content {
+  width: 100%;
+  height: 100%; /* 카드 높이를 따라가도록 */
+  padding: 0; /* 카드 패딩과 중복되지 않게 */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.filter-closeBtn {
+  align-self: flex-end;
+}
+
+.filter-background {
+  background-color: white;
+  width: 45%;
+  height: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  display: flex;
+  margin: 2% 3%;
+  border-radius: 20px;
+  flex-direction: column;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  gap: 2%;
+}
+
+.filter-bottom {
+  display: flex;
+  height: 93%;
+}
+
+.filter-title {
+  color: black;
+  font-size: 33px;
+  justify-content: center;
+}

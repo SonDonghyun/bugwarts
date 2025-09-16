@@ -1,0 +1,25 @@
+.Bookcardlist-container {
+  margin: 0 0 0 -10px;
+}
+s .search-page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.Bookcardlist-container {
+  height: 95%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0 0 0 -10px;
+  padding: 0;
+
+  /* 스크롤바 숨기기 */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE, Edge */
+}
+
+.Bookcardlist-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
