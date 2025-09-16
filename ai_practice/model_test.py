@@ -12,10 +12,26 @@ import mediapipe as mp
 # =========================
 # 설정
 # =========================
-MODEL_PATH = 'model/model_v2.pt'   # <- 다운로드한 모델 경로
+MODEL_PATH = 'model/model_v3.pt'   # <- 다운로드한 모델 경로
 SEQ_LEN    = 45
 FEAT_DIM   = 36
-GESTURE    = {0: 'run', 1: 'search', 2: 'greet', 3: 'cold', 4: 'bored'}
+GESTURE = {
+    0: 'run',
+    1: 'search',
+    2: 'greet',
+    3: 'cold',
+    4: 'bored',
+    5: 'pray',
+    6: 'think',
+    7: 'cheer',
+    8: 'refuse',
+    9: 'shout',
+    10: 'sleep',
+    11: 'good',
+    12: 'love',
+    13: 'angry',
+    14: 'listen',
+}
 NUM_CLASSES = len(GESTURE)
 SMOOTH_N   = 5       # 최근 N회 확률 평균
 THRESHOLD  = 0.8     # 이 이상일 때만 라벨 표기
