@@ -43,7 +43,7 @@ export default function BookModal({ isOpen, onClose, title, image }) {
             borderColor="white"
             style={{ marginLeft: '75%', borderRadius: '100px' }}
           >
-            <span style={{ color: 'white', fontWeight: 'bold' }}>0%</span>
+            <span style={{ color: 'white', fontWeight: 'bold', fontSize:'20px' }}>20%</span>
           </DottedCard>
 
           {/* 학습 박스 */}
@@ -55,7 +55,7 @@ export default function BookModal({ isOpen, onClose, title, image }) {
           >
             <div
               style={{
-                fontSize: '110%',
+                fontSize: '105%',
                 fontWeight: 'bold',
                 textAlign: 'left',
                 textColor: 'black',
