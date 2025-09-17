@@ -1,7 +1,9 @@
 // App.jsx
 import React from "react";
-import HolisticTest from "./components/HolisticTest.jsx";
+import HolisticWebcamONNX_v3 from "./components/HolisticWebcamONNX_v3.jsx";
 
 export default function App() {
-  return <HolisticTest />;
+  return (
+    <HolisticWebcamONNX_v3 />
+  );
 }

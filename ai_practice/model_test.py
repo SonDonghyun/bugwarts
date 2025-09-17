@@ -1,18 +1,13 @@
-# holistic_infer.py
-# MediaPipe Holistic + (45x36) 피처 + CNN-LSTM(.pth) 실시간 추론
-
-import os
 import cv2
 import numpy as np
 import torch
-import torch.nn as nn
-from collections import deque, OrderedDict
+from collections import deque
 import mediapipe as mp
 
 # =========================
 # 설정
 # =========================
-MODEL_PATH = 'model/model_v3.pt'   # <- 다운로드한 모델 경로
+MODEL_PATH = 'model/model_v4.pt'   # <- 다운로드한 모델 경로
 SEQ_LEN    = 45
 FEAT_DIM   = 36
 GESTURE = {
