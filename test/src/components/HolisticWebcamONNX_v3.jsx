@@ -13,7 +13,7 @@ import {
  * ========================= */
 const SEQ_LEN   = 45;
 const FEAT_DIM  = 36;
-// const MIRROR_INPUT = false;
+const MIRROR_INPUT = false;
 
 const GESTURE = {
   0: "run", 1: "search", 2: "greet", 3: "cold", 4: "bored",
@@ -62,9 +62,9 @@ function _angle_3pts(a, b, c) {
 function _get_xyz(lms) {
   if (!lms) return null;
   return lms.map((lm) => {
-    // const x = MIRROR_INPUT ? 1 - lm.x : lm.x;
-    // return [x, lm.y, lm.z ?? 0];
-    return [lm.x, lm.y, lm.z ?? 0];
+    const x = MIRROR_INPUT ? 1 - lm.x : lm.x;
+    return [x, lm.y, lm.z ?? 0];
+    // return [lm.x, lm.y, lm.z ?? 0];
   });
 }
 function _shoulder_width(pose) {
@@ -236,7 +236,7 @@ export default function HolisticONNXTester() {
             const pose  = res.poseLandmarks?.[0] ?? null;
             const left  = res.leftHandLandmarks?.[0] ?? null;
             const right = res.rightHandLandmarks?.[0] ?? null;
-            const feat = extract_features(pose, left, right);
+            const feat = extract_features(pose, right, left);
 
             if (feat.length === FEAT_DIM) {
               pushFrame(seqBufRef.current, feat, SEQ_LEN, FEAT_DIM);
