@@ -41,9 +41,6 @@ public class Page extends IdentifiableEntity {
     @JoinColumn(name = "book_id", nullable = false)
     private Book book;
 
-//    @OneToMany(mappedBy = "page", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private List<PageAac> pageAacs = new ArrayList<>();
-
     private Page(int pageNumber, String content, String readingSentence, String url) {
         this.pageNumber = pageNumber;
         this.content = content;
