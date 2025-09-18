@@ -20,12 +20,10 @@ public class MemberService {
      * 현재 스키마는 email 기준으로 식별하므로 providerSub는 보관하지 않음(확장 여지).
      */
     @Transactional
-    public Member upsertOAuthUser(String provider, String providerSub, String email, String nickname) {
+    public Member upsertOAuthUser(Social social, String providerSub, String email, String nickname) {
         if (!StringUtils.hasText(email)) {
             throw new IllegalArgumentException("소셜 로그인 응답에 이메일이 없습니다.");
         }
-
-        Social social = Social.valueOf(provider.toUpperCase()); // GOOGLE or KAKAO
 
         return memberRepository.findByEmail(email)
             .map(existing -> {
@@ -41,5 +39,10 @@ public class MemberService {
                 return existing;
             })
             .orElseGet(() -> memberRepository.save(Member.of(email, nickname, social)));
+    }
+
+    @Transactional(readOnly = true)
+    public Member getById(long id) {
+        return memberRepository.getById(id);
     }
 }
