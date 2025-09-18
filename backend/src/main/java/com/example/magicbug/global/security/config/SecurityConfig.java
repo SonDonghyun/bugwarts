@@ -58,7 +58,10 @@ public class SecurityConfig {
             )
             // 액세스 토큰 검증
             .oauth2ResourceServer(o -> o
-                    .jwt(j -> j.decoder(jwtDecoder)) // JwtDecoder 빈을 사용
+                    .jwt(j -> j
+                            .decoder(jwtDecoder)
+                            .jwtAuthenticationConverter(new CustomJwtAuthConverter())
+                    ) // JwtDecoder 빈을 사용
                     .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())
                     .accessDeniedHandler(new BearerTokenAccessDeniedHandler())
             );
