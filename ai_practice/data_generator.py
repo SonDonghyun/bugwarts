@@ -25,7 +25,7 @@ gesture = {
     13: 'angry',
     14: 'listen',
 }
-class_num = 8                     # <<== 수집할 클래스 선택
+class_num = 3                     # <<== 수집할 클래스 선택
 SEQ_LEN   = 45                    # 시퀀스 길이(프레임 수, 1.5초@30fps)
 STRIDE    = 5                     # 시퀀스 추출 간격(1이면 매 프레임, 5면 5프레임마다)
 SAVE_DIR  = './main_data'

@@ -7,8 +7,8 @@ import mediapipe as mp
 # =========================
 # 설정
 # =========================
-MODEL_PATH = 'model/model_v4.pt'   # <- 다운로드한 모델 경로
-SEQ_LEN    = 45
+MODEL_PATH = 'model/js_model_v1.pt'   # <- 다운로드한 모델 경로
+SEQ_LEN    = 30
 FEAT_DIM   = 36
 GESTURE = {
     0: 'run',
