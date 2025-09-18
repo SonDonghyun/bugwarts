@@ -13,15 +13,15 @@ public record RecentBookRes(
 
     public static RecentBookRes from(MemberBook memberBook) {
         int read = memberBook.getReadPage();
-        int total = memberBook.getBook().getTotalPage();
+        int total = memberBook.getId().getBookId().getTotalPage();
         int progress = (memberBook.getDoneAt() != null)
             ? 100
             : (int) ((read * 100.0) / total);
 
         return new RecentBookRes(
-            memberBook.getBook().getId(),
-            memberBook.getBook().getTitle(),
-            memberBook.getBook().getCover(),
+            memberBook.getId().getBookId().getId(),
+            memberBook.getId().getBookId().getTitle(),
+            memberBook.getId().getBookId().getCover(),
             read,
             total,
             progress

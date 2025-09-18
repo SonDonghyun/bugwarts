@@ -4,7 +4,7 @@ import com.example.magicbug.domain.page.dto.response.PageRes;
 import java.util.List;
 
 public record BookDetailRes(
-    Long bookId,
+    long bookId,
     String title,
     String plot,
     String cover,

@@ -1,9 +1,9 @@
 package com.example.magicbug.domain.member.memberpage.repository;
 
+import com.example.magicbug.domain.member.memberpage.entity.MemberPage.MemberPageId;
 import com.example.magicbug.domain.page.entity.Page;
 import com.example.magicbug.domain.member.entity.Member;
 import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
-import com.example.magicbug.domain.member.memberpage.entity.MemberPageId;
 import com.example.magicbug.domain.member.memberpage.exception.NotFoundMemberPageException;
 import io.micrometer.common.lang.NonNull;
 import java.util.Optional;
@@ -17,4 +17,5 @@ public interface MemberPageRepository extends JpaRepository<MemberPage, MemberPa
         return findByMemberAndPage(user, page)
             .orElseThrow(() -> new NotFoundMemberPageException(user.getId(), page.getId()));
     }
+
 }

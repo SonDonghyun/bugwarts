@@ -20,8 +20,8 @@ public class BookController {
     // 책 1권 정보
     @GetMapping("/{bookId}/{userId}")
     public ResponseEntity<ApiResponse<BookDetailRes>> getBookDetail(
-        @PathVariable Long bookId,
-        @PathVariable Long userId) {
+        @PathVariable long bookId,
+        @PathVariable long userId) {
         BookDetailRes res = bookService.getBookDetail(bookId, userId);
         return ApiResponse.ok(res);
     }

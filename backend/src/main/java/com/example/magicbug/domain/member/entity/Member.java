@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.member.entity;
 
+import com.example.magicbug.domain.common.IdentifiableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -16,12 +17,7 @@ import org.hibernate.annotations.Comment;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Comment("회원")
-public class Member {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Comment("회원 아이디")
-    private Long id;
+public class Member extends IdentifiableEntity {
 
     @Column(nullable = false, unique = true)
     @Comment("이메일")
@@ -47,5 +43,6 @@ public class Member {
     }
 
     public void changeNickname(String nickname) { this.nickname = nickname; }
+
     public void changeSocial(Social social) { this.social = social; }
 }

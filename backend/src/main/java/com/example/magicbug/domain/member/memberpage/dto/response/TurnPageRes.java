@@ -12,7 +12,7 @@ public record TurnPageRes(
         int progress = (int) ((memberBook.getReadPage() * 100.0) / totalPages);
         boolean completed = memberBook.isCompleted(totalPages);
         return new TurnPageRes(
-            memberBook.getBook().getId(),
+            memberBook.getId().getBookId().getId(),
             memberBook.getReadPage(),
             progress,
             completed

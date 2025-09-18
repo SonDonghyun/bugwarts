@@ -1,8 +1,11 @@
 package com.example.magicbug.domain.member.memberbook.entity;
 
 import com.example.magicbug.domain.book.entity.Book;
+import com.example.magicbug.domain.interaction.entity.Interaction;
 import com.example.magicbug.domain.member.entity.Member;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,6 +14,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -22,19 +27,33 @@ public class MemberBook {
     @EmbeddedId
     private MemberBookId id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("memberId")
-    @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
+    @Getter
+    @Embeddable
+    @NoArgsConstructor(access = AccessLevel.PROTECTED)
+    @EqualsAndHashCode
+    public static class MemberBookId {
+        @JoinColumn(name = "member_id", nullable = false)
+        @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+        private Member memberId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("bookId")
-    @JoinColumn(name = "book_id", nullable = false)
-    private Book book;
+        @JoinColumn(name = "book_id", nullable = false)
+        @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+        private Book bookId;
+
+        private MemberBookId(Member memberId, Book bookId) {
+            this.memberId = memberId;
+            this.bookId = bookId;
+        }
+
+        public static MemberBookId of(Member member, Book book){
+            return new MemberBookId(member, book);
+        }
+    }
 
     @Column(nullable = false)
     private int readPage;
 
+    @Column(nullable = true)
     private LocalDateTime doneAt;
 
     @Column(nullable = false, updatable = false)
@@ -44,9 +63,7 @@ public class MemberBook {
     private LocalDateTime updatedAt;
 
     private MemberBook(Member member, Book book, int readPage) {
-        this.id = new MemberBookId(member.getId(), book.getId());
-        this.member = member;
-        this.book = book;
+        this.id = MemberBookId.of(member, book);
         this.readPage = readPage;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();

@@ -1,19 +1,26 @@
 package com.example.magicbug.domain.book.service;
 
 import com.example.magicbug.domain.book.dto.response.InteractionRes;
+import com.example.magicbug.domain.member.entity.Member;
+import com.example.magicbug.domain.member.exception.MemberNotFoundException;
+import com.example.magicbug.domain.member.memberbook.entity.MemberBook.MemberBookId;
+import com.example.magicbug.domain.member.memberpage.entity.MemberPage.MemberPageId;
+import com.example.magicbug.domain.member.repository.MemberRepository;
 import com.example.magicbug.domain.page.dto.response.AacRes;
 import com.example.magicbug.domain.book.dto.response.BookDetailRes;
 import com.example.magicbug.domain.page.dto.response.PageRes;
 import com.example.magicbug.domain.book.entity.Book;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook;
-import com.example.magicbug.domain.member.memberbook.entity.MemberBookId;
 import com.example.magicbug.domain.book.repository.BookRepository;
 import com.example.magicbug.domain.member.memberbook.repository.MemberBookRepository;
 import com.example.magicbug.domain.interaction.repository.BookInteractionRepository;
 import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
-import com.example.magicbug.domain.member.memberpage.entity.MemberPageId;
 import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
+import com.example.magicbug.domain.page.entity.PageAac;
+import com.example.magicbug.domain.page.repository.PageAacRepository;
+import com.example.magicbug.domain.page.repository.PageRepository;
 import java.util.List;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,33 +32,39 @@ public class BookService {
     private final MemberBookRepository memberBookRepository;
     private final BookInteractionRepository bookInteractionRepository;
     private final MemberPageRepository memberPageRepository;
+    private final MemberRepository memberRepository;
+    private final PageAacRepository pageAacRepository;
 
-    public BookDetailRes getBookDetail(Long bookId, Long userId) {
+    //TODO: 레포지토리로 다 옮기기 or mapper로 빼기. 서비스에서는 진행 흐름만 알 수 있게...
+    //TODO: JWT
+    public BookDetailRes getBookDetail(long bookId, Long userId) {
         Book book = bookRepository.getById(bookId);
+        Member member = memberRepository.findById(userId).orElseThrow(MemberNotFoundException::new);
 
         int totalPages = book.getPages().size();
 
-        int readPages = memberBookRepository.findById(new MemberBookId(userId, bookId))
+        int readPages = memberBookRepository.findById(MemberBookId.of(member, book))
             .map(MemberBook::getReadPage)
             .orElse(0);
 
         int progress = (totalPages > 0) ? (int) ((readPages * 100.0) / totalPages) : 0;
 
-        List<InteractionRes> interactions = bookInteractionRepository.findByBook(book).stream()
-            .map(bi -> InteractionRes.from(bi.getInteraction()))
+        List<InteractionRes> interactions = bookInteractionRepository.findByBookId(book.getId()).stream()
+            .map(bi -> InteractionRes.from(bi.getId().getInteractionId()))
             .toList();
 
         List<PageRes> pages = book.getPages().stream()
             .map(page -> {
-                String recordUrl = memberPageRepository.findById(new MemberPageId(userId, page.getId()))
+                String recordUrl = memberPageRepository.findById(MemberPageId.of(member, page))
                     .map(MemberPage::getUrl)
                     .orElse(null);
 
-                List<AacRes> aacs = page.getPageAacs().stream()
+                List<PageAac> pageAacs = pageAacRepository.findByPageId(page.getId());
+                List<AacRes> aacs = pageAacs.stream()
                     .map(pa -> new AacRes(
-                        pa.getAac().getId(),
-                        pa.getAac().getName(),
-                        pa.getAac().getUrl()
+                        pa.getId().getAacId().getId(),
+                        pa.getId().getAacId().getName(),
+                        pa.getId().getAacId().getUrl()
                     ))
                     .toList();
 
