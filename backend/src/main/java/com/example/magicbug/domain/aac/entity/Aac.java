@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.aac.entity;
 
+import com.example.magicbug.domain.common.IdentifiableEntity;
 import com.example.magicbug.domain.page.entity.PageAac;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -21,12 +22,7 @@ import org.hibernate.annotations.Comment;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "aac")
 @Comment("AAC")
-public class Aac {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Comment("AAC 아이디")
-    private long id;
+public class Aac extends IdentifiableEntity {
 
     @Column(nullable = false)
     @Comment("AAC 내용")
@@ -36,6 +32,13 @@ public class Aac {
     @Comment("AAC URL")
     private String url;
 
-    @OneToMany(mappedBy = "aac", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<PageAac> pageAacs = new ArrayList<>();
+    private Aac(String name, String url) {
+        this.name = name;
+        this.url = url;
+    }
+
+    public static Aac of(String name, String url) {
+        return new Aac(name, url);
+
+    }
 }

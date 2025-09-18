@@ -2,7 +2,7 @@ package com.example.magicbug.domain.member.memberbook.controller;
 
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.MemberReadingStatsRes;
-import com.example.magicbug.domain.member.memberbook.dto.response.UpdateReadPage.UpdatePageReq;
+import com.example.magicbug.domain.member.memberbook.dto.response.UpdatePageReq;
 import com.example.magicbug.domain.member.memberbook.service.MemberBookService;
 import com.example.magicbug.global.common.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -24,39 +24,40 @@ public class MemberBookController {
     private final MemberBookService memberBookService;
 
     // 내가 읽은 책
-    @GetMapping("/{userId}/readed")
+    @GetMapping("/{memberId}/read")
     public ResponseEntity<ApiResponse<MemberReadingStatsRes>> getUserReadingStats(
-        @PathVariable Long userId) {
-        return ApiResponse.ok(memberBookService.getUserReadingStats(userId));
+        @PathVariable long memberId) {
+        return ApiResponse.ok(memberBookService.getUserReadingStats(memberId));
     }
 
     // 최근에 읽은 책
-    @GetMapping("/{userId}/book/recency")
+    @GetMapping("/{memberId}/book/recency")
     public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getRecentBooks(
-        @PathVariable Long userId,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "10") int size) {
+        @PathVariable long memberId,
+        @RequestParam(defaultValue = "0", required = false) int page,
+        @RequestParam(defaultValue = "10", required = false) int size) {
 
-        return ApiResponse.ok(memberBookService.getRecentBooks(userId, page, size));
+        return ApiResponse.ok(memberBookService.getRecentBooks(memberId, page, size));
     }
 
     // 완독한 책
-    @GetMapping("/{userId}/book/completed")
+    @GetMapping("/{memberId}/book/complete")
     public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getCompletedBooks(
-        @PathVariable Long userId,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "10") int size) {
+        @PathVariable long memberId,
+        @RequestParam(defaultValue = "0", required = false) int page,
+        @RequestParam(defaultValue = "10", required = false) int size) {
 
-        return ApiResponse.ok(memberBookService.getCompletedBooks(userId, page, size));
+        return ApiResponse.ok(memberBookService.getCompletedBooks(memberId, page, size));
     }
 
     // 읽은 페이지 수 업데이트
     @PatchMapping("/{memberId}/{bookId}")
     public ResponseEntity<ApiResponse<Void>> updateReadPage(
-        @PathVariable Long memberId,
-        @PathVariable Long bookId,
+        @PathVariable long memberId,
+        @PathVariable long bookId,
         @RequestBody UpdatePageReq request) {
 
+        //TODO: request 그대로 넘기자
         memberBookService.updateReadPage(memberId, bookId, request.currentPage());
         return ApiResponse.ok(null);
     }

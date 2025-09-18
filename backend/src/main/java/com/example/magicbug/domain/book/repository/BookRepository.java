@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
 
-    default Book getById(Long id) {
+    default Book getById(long id) {
         return findById(id)
             .orElseThrow(()-> new NotFoundBookException(id));
     }

@@ -18,7 +18,8 @@ public class MemberPageController {
 
     private final MemberPageService memberPageService;
 
-    @PostMapping("/recording")
+    // TODO: requestbody로 filname받아오기
+    @PostMapping("/record")
     public ResponseEntity<ApiResponse<MemberPageRes>> saveRecording(
         @RequestParam Long memberId, // 나중에 토큰에서 가져오는걸로 변경
         @RequestParam Long pageId,
