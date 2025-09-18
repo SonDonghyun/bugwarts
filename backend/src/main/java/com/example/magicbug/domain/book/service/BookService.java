@@ -1,6 +1,7 @@
 package com.example.magicbug.domain.book.service;
 
 import com.example.magicbug.domain.book.dto.response.InteractionRes;
+import com.example.magicbug.domain.book.dto.response.ReadingSentenceRes;
 import com.example.magicbug.domain.member.entity.Member;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook.MemberBookId;
@@ -53,6 +54,11 @@ public class BookService {
             .map(bi -> InteractionRes.from(bi.getId().getInteractionId()))
             .toList();
 
+        List<ReadingSentenceRes> readingSentences = book.getPages().stream()
+            .map(page -> new ReadingSentenceRes(
+                page.getReadingSentence()
+            )).toList();
+
         List<PageRes> pages = book.getPages().stream()
             .map(page -> {
                 String recordUrl = memberPageRepository.findById(MemberPageId.of(member, page))
@@ -87,6 +93,7 @@ public class BookService {
             readPages,
             progress,
             interactions,
+            readingSentences,
             pages
         );
     }

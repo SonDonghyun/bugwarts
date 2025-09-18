@@ -12,5 +12,6 @@ public record BookDetailRes(
     int readPages,
     int progress,
     List<InteractionRes> interactions,
+    List<ReadingSentenceRes> readingSentences,
     List<PageRes> pages
 ) {}
