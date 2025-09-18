@@ -1,6 +1,7 @@
 package com.example.magicbug.global.security.oauth2.service;
 
 import com.example.magicbug.domain.member.entity.Member;
+import com.example.magicbug.domain.member.entity.Social;
 import com.example.magicbug.domain.member.service.MemberService;
 import java.util.HashMap;
 import java.util.List;
@@ -30,11 +31,13 @@ public class CustomOIDCUserService implements OAuth2UserService<OidcUserRequest,
     @Override
     public OidcUser loadUser(OidcUserRequest req) throws OAuth2AuthenticationException {
         // "google" or "kakao"
-        String provider = req.getClientRegistration().getRegistrationId();
+        Social provider = Social.valueOf(
+            req.getClientRegistration().getRegistrationId().toUpperCase()
+        );
 
         // ID Token 검증 및 UserInfo 클레임 병합
         OidcUser oidc = delegate.loadUser(req);
-        Map<String,Object> claims = new HashMap<>(oidc.getClaims());
+        Map<String, Object> claims = new HashMap<>(oidc.getClaims());
         OidcUserInfo ui = oidc.getUserInfo();
         if (ui != null) claims.putAll(ui.getClaims());
 
@@ -43,7 +46,7 @@ public class CustomOIDCUserService implements OAuth2UserService<OidcUserRequest,
 
         // 카카오도 구글처럼 OIDC 적용해서 바로 받아올 수 있음
         String email = (String) claims.get("email");
-        String nickname = provider.equals("kakao") ? (String) claims.get("nickname") : (String) claims.get("name");
+        String nickname = provider == Social.KAKAO ? (String) claims.get("nickname") : (String) claims.get("name");
 
         // 이메일 없으면 예외 던짐
         if (email == null) {
