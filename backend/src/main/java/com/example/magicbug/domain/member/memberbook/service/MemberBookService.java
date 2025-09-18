@@ -27,7 +27,8 @@ public class MemberBookService {
     public MemberReadingStatsRes getUserReadingStats(Long userId) {
         long completedCount = memberBookRepository.countCompletedBooks(userId);
 
-        return memberBookRepository.findLatestCompletedBook(userId)
+        return memberBookRepository.findLatestCompletedBook(userId, PageRequest.of(0, 1))
+            .stream().findFirst()
             .map(book -> new MemberReadingStatsRes(
                 completedCount,
                 book.getId(),

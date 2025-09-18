@@ -24,30 +24,30 @@ public class MemberBookController {
     private final MemberBookService memberBookService;
 
     // 내가 읽은 책
-    @GetMapping("/{userId}/read")
+    @GetMapping("/{memberId}/read")
     public ResponseEntity<ApiResponse<MemberReadingStatsRes>> getUserReadingStats(
-        @PathVariable long userId) {
-        return ApiResponse.ok(memberBookService.getUserReadingStats(userId));
+        @PathVariable long memberId) {
+        return ApiResponse.ok(memberBookService.getUserReadingStats(memberId));
     }
 
     // 최근에 읽은 책
-    @GetMapping("/{userId}/book/recency")
+    @GetMapping("/{memberId}/book/recency")
     public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getRecentBooks(
-        @PathVariable long userId,
+        @PathVariable long memberId,
         @RequestParam(defaultValue = "0", required = false) int page,
         @RequestParam(defaultValue = "10", required = false) int size) {
 
-        return ApiResponse.ok(memberBookService.getRecentBooks(userId, page, size));
+        return ApiResponse.ok(memberBookService.getRecentBooks(memberId, page, size));
     }
 
     // 완독한 책
-    @GetMapping("/{userId}/book/complete")
+    @GetMapping("/{memberId}/book/complete")
     public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getCompletedBooks(
-        @PathVariable long userId,
+        @PathVariable long memberId,
         @RequestParam(defaultValue = "0", required = false) int page,
         @RequestParam(defaultValue = "10", required = false) int size) {
 
-        return ApiResponse.ok(memberBookService.getCompletedBooks(userId, page, size));
+        return ApiResponse.ok(memberBookService.getCompletedBooks(memberId, page, size));
     }
 
     // 읽은 페이지 수 업데이트

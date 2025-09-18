@@ -18,11 +18,11 @@ public class BookController {
     private final BookService bookService;
 
     // 책 1권 정보
-    @GetMapping("/{bookId}/{userId}")
+    @GetMapping("/{bookId}/{memberId}")
     public ResponseEntity<ApiResponse<BookDetailRes>> getBookDetail(
         @PathVariable long bookId,
-        @PathVariable long userId) {
-        BookDetailRes res = bookService.getBookDetail(bookId, userId);
+        @PathVariable long memberId) {
+        BookDetailRes res = bookService.getBookDetail(bookId, memberId);
         return ApiResponse.ok(res);
     }
 }

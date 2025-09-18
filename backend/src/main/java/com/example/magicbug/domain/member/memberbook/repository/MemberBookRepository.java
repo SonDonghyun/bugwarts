@@ -17,10 +17,10 @@ public interface MemberBookRepository extends JpaRepository<MemberBook, MemberBo
         "WHERE ub.id.memberId.id = :memberId AND ub.doneAt IS NOT NULL")
     long countCompletedBooks(Long memberId);
 
-    @Query("SELECT ub.id.bookId.id FROM MemberBook ub " +
+    @Query("SELECT ub.id.bookId FROM MemberBook ub " +
         "WHERE ub.id.memberId.id = :memberId AND ub.doneAt IS NOT NULL " +
-        "ORDER BY ub.doneAt DESC LIMIT 1")
-    Optional<Book> findLatestCompletedBook(Long member);
+        "ORDER BY ub.doneAt DESC")
+    Page<Book> findLatestCompletedBook(Long memberId, Pageable pageable);
 
     Page<MemberBook> findByIdMemberIdOrderByCreatedAtDesc(Member member, Pageable pageable);
 
