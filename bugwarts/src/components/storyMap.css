@@ -1,0 +1,15 @@
+.storyMap-container {
+  background-color: white;
+  width: 90%;
+  height: 70%;
+  border-radius: 30px;
+  font-size: 300%;
+  word-break: keep-all; /* 한글 단어 중간에서 줄바꿈 금지 */
+  overflow-wrap: break-word; /* 필요하면 줄바꿈 */
+  white-space: normal;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+}

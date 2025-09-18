@@ -12,7 +12,7 @@ export default function MyLibraryPage() {
       <div className="library-container">
         <div className="book-section">
           <h2 className="section-title">최근에 읽은 책</h2>
-          <div className="book-card">
+          <div className="books-card">
             <div className="book-item">책 1</div>
             <div className="book-item">책 2</div>
             <div className="book-item">책 3</div>
@@ -20,7 +20,7 @@ export default function MyLibraryPage() {
         </div>
         <div className="book-section">
           <h2 className="section-title">100%</h2>
-          <div className="book-card">
+          <div className="books-card">
             <div className="book-item" onClick={() => setModalOpen(true)}>
               책 1
             </div>
@@ -30,7 +30,7 @@ export default function MyLibraryPage() {
         </div>
         <div className="book-section">
           <h2 className="section-title">50-99%</h2>
-          <div className="book-card">
+          <div className="books-card">
             <div className="book-item">책 1</div>
             <div className="book-item">책 2</div>
             <div className="book-item">책 3</div>
@@ -38,7 +38,7 @@ export default function MyLibraryPage() {
         </div>
         <div className="book-section">
           <h2 className="section-title">0-49%</h2>
-          <div className="book-card">
+          <div className="books-card">
             <div className="book-item">책 1</div>
             <div className="book-item">책 2</div>
             <div className="book-item">책 3</div>

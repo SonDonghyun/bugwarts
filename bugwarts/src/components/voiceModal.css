@@ -1,0 +1,54 @@
+/* wrapper: 클릭 이벤트 영역 */
+.voiceModal-wrapper {
+  position: relative;
+  width: 10vw; /* 초기 너비 */
+  height: 17vh; /* 초기 높이 */
+  cursor: pointer;
+}
+
+/* 이미지 박스: 절대 고정, z-index 높음 */
+.voiceModal-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 100px;
+  background-color: white; /* 기본 색상 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.2), 2px 2px 4px rgba(0, 0, 0, 0.2),
+    6px 6px 12px rgba(0, 0, 0, 0.15), 8px 8px 16px rgba(0, 0, 0, 0.1);
+  z-index: 2; /* 항상 위에 */
+  transition: background-color 0.4s ease; /* 배경색 변경 트랜지션 */
+}
+
+/* 확장 시 배경색 빨강 */
+.voiceModal-container.expanded {
+  background-color: #dc0527;
+}
+
+/* 아이콘: 박스 중앙 고정 */
+.voice-icon {
+  width: 70%;
+  height: 80%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* 밑박스: 오른쪽 끝 고정, 클릭 시 왼쪽으로 확장 */
+.voiceModal-bg {
+  position: absolute;
+  top: 0;
+  right: 0; /* 오른쪽 끝 고정 */
+  width: 10vw; /* 초기 너비: 이미지 박스와 동일 */
+  height: 100%;
+  border-radius: 100px;
+  background-color: white;
+  z-index: 1; /* 이미지 박스 아래 */
+  transition: width 0.4s ease; /* width만 트랜지션 */
+}
+
+/* 클릭 시 확장: 오른쪽 끝 고정, 왼쪽으로 늘어남 */
+.voiceModal-bg.expanded {
+  width: 86vw; /* 늘어나고 싶은 최종 너비 */
+}

@@ -19,6 +19,7 @@
   white-space: nowrap; /* 한 줄로 고정 */
   margin: 0 10px; /* 좌우 간격 */
   flex: 0 0 auto; /* 크기 고정 */
+  color: white;
 }
 
 .home-my-library-book {
