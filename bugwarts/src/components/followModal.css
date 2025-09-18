@@ -1,0 +1,19 @@
+.followModal-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.followModal-title {
+  color: white;
+  margin: 0;
+  padding: 10px 0;
+  text-align: center;
+  font-size: 19px;
+}
+
+.followModal-Content {
+  flex: 1;
+  padding: 10px;
+}

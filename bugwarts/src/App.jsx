@@ -5,6 +5,7 @@ import HomePage from './pages/homePage';
 import LoginPage from './pages/loginPage';
 import MyLibraryPage from './pages/myLibraryPage';
 import SearchPage from './pages/searchPage';
+import ReadPage from './pages/readPage';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Route path="mylibrary" element={<MyLibraryPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="search" element={<SearchPage />} />
+        <Route path="read" element={<ReadPage />} />
       </Routes>
     </div>
   );

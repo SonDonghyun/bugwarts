@@ -1,0 +1,91 @@
+.readBook-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+/* 책 이미지 + 텍스트 wrapper */
+.read-back-wrapper {
+  position: relative; /* book-text 기준 */
+  width: 75%;
+  height: 81%;
+  margin-top: 1%;
+}
+
+.read-back {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+/* 오른쪽 절반 텍스트 */
+.book-text {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40%;
+  font-size: 180%;
+  font-weight: bold;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  white-space: normal;
+  height: 100%;
+  padding: 20px;
+  display: flex; /* Flex 적용 */
+  flex-direction: column; /* 세로 정렬 기준 */
+  justify-content: center; /* 세로 중앙 */
+  padding: 0 5%;
+}
+
+/* 페이지 버튼 */
+.page-button {
+  height: 140px;
+  width: 140px;
+}
+
+.page-Left {
+  position: absolute;
+  left: 2vw;
+  top: 30vh;
+}
+
+.page-Right {
+  position: absolute;
+  right: 3.5vw;
+  top: 30vh;
+}
+
+/* voiceModal */
+.read-voiceModal {
+  position: absolute;
+  right: 7vw;
+  top: 81vh;
+}
+
+/* follow-card: 책 이미지 하단 기준 */
+.follow-card {
+  width: 150px;
+  height: 180px;
+  position: absolute;
+  bottom: calc(100vh - 0.8 * 100vh); /* read-back height 기준 */
+  right: 16vw;
+}
+
+.read-bookModal {
+  position: absolute;
+  width: 50%;
+  height: 60%;
+  top: 11%;
+  right: 26%;
+}
+
+.aac-container {
+  position: absolute;
+  display: flex;
+  gap: 3%;
+  top: 6%;
+  right: 15%;
+  height: 18%;
+}
