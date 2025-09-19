@@ -1,9 +1,11 @@
 package com.example.magicbug.global.security.jwt.controller;
 
+import com.example.magicbug.domain.member.entity.Member;
+import com.example.magicbug.domain.member.service.MemberService;
 import com.example.magicbug.global.common.response.ApiResponse;
 import com.example.magicbug.global.security.jwt.service.JwtProvider;
 import io.jsonwebtoken.*;
-import jakarta.servlet.http.HttpServletRequest;
+import java.util.HashMap;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -22,6 +24,7 @@ public class JwtController {
 
     private final JwtProvider jwtProvider;
     private final JwtParser refreshJwtParser;
+    private final MemberService memberService;
 
     @Value("${jwt.refresh.expiration}")
     private Duration refreshExpiration;
@@ -34,13 +37,20 @@ public class JwtController {
         try {
             // 리프레시 토큰 검증
             Jws<Claims> jws = refreshJwtParser.parseSignedClaims(refreshToken);
-            String userId = jws.getPayload().getSubject();
+            String memberId = jws.getPayload().getSubject();
+
+            Member member = memberService.getById(Long.parseLong(memberId));
+
+            Map<String, Object> claims = new HashMap<>();
+            claims.put("email", member.getEmail());
+            claims.put("nickname", member.getNickname());
+            claims.put("social", member.getSocial());
 
             // 새 액세스 토큰 발급
-            String newAccess = jwtProvider.createAccessToken(userId);
+            String newAccess = jwtProvider.createAccessToken(memberId, claims);
 
-            // 리프레시 회전 : 재발급 및 화이트리스트 갱신
-            String newRefresh = jwtProvider.createRefreshToken(userId);
+            // 리프레시 회전 : 재발급 및 화이트리스트 갱신 TODO: 화이트리스트 적용
+            String newRefresh = jwtProvider.createRefreshToken(memberId);
             ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", newRefresh)
                     .httpOnly(true)
                     .secure(true)

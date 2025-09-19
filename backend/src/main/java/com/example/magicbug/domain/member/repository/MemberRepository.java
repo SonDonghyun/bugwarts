@@ -12,4 +12,9 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
         return findByEmail(email)
             .orElseThrow(MemberNotFoundException::new);
     };
+
+    default Member getById(long id) {
+        return findById(id)
+            .orElseThrow(MemberNotFoundException::new);
+    };
 }

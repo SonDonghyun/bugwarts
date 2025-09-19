@@ -42,12 +42,15 @@ public class JwtProvider {
     private String refreshAudience;
 
     public String createAccessToken(
-        String userId
+        String userId,
+        Map<String, Object> claims
     ) {
         Instant now = Instant.now();        // Instant : UTC 기준의 절대 시각
         Instant exp = now.plus(accessExpiration);
         SecretKey key = hs256Key(accessKey);
         String jti = UUID.randomUUID().toString();
+
+        System.out.println(claims);
 
         return Jwts.builder()
             .issuer(issuer)                             // iss
@@ -56,6 +59,7 @@ public class JwtProvider {
             .issuedAt(Date.from(now))                   // iat
             .expiration(Date.from(exp))                 // exp
             .id(jti)                                    // jti
+            .claims(claims)                             // claims
             .signWith(key, Jwts.SIG.HS256)              // 서명
             .compact();                                 // JWT 생성
     }
