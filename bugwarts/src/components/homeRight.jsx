@@ -4,8 +4,15 @@ import SearchBox from './searchBox.jsx';
 import Board from './board.jsx';
 import HomeMyLibrary from './HomeMyLibrary.jsx';
 import HomeChar from './HomeChar.jsx';
+import React, { useState } from 'react';
 
 function homeRight() {
+  const [clicked, setClicked] = useState(false);
+
+  const handleClick = () => {
+    setClicked(true);
+    setTimeout(() => setClicked(false), 600); // 애니메이션 끝나면 원상복귀
+  };
   return (
     <div className="hR-container">
       <div className="hR-Left">
@@ -49,6 +56,17 @@ function homeRight() {
             </div>
           </DottedCard>
         </div>
+      </div>
+      <div className="home-rocket" onClick={handleClick}>
+        <img
+          src="src\assets\rocket.png"
+          alt="rocket"
+          style={{
+            animation: clicked
+              ? 'rocket-click 0.6s ease forwards'
+              : 'rocket-float 2s ease-in-out infinite',
+          }}
+        />
       </div>
     </div>
   );

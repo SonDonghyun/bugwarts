@@ -23,3 +23,59 @@ s .search-page {
 .Bookcardlist-container::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
 }
+
+.search-page-rocket {
+  position: fixed;
+  top: 70%;
+  left: 15%;
+  z-index: 1000;
+}
+
+/* 기본 떠다니는 애니메이션 */
+@keyframes rocket-float {
+  0% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+}
+
+/* 클릭 시 위로 발사 애니메이션 */
+@keyframes rocket-launch {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(-30px) scale(1.05);
+  }
+  40% {
+    transform: translateY(-60px) scale(1.1);
+  }
+  60% {
+    transform: translateY(-100px) scale(1.1);
+  }
+  80% {
+    transform: translateY(-150px) scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-250px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.search-page-rocket img {
+  width: 80px;
+  animation: rocket-float 2s ease-in-out infinite;
+  transition: transform 0.3s;
+  cursor: pointer;
+}
+
+.search-page-rocket img:hover {
+  transform: scale(1.1);
+}

@@ -63,7 +63,7 @@ export default function ModelViewer({ mtlFile, objFile }) {
   return (
     <Canvas
       style={{ width: '100%', height: '100%', borderRadius: '30px' }}
-      camera={{ position: [0, 2, 120], fov: 60 }}
+      camera={{ position: [0, 2, 100], fov: 60 }}
     >
       <ambientLight intensity={0.6} />
       <directionalLight position={[5, 5, 5]} />
