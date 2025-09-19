@@ -6,6 +6,8 @@ public record PageRes(
     int pageNumber,
     String content,
     String readingSentence,
+    String pageUrl,
     String recordUrl,
-    List<AacRes> aacList
+    List<AacRes> aacList,
+    List<PageInteractionRes> interactionList
 ) {}
