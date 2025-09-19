@@ -44,8 +44,8 @@
 
 .home-my-library-right .book-wrapper {
   width: 160px;
-  height: 170px; /* 기존 220px → 180px로 줄임 */
-  position: relative;
+  height: 85%; /* 기존 220px → 180px로 줄임 */
+  /* position: relative; */
   margin: 0 auto;
   cursor: pointer;
   border-radius: 2px;
