@@ -23,7 +23,6 @@ public class MemberAacService {
         try {
             repository.upsertAndReturn(memberId, aacId, delta);
         } catch (DataIntegrityViolationException e) {
-            // FK 위반(부모 없음) 등 → 정책에 맞게 예외 변환
             throw new NotFoundMemberAacException(memberId, aacId);
         }
     }
