@@ -21,6 +21,8 @@
   position: relative;
   display: flex;
   flex-direction: row;
+  position: relative;
+  z-index: 1000;
 }
 
 .modal-close {
@@ -63,6 +65,8 @@
   text-align: center;
   display: inline-block;
   align-self: center;
+  align-items: center;
+  display: flex;
   height: 7%;
   margin-top: 0.5%;
   margin-left: -7%;
@@ -71,21 +75,26 @@
     6px 6px 12px rgba(0, 0, 0, 0.15), 8px 8px 16px rgba(0, 0, 0, 0.1);
 }
 
-.modal-image {
-  object-fit: contain;
-}
 .cover-card {
   background: white;
   border-radius: 16px;
-  padding: 20px;
+  padding: 10px; /* 여백 조금 줄임 */
   box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2), 4px 4px 8px rgba(0, 0, 0, 0.2),
     6px 6px 12px rgba(0, 0, 0, 0.15), 8px 8px 16px rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden; /* 중요! 카드 영역 넘어가는 이미지 숨김 */
   margin-left: -9%;
-  height: 78%;
-  width: 80%;
+  height: 78%; /* 카드 영역 고정 */
+  width: 80%; /* 카드 영역 고정 */
+}
+
+.modal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* 비율 유지하며 카드 안에 맞춤 */
+  border-radius: 12px; /* 모서리 둥글게 */
 }
 
 .modal-right {
@@ -220,4 +229,64 @@
 
 .expand-content button.selected {
   border: 2px dashed #dc0527;
+}
+
+.learning-box {
+  font-size: 110%;
+  font-weight: bold;
+  text-align: left;
+  color: #000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 90%;
+}
+
+.plot-text {
+  margin-bottom: 8px;
+}
+
+.word-section,
+.sentence-section {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.word-tags,
+.sentence-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.word-tag {
+  background-color: #ffe066;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  color: #023f86;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.sentence-tag {
+  background-color: #d0f0fd;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  color: #023f86;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.15);
+}
+.start-text {
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  text-align: center;
+  transition: transform 0.3s ease, text-shadow 0.3s ease;
+}
+
+.start-text:hover {
+  transform: scale(1.1);
+  text-shadow: 0px 0px 8px rgba(255, 255, 255, 0.7);
 }

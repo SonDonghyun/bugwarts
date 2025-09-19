@@ -1,18 +1,30 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // ✅ 추가
 import './BookModal.css';
 import BookBg from '../assets/Book.png';
-import pizza from '../assets/PizzaBook.png';
 import DottedCard from './dottedCard';
 import ModalRed from '../assets/ModalRed.png';
 import ModalGreen from '../assets/ModalGreen.png';
 
-export default function BookModal({ isOpen, onClose, title, image }) {
+export default function BookModal({
+  isOpen,
+  onClose,
+  title,
+  image,
+  progress,
+  plot,
+  interactions = [],
+  readingSentences,
+}) {
   const [speakActive, setSpeakActive] = useState(false);
   const [actActive, setActActive] = useState(false);
   const [readActive, setReadActive] = useState(false);
   const [selected, setSelected] = useState(null);
 
+  const navigate = useNavigate(); // ✅ 네비게이터 훅
+
   if (!isOpen) return null;
+
   return (
     <div className="modal-overlay">
       <div
@@ -27,13 +39,12 @@ export default function BookModal({ isOpen, onClose, title, image }) {
           ✕
         </button>
         <div className="modal-left">
-          {/* <div className="modal-book"> */}
           <h2 className="modal-title">{title}</h2>
           <div className="cover-card">
             <img src={image} alt={title} className="modal-image" />
           </div>
-          {/* </div> */}
         </div>
+
         <div className="modal-right">
           {/* 진행률 */}
           <DottedCard
@@ -43,7 +54,11 @@ export default function BookModal({ isOpen, onClose, title, image }) {
             borderColor="white"
             style={{ marginLeft: '75%', borderRadius: '100px' }}
           >
-            <span style={{ color: 'white', fontWeight: 'bold', fontSize:'20px' }}>20%</span>
+            <span
+              style={{ color: 'white', fontWeight: 'bold', fontSize: '20px' }}
+            >
+              {progress}%
+            </span>
           </DottedCard>
 
           {/* 학습 박스 */}
@@ -53,24 +68,34 @@ export default function BookModal({ isOpen, onClose, title, image }) {
             bgColor="#fff5dd"
             borderColor="orange"
           >
-            <div
-              style={{
-                fontSize: '105%',
-                fontWeight: 'bold',
-                textAlign: 'left',
-                textColor: 'black',
-                marginLeft: '2%',
-              }}
-            >
-              <p>얼렁뚱땅 피자배달의 뚱뚱이는 피자를 만드는 수학자였어요</p>
-              <p>우앙 피자 맛있겠다!</p>
-              <br />
-              <p>
-                <strong>학습 단어:</strong> 얼렁 뚱땅, 피자, 배달
-              </p>
-              <p>
-                <strong>발화 문장:</strong> 우엉 피자 맛있겠다
-              </p>
+            <div className="learning-box">
+              <p className="plot-text">{plot}</p>
+
+              <div className="word-section">
+                <strong>학습 단어:</strong>
+                <div className="word-tags">
+                  {interactions.map((word, idx) => (
+                    <span key={idx} className="word-tag">
+                      {word}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="sentence-section">
+                <strong>발화 문장:</strong>
+                <div className="sentence-tags">
+                  {Array.isArray(readingSentences) ? (
+                    readingSentences.map((sentence, idx) => (
+                      <span key={idx} className="sentence-tag">
+                        {sentence}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="sentence-tag">{readingSentences}</span>
+                  )}
+                </div>
+              </div>
             </div>
           </DottedCard>
 
@@ -143,6 +168,7 @@ export default function BookModal({ isOpen, onClose, title, image }) {
             </div>
           </DottedCard>
 
+          {/* ✅ 읽기 시작 버튼 -> /read로 이동 */}
           <DottedCard
             width="30%"
             height="7%"
@@ -152,9 +178,27 @@ export default function BookModal({ isOpen, onClose, title, image }) {
               marginLeft: '64%',
               borderRadius: '100px',
               marginTop: '5%',
+              cursor: 'pointer',
+              zIndex: 2000,
+              position: 'relative',
             }}
           >
-            <p className="start-text"> 읽기 시작 </p>
+            {/* 클릭 이벤트는 내부 div에 */}
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              onClick={() => {
+                console.log('읽기 시작 클릭됨');
+                navigate('/read');
+              }}
+            >
+              <p className="start-text"> 읽기 시작 </p>
+            </div>
           </DottedCard>
         </div>
       </div>

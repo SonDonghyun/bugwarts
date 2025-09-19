@@ -9,18 +9,6 @@
   height: 100%;
 } */
 
-.side {
-  width: 37vh;
-  height: 100%;
-  align-items: center;
-  /* align-content: center; */
-}
-
-.bar {
-  margin-left: 19%;
-  margin-top: 3%;
-}
-
 .main-content {
   position: relative; /* 추가 */
   display: flex;
@@ -32,7 +20,7 @@
 }
 
 .card-warpper {
-  width: 95%;
+  width: 90%;
   height: 73%;
   position: absolute;
   bottom: 0;
@@ -44,16 +32,16 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  margin-left: 6%;
+  margin-left: 5%;
   margin-top: 1%;
 }
 
 .search-fix {
   position: absolute;
-  top: 9%;
-  right: 65px;
-  width: 33%;
-  height: 13%;
+  top: 8.7%;
+  right: 10%;
+  width: 35%;
+  height: 14.8%;
 }
 
 .FilterBox {
