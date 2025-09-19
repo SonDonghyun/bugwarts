@@ -1,42 +1,51 @@
-import React from 'react';
+import React, { useState } from 'react';
 import BookCard from './bookCard';
-
-const books = [
-  {
-    id: 1,
-    title: '얼렁뚱땅 피자 배달',
-    image: 'src/assets/bookImg2.png',
-    progress: 40,
-  },
-  { id: 2, title: '모모와 토토 생일파티', image: 'party.png', progress: 75 },
-  { id: 3, title: '청개구리의 보물 찾기', image: 'frog.png', progress: 20 },
-  { id: 4, title: '새로운 책', image: 'newbook.png', progress: 0 },
-  { id: 5, title: '새로운 책', image: 'newbook.png', progress: 0 },
-  { id: 6, title: '얼렁뚱땅 피자 배달', image: 'pizza.png', progress: 40 },
-  { id: 7, title: '모모와 토토 생일파티', image: 'party.png', progress: 75 },
-  { id: 8, title: '청개구리의 보물 찾기', image: 'frog.png', progress: 20 },
-  { id: 9, title: '새로운 책', image: 'newbook.png', progress: 0 },
-  { id: 10, title: '새로운 책', image: 'newbook.png', progress: 0 },
-];
+import { books } from '../components/mocks/books'; // JSON 불러오기
+import BookModal from './BookModal';
 
 export default function BookGrid() {
+  const [selectedBook, setSelectedBook] = useState(null); // 선택된 책
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleCardClick = (book) => {
+    setSelectedBook(book);
+    setIsModalOpen(true);
+  };
+
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(5, 1fr)',
-        gap: '20px',
-        padding: '0',
-      }}
-    >
-      {books.map((book) => (
-        <BookCard
-          key={book.id}
-          image={book.image}
-          title={book.title}
-          progress={book.progress}
+    <>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(5, 1fr)',
+          gap: '20px',
+          padding: '0',
+        }}
+      >
+        {books.map((book, idx) => (
+          <BookCard
+            key={idx}
+            image={book.cover}
+            title={book.title}
+            progress={book.progress}
+            onClick={() => handleCardClick(book)} // 클릭 시 모달 열기
+          />
+        ))}
+      </div>
+
+      {/* 선택된 책이 있을 때만 모달 표시 */}
+      {selectedBook && (
+        <BookModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          title={selectedBook.title}
+          image={selectedBook.cover}
+          progress={selectedBook.progress}
+          plot={selectedBook.plot}
+          interactions={selectedBook.interactions}
+          readingSentences={selectedBook.readingSentences}
         />
-      ))}
-    </div>
+      )}
+    </>
   );
 }

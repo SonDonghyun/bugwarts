@@ -15,7 +15,7 @@ function App() {
         <Route path="mylibrary" element={<MyLibraryPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="search" element={<SearchPage />} />
-        <Route path="read" element={<ReadPage />} />
+        <Route path="/read" element={<ReadPage />} />
       </Routes>
     </div>
   );

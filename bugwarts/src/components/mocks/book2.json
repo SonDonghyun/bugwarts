@@ -1,0 +1,110 @@
+{
+  "bookId": 2,
+  "title": "곰돌이의 즐거운 상상",
+  "plot": "곰돌이가 상상을 통해 즐거운 하루를 보내는 이야기",
+  "cover": "src/assets/book2.png",
+  "totalPages": 14,
+  "readPages": 0,
+  "progress": 0,
+  "interactions": [],
+  "pages": [
+    {
+      "pageNumber": 1,
+      "content": "곰돌이의 즐거운 상상\n글쓴이: 요술벌레",
+      "readingSentence": "곰돌이의 즐거운 상상",
+      "recordUrl": null,
+      "aacList": ["곰", "상상해요"]
+    },
+    {
+      "pageNumber": 2,
+      "content": "곰돌이가 작게 앉아 있어요. 곰돌이는 상상해요.",
+      "readingSentence": "곰돌이가 작게 앉아 있어요.",
+      "recordUrl": null,
+      "aacList": ["곰", "앉다", "상상해요"]
+    },
+    {
+      "pageNumber": 3,
+      "content": "곰돌이는 무엇을 상상할까요? 곰돌이는 하늘을 상상해요.",
+      "readingSentence": "곰돌이는 무엇을 상상할까요?",
+      "recordUrl": null,
+      "aacList": ["곰", "상상해요", "하늘"]
+    },
+    {
+      "pageNumber": 4,
+      "content": "\"하늘아, 안녕!\" 곰돌이가 말해요. 곰돌이는 하늘을 사랑해요.",
+      "readingSentence": "하늘아, 안녕!",
+      "recordUrl": null,
+      "aacList": ["곰", "하늘", "사랑하다"]
+    },
+    {
+      "pageNumber": 5,
+      "content": "곰돌이는 바다를 상상해요. 파도가 철썩철썩 와요.",
+      "readingSentence": "곰돌이는 바다를 상상해요.",
+      "recordUrl": null,
+      "aacList": ["곰", "상상해요", "바다", "파도"]
+    },
+    {
+      "pageNumber": 6,
+      "content": "\"바다야, 안녕!\" 곰돌이가 말해요. 곰돌이는 바다를 사랑해요.",
+      "readingSentence": "바다야, 안녕!",
+      "recordUrl": null,
+      "aacList": ["곰", "사랑하다", "바다"]
+    },
+    {
+      "pageNumber": 7,
+      "content": "곰돌이는 숲을 상상해요. 초록 나뭇잎이 흔들려요.",
+      "readingSentence": "곰돌이는 숲을 상상해요.",
+      "recordUrl": null,
+      "aacList": ["곰", "상상해요", "숲속", "나뭇잎"]
+    },
+    {
+      "pageNumber": 8,
+      "content": "\"숲아, 안녕!\" 곰돌이가 말해요. 곰돌이는 숲을 사랑해요.",
+      "readingSentence": "숲아, 안녕!",
+      "recordUrl": null,
+      "aacList": ["곰", "사랑하다", "숲속"]
+    },
+    {
+      "pageNumber": 9,
+      "content": "곰돌이는 신나게 놀아요. 상상하며 신나게 놀아요.",
+      "readingSentence": "곰돌이는 신나게 놀아요.",
+      "recordUrl": null,
+      "aacList": ["곰", "상상해요", "놀아요"]
+    },
+    {
+      "pageNumber": 10,
+      "content": "곰돌이는 정말 행복해요. 신나게 놀아서 행복해요.",
+      "readingSentence": "곰돌이는 정말 행복해요.",
+      "recordUrl": null,
+      "aacList": ["곰", "놀아요", "행복해요"]
+    },
+    {
+      "pageNumber": 11,
+      "content": "곰돌이는 이제 피곤해요. 눈이 스르르 감겨요.",
+      "readingSentence": "곰돌이는 이제 피곤해요.",
+      "recordUrl": null,
+      "aacList": ["곰", "피곤해요"]
+    },
+    {
+      "pageNumber": 12,
+      "content": "곰돌이는 잠이 들어요. 스르르 잠이 들어요.",
+      "readingSentence": "곰돌이는 잠이 들어요.",
+      "recordUrl": null,
+      "aacList": ["곰", "잠들어요"]
+    },
+    {
+      "pageNumber": 13,
+      "content": "곰돌이는 꿈을 꿔요. 즐거운 꿈을 꿔요.",
+      "readingSentence": "곰돌이는 꿈을 꿔요.",
+      "recordUrl": null,
+      "aacList": ["곰", "꿈꿔요"]
+    },
+    {
+      "pageNumber": 14,
+      "content": "곰돌이는 행복하게 자요. 내일 또 상상할 거예요.",
+      "readingSentence": "곰돌이는 행복하게 자요.",
+      "recordUrl": null,
+      "aacList": ["곰", "행복해요", "내일", "상상해요"]
+    }
+  ]
+}

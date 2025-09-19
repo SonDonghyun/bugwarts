@@ -5,26 +5,41 @@
 }
 
 .side {
-  width: 37vh;
-  height: 100%;
-  align-items: center;
-  /* align-content: center; */
-}
-
-.bar {
-  margin-left: 19%;
-  margin-top: 3%;
-}
-
-
-.home-content {
-  flex: 1;
+  position: fixed;
+  top: -2%;
+  left: 5%;
+  width: 20vh;
+  height: 100vh;
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  z-index: 100;
+}
+
+.bar {
+  margin: 20px 0 0 0; /* 필요한 간격만 따로 */
+}
+
+.home-content {
+  flex: none; /* flex-grow 끄기 */
+  width: 77.5%; /* 화면 폭에서 .side 너비 빼기 */
+  display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
   height: 100%;
-  width: 100%;
   position: relative;
   overflow: hidden;
+  margin-left: 25vh; /* .side 너비만큼 띄움 */
+}
+
+.home-content,
+.main-content {
+  margin-left: 18vw; /* .side 너비만큼 */
+}
+
+.home-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
 }

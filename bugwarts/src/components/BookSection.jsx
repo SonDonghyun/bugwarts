@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import BookModal from './BookModal';
-import Pizza from '../assets/PizzaBook.png';
 
-export default function BookSection({ title, books, onItemClick }) {
+export default function BookSection({ title, books }) {
   const [isModalOpen, setModalOpen] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
 
@@ -10,9 +9,8 @@ export default function BookSection({ title, books, onItemClick }) {
     setSelectedBook(book);
     setModalOpen(true);
   };
-  return (
-   
 
+  return (
     <div className="book-section">
       <h2 className="section-title">{title}</h2>
       <div className="books-card">
@@ -21,8 +19,13 @@ export default function BookSection({ title, books, onItemClick }) {
             key={idx}
             className="book-item"
             onClick={() => handleClick(book)}
+            style={{ cursor: 'pointer' }}
           >
-            {book}
+            <img
+              src={book.cover || ''}
+              alt={book.title}
+              className="book-cover"
+            />
           </div>
         ))}
       </div>
@@ -30,10 +33,13 @@ export default function BookSection({ title, books, onItemClick }) {
       <BookModal
         isOpen={isModalOpen}
         onClose={() => setModalOpen(false)}
-        title={selectedBook || ''}
-        image={Pizza}
+        title={selectedBook?.title || ''}
+        image={selectedBook?.cover || ''}
+        progress={selectedBook ? selectedBook.progress : 0}
+        plot={selectedBook?.plot || ''}
+        interactions={selectedBook?.interactions || []}
+        readingSentences={selectedBook?.readingSentences || []}
       />
     </div>
-
   );
 }
