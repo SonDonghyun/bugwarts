@@ -9,6 +9,7 @@ import com.example.magicbug.domain.member.memberpage.entity.MemberPage.MemberPag
 import com.example.magicbug.domain.member.repository.MemberRepository;
 import com.example.magicbug.domain.page.dto.response.AacRes;
 import com.example.magicbug.domain.book.dto.response.BookDetailRes;
+import com.example.magicbug.domain.page.dto.response.PageInteractionRes;
 import com.example.magicbug.domain.page.dto.response.PageRes;
 import com.example.magicbug.domain.book.entity.Book;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook;
@@ -19,6 +20,8 @@ import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
 import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
 import com.example.magicbug.domain.page.entity.PageAac;
 import com.example.magicbug.domain.page.repository.PageAacRepository;
+
+
 import com.example.magicbug.domain.page.repository.PageRepository;
 import java.util.List;
 
@@ -65,7 +68,10 @@ public class BookService {
                     .map(MemberPage::getUrl)
                     .orElse(null);
 
+                String pageUrl = page.getUrl();
+
                 List<PageAac> pageAacs = pageAacRepository.findByPageId(page.getId());
+
                 List<AacRes> aacs = pageAacs.stream()
                     .map(pa -> new AacRes(
                         pa.getId().getAacId().getId(),
@@ -74,12 +80,18 @@ public class BookService {
                     ))
                     .toList();
 
+                List<PageInteractionRes> pageInteractions = page.getPageInteractions().stream()
+                    .map(pi -> PageInteractionRes.from(pi.getInteraction()))
+                    .toList();
+
                 return new PageRes(
                     page.getPageNumber(),
                     page.getContent(),
                     page.getReadingSentence(),
+                    pageUrl,
                     recordUrl,
-                    aacs
+                    aacs,
+                    pageInteractions
                 );
             })
             .toList();

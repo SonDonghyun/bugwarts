@@ -2,7 +2,7 @@ package com.example.magicbug.domain.page.entity;
 
 import com.example.magicbug.domain.common.IdentifiableEntity;
 import com.example.magicbug.domain.book.entity.Book;
-import jakarta.persistence.CascadeType;
+import com.example.magicbug.domain.interaction.entity.PageInteraction;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -40,6 +40,10 @@ public class Page extends IdentifiableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "book_id", nullable = false)
     private Book book;
+
+    @OneToMany(mappedBy = "page", orphanRemoval = true)
+    private List<PageInteraction> pageInteractions = new ArrayList<>();
+
 
     private Page(int pageNumber, String content, String readingSentence, String url) {
         this.pageNumber = pageNumber;
