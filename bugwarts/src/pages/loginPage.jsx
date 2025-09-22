@@ -24,7 +24,7 @@ export default function LoginPage() {
             onClick={() => {
               window.location.href = `${
                 import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
-              }/oauth2/authorization/kakao`;
+              }/api/oauth2/authorization/kakao`;
             }}
           />
 
@@ -33,7 +33,7 @@ export default function LoginPage() {
             onClick={() => {
               window.location.href = `${
                 import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
-              }/oauth2/authorization/google`;
+              }/api/oauth2/authorization/google`;
             }}
           >
             <img src="src/assets/google.png" alt="Google 로그인" />
