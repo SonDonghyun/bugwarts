@@ -5,19 +5,8 @@ import kakaoBTN from '../assets/kakaoBTN.png';
 import googleBTN from '../assets/googleBTN.png';
 
 import './loginPage.css';
-import loginBugImg from '../assets/loginBugImg.png';
-import kakaoImg from '../assets/kakao.png';
-import googleImg from '../assets/google.png';
 
 export default function LoginPage() {
-  console.log('loginBugImg:', loginBugImg);
-  console.log('kakaoImg:', kakaoImg);
-  console.log('googleImg:', googleImg);
-  console.log(
-    'Spring API Base URL:',
-    import.meta.env.VITE_REACT_APP_SPRING_BASE_URL,
-  );
-
   return (
     <div className="loginPage-container">
       <DottedCard
