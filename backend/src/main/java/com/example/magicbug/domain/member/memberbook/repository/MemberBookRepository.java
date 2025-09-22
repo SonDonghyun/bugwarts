@@ -87,7 +87,11 @@ public interface MemberBookRepository extends JpaRepository<MemberBook, MemberBo
         LEFT JOIN scores sc ON sc.book_id = b.id
         LEFT JOIN member_book mb
                ON mb.member_id = :memberId AND mb.book_id = b.id
-        ORDER BY readRank ASC, sc.score DESC, b.id ASC
+        ORDER BY
+                readRank ASC,
+                COALESCE(sc.score, 0) DESC,
+                CASE WHEN COALESCE(sc.score, 0) = 0 THEN random() ELSE NULL END,
+                b.id ASC
         """,
         countQuery = """
         WITH user_pref AS (
