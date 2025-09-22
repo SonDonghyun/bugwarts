@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.member.memberbook.controller;
 
+import com.example.magicbug.domain.member.exception.MemberNotFoundException;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.MemberReadingStatsRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.UpdatePageReq;
@@ -72,6 +73,11 @@ public class MemberBookController {
         @RequestParam(defaultValue = "10", required = false) int size
     ) {
 
-        return ApiResponse.ok(memberBookService.recommendBooks(customUserDetail.id(), page, size));
+        try {
+            return ApiResponse.ok(
+                memberBookService.getRecommendBooks(customUserDetail.id(), page, size));
+        } catch (MemberNotFoundException e) {
+            return ApiResponse.failedOf(e);
+        }
     }
 }

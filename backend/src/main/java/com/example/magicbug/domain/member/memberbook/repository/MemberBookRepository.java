@@ -83,8 +83,8 @@ public interface MemberBookRepository extends JpaRepository<MemberBook, MemberBo
                 WHEN mb.read_page IS NOT NULL AND mb.read_page > 0 THEN 1 -- 진행중
                 ELSE 0                                                   -- 미시작: 우선
             END                          AS readRank
-        FROM scores sc
-        JOIN book b ON b.id = sc.book_id
+        FROM book b
+        LEFT JOIN scores sc ON sc.book_id = b.id
         LEFT JOIN member_book mb
                ON mb.member_id = :memberId AND mb.book_id = b.id
         ORDER BY readRank ASC, sc.score DESC, b.id ASC
