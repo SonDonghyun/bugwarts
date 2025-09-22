@@ -43,16 +43,15 @@ public class BookService {
     private final MemberPageRepository memberPageRepository;
     private final MemberRepository memberRepository;
     private final PageAacRepository pageAacRepository;
-    private final BookDtoService bookDtoService;
 
     //TODO: 레포지토리로 다 옮기기 or mapper로 빼기. 서비스에서는 진행 흐름만 알 수 있게...
     //TODO: JWT
+    @Cacheable("BookDetail")
     public BookDetailRes getBookDetail(long bookId, Long userId) {
-        BookDtoService.BookDto bookDto=bookDtoService.getBook(bookId);
         Book book = bookRepository.getById(bookId);
         Member member = memberRepository.findById(userId).orElseThrow(MemberNotFoundException::new);
 
-        int totalPages = bookDto.getPages().size();
+        int totalPages = book.getPages().size();
 
         int readPages = memberBookRepository.findById(MemberBookId.of(member, book))
             .map(MemberBook::getReadPage)
@@ -60,11 +59,18 @@ public class BookService {
 
         int progress = (totalPages > 0) ? (int) ((readPages * 100.0) / totalPages) : 0;
 
-        List<InteractionRes> interactions = bookDto.getInteractions();
+        List<InteractionRes> interactions = bookInteractionRepository.findByBookId(book.getId()).stream()
+                .map(bi -> InteractionRes.from(bi.getId().getInteractionId()))
+                .toList();
 
-        List<ReadingSentenceRes> readingSentences = bookDto.getReadingSentences();
 
-        List<PageRes> pages = bookDto.getPages().stream()
+        List<ReadingSentenceRes> readingSentences = book.getPages().stream()
+                .map(page -> new ReadingSentenceRes(
+                        page.getReadingSentence()
+                )).toList();
+
+
+        List<PageRes> pages = book.getPages().stream()
             .map(page -> {
                 String recordUrl = memberPageRepository.findById(MemberPageId.of(member, page))
                     .map(MemberPage::getUrl)

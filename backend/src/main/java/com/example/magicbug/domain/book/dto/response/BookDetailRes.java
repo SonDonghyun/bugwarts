@@ -1,6 +1,8 @@
 package com.example.magicbug.domain.book.dto.response;
 
 import com.example.magicbug.domain.page.dto.response.PageRes;
+
+import java.io.Serializable;
 import java.util.List;
 
 public record BookDetailRes(
@@ -14,4 +16,4 @@ public record BookDetailRes(
     List<InteractionRes> interactions,
     List<ReadingSentenceRes> readingSentences,
     List<PageRes> pages
-) {}
+) implements Serializable {}

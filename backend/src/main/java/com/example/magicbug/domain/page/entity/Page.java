@@ -22,7 +22,7 @@ import org.hibernate.annotations.Comment;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Comment("페이지")
-public class Page extends IdentifiableEntity implements Serializable {
+public class Page extends IdentifiableEntity {
 
     @Column(nullable = false)
     @Comment("페이지 번호")
