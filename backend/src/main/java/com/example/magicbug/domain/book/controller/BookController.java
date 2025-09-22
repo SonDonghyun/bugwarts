@@ -23,8 +23,8 @@ public class BookController {
     @GetMapping("/{bookId}")
     public ResponseEntity<ApiResponse<BookDetailRes>> getBookDetail(
         @PathVariable long bookId,
-        @AuthenticationPrincipal CustomUserDetail customUserDetail) {
-        BookDetailRes res = bookService.getBookDetail(bookId, customUserDetail.id());
+        @PathVariable long memberId) {
+        BookDetailRes res = bookService.getBookDetail(bookId, memberId);
         return ApiResponse.ok(res);
     }
 }
