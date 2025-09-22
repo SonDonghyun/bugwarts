@@ -73,10 +73,10 @@ public class JwtController {
     }
 
     // TODO: 테스트용 -> 제거
-    @PostMapping("test-jwt")
-    public ResponseEntity<?> test() {
-        String memberId = "1";
-
+    @PostMapping("test-jwt/{memberId}")
+    public ResponseEntity<?> test(
+        @PathVariable String memberId
+    ) {
         String newRefresh = jwtProvider.createRefreshToken(memberId);
         ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", newRefresh)
             .httpOnly(true)
@@ -87,7 +87,7 @@ public class JwtController {
             .build();
 
         // 새 액세스 토큰 발급
-        String newAccess = jwtProvider.createAccessToken("5", null);
+        String newAccess = jwtProvider.createAccessToken(memberId, null);
 
         return ResponseEntity.ok()
             .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
