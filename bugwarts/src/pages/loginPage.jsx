@@ -17,8 +17,28 @@ export default function LoginPage() {
 
         <div className="loginBottom">
           {/* 카카오 로그인 버튼 */}
-          <img src="src/assets/kakao.png" alt="" className="kakaoBtn" />
-          <img src="src\assets\google.png" alt="" className="googleBtn" />
+          <img
+            src="src/assets/kakao.png"
+            alt="카카오 로그인"
+            className="kakaoBtn"
+            onClick={() => {
+              window.location.href = `${
+                import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
+              }/oauth2/authorization/kakao`;
+            }}
+          />
+
+          <div
+            className="googleBtn"
+            onClick={() => {
+              window.location.href = `${
+                import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
+              }/oauth2/authorization/google`;
+            }}
+          >
+            <img src="src/assets/google.png" alt="Google 로그인" />
+            Sign in with Google
+          </div>
         </div>
       </DottedCard>
     </div>
