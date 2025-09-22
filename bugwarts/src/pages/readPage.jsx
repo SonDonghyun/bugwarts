@@ -4,51 +4,107 @@ import DottedCard from '../components/dottedCard';
 import VoiceModal from '../components/voiceModal';
 import FollowModal from '../components/followModal';
 import ReadBookModal from '../components/readBookModal';
-import FollowSpeak from '../components/followSpeak';
-import StoryMap from '../components/storyMap';
 import Aac from '../components/aac';
+
+// 책 데이터 (실제로는 props나 API에서 가져와도 됨)
+import bookData from '../components/mocks/book1.json';
 
 export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = bookData.totalPages;
+
+  // 현재 페이지 데이터 가져오기
+  const currentContent =
+    bookData.pages.find((p) => p.pageNumber === currentPage)?.content || '';
+
+  const goToPrevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage((prev) => prev - 1);
+    }
+  };
+
+  const goToNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage((prev) => prev + 1);
+    }
+  };
+
+  // 새 상태: 클릭(팝) 애니메이션 토글
+  const [isAacClicked, setIsAacClicked] = useState(false);
+
+  const handleAacClick = () => {
+    // 모달 열기
+    setIsModalOpen(true);
+    // 팝 애니메이션 트리거
+    setIsAacClicked(true);
+    // 애니메이션 길이(아래 CSS와 동일하게 설정) 후 초기화
+    setTimeout(() => setIsAacClicked(false), 320);
+  };
+
+  const handleAacKeyDown = (e) => {
+    // 접근성: Enter 또는 Space로도 작동하게
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleAacClick();
+    }
+  };
 
   return (
     <div className="readBook-container">
       {/* 책 이미지와 텍스트 wrapper */}
+      {/* 책 이미지와 텍스트 wrapper */}
       <div className="read-back-wrapper">
         <img src="src/assets/Book.png" alt="book" className="read-back" />
 
-        <div className="book-text">
-          따로가 하나의 모습을 따라했어요. 삐그덕! 로봇 팔을 천천히 들어올려
-          흔들었어요. "안-녕!"
+        <div className="book-text" key={currentPage}>
+          {currentContent
+            .split('.')
+            .filter((sentence) => sentence.trim() !== '')
+            .map((sentence, idx) => (
+              <p key={idx}>{sentence.trim()}.</p>
+            ))}
         </div>
       </div>
 
       {/* 왼쪽 페이지 버튼 */}
-      <div className="page-button page-Left">
-        <DottedCard
-          width="100%"
-          height="100%"
-          bgColor="#DC0527"
-          borderColor="#FFFFFF"
-        >
-          <img src="src/assets/prePage.png" alt="previous" />
-        </DottedCard>
-      </div>
+      {currentPage > 1 && (
+        <div className="page-button page-Left" onClick={goToPrevPage}>
+          <DottedCard
+            width="100%"
+            height="100%"
+            bgColor="#DC0527"
+            borderColor="#FFFFFF"
+          >
+            <img src="src/assets/prePage.png" alt="previous" />
+          </DottedCard>
+        </div>
+      )}
 
       {/* 오른쪽 페이지 버튼 */}
-      <div className="page-button page-Right">
-        <DottedCard
-          width="100%"
-          height="100%"
-          bgColor="#DC0527"
-          borderColor="#FFFFFF"
-        >
-          <img src="src/assets/nextPage.png" alt="next" />
-        </DottedCard>
-      </div>
+      {currentPage < totalPages && (
+        <div className="page-button page-Right" onClick={goToNextPage}>
+          <DottedCard
+            width="100%"
+            height="100%"
+            bgColor="#DC0527"
+            borderColor="#FFFFFF"
+          >
+            <img src="src/assets/nextPage.png" alt="next" />
+          </DottedCard>
+        </div>
+      )}
 
       {/* aac-container → 클릭하면 모달 열림 */}
-      <div className="aac-container" onClick={() => setIsModalOpen(true)}>
+      <div
+        className={`aac-container ${isAacClicked ? 'clicked' : ''}`}
+        onClick={handleAacClick}
+        onKeyDown={handleAacKeyDown}
+        role="button"
+        tabIndex={0}
+        aria-label="AAC 열기"
+      >
         <img src="src/assets/aac1.png" alt="aac1" />
         <img src="src/assets/aac2.png" alt="aac2" />
       </div>
@@ -67,9 +123,6 @@ export default function ReadPage() {
       {isModalOpen && (
         <div className="read-bookModal">
           <ReadBookModal onClose={() => setIsModalOpen(false)}>
-            {/* 여기 안에 원하는 모달 컨텐츠 삽입 */}
-            {/* <FollowSpeak /> */}
-            {/* <StoryMap /> */}
             <Aac />
           </ReadBookModal>
         </div>

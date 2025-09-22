@@ -39,6 +39,11 @@
   padding: 0 5%;
 }
 
+.book-text p {
+  line-height: 1.6;
+  margin: 0; /* 불필요한 문장 간 빈 줄 제거 */
+}
+
 /* 페이지 버튼 */
 .page-button {
   height: 140px;
@@ -55,6 +60,23 @@
   position: absolute;
   right: 3.5vw;
   top: 30vh;
+}
+/* 페이지 버튼 */
+.page-button {
+  height: 140px;
+  width: 140px;
+  cursor: pointer; /* 마우스 포인터 */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.page-button:hover {
+  transform: scale(1.05) rotate(-2deg); /* 살짝 커지고 기울어짐 */
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+.page-button:active {
+  transform: scale(0.95) rotate(2deg); /* 눌린 듯한 느낌 */
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
 }
 
 /* voiceModal */
@@ -81,6 +103,7 @@
   right: 26%;
 }
 
+/* AAC 컨테이너 - 레이아웃은 건드리지 않음, 상호작용만 추가 */
 .aac-container {
   position: absolute;
   display: flex;
@@ -88,4 +111,53 @@
   top: 6%;
   right: 15%;
   height: 18%;
+  cursor: pointer; /* 포인터 */
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms ease;
+  will-change: transform; /* 성능 최적화 힌트 */
+  outline: none;
+}
+
+/* 이미지만 클릭되더라도 컨테이너가 반응하도록 이미지 자체는 포인터 이벤트 비활성 */
+.aac-container img {
+  height: 100%;
+  width: auto;
+  user-select: none;
+  pointer-events: none;
+  display: block;
+}
+
+/* 키보드 포커스(탭 접근성)일 때 시각적 표시 */
+.aac-container:focus-visible {
+  box-shadow: 0 8px 22px rgba(2, 63, 134, 0.18);
+  transform: translateY(-6px) scale(1.02);
+  border-radius: 6px;
+}
+
+/* 마우스 오버는 살짝 올라오는 정도로 자연스럽게 */
+.aac-container:hover {
+  transform: translateY(-6px) scale(1.03);
+}
+
+/* 클릭(팝) 애니메이션: 위로 톡 튀었다가 부드럽게 원위치 */
+@keyframes aac-pop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-14px) scale(1.08);
+  }
+  65% {
+    transform: translateY(-6px) scale(1.03);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 클래스 기반 실행 — JS에서 토글 */
+.aac-container.clicked {
+  animation: aac-pop 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* 클릭시에 살짝 그림자 강조 */
+  box-shadow: 0 10px 26px rgba(2, 63, 134, 0.16);
 }
