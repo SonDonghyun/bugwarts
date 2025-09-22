@@ -18,6 +18,7 @@ import com.example.magicbug.domain.member.memberbook.repository.MemberBookReposi
 import com.example.magicbug.domain.interaction.repository.BookInteractionRepository;
 import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
 import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
+import com.example.magicbug.domain.page.entity.Page;
 import com.example.magicbug.domain.page.entity.PageAac;
 import com.example.magicbug.domain.page.repository.PageAacRepository;
 
@@ -25,7 +26,11 @@ import com.example.magicbug.domain.page.repository.PageAacRepository;
 import com.example.magicbug.domain.page.repository.PageRepository;
 import java.util.List;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -38,14 +43,16 @@ public class BookService {
     private final MemberPageRepository memberPageRepository;
     private final MemberRepository memberRepository;
     private final PageAacRepository pageAacRepository;
+    private final BookDtoService bookDtoService;
 
     //TODO: 레포지토리로 다 옮기기 or mapper로 빼기. 서비스에서는 진행 흐름만 알 수 있게...
     //TODO: JWT
     public BookDetailRes getBookDetail(long bookId, Long userId) {
-        Book book = bookRepository.getById(bookId);
+        BookDtoService.BookDto bookDto=bookDtoService.getBook(bookId);
+        Book book = bookDto.getBook();
         Member member = memberRepository.findById(userId).orElseThrow(MemberNotFoundException::new);
 
-        int totalPages = book.getPages().size();
+        int totalPages = bookDto.getPages().size();
 
         int readPages = memberBookRepository.findById(MemberBookId.of(member, book))
             .map(MemberBook::getReadPage)
@@ -53,16 +60,11 @@ public class BookService {
 
         int progress = (totalPages > 0) ? (int) ((readPages * 100.0) / totalPages) : 0;
 
-        List<InteractionRes> interactions = bookInteractionRepository.findByBookId(book.getId()).stream()
-            .map(bi -> InteractionRes.from(bi.getId().getInteractionId()))
-            .toList();
+        List<InteractionRes> interactions = bookDto.getInteractions();
 
-        List<ReadingSentenceRes> readingSentences = book.getPages().stream()
-            .map(page -> new ReadingSentenceRes(
-                page.getReadingSentence()
-            )).toList();
+        List<ReadingSentenceRes> readingSentences = bookDto.getReadingSentences();
 
-        List<PageRes> pages = book.getPages().stream()
+        List<PageRes> pages = bookDto.getPages().stream()
             .map(page -> {
                 String recordUrl = memberPageRepository.findById(MemberPageId.of(member, page))
                     .map(MemberPage::getUrl)
