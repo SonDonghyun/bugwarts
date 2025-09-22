@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.page.dto.response;
 
+import java.io.Serializable;
 import java.util.List;
 
 public record PageRes(
@@ -10,4 +11,4 @@ public record PageRes(
     String recordUrl,
     List<AacRes> aacList,
     List<PageInteractionRes> interactionList
-) {}
+) implements Serializable {}
