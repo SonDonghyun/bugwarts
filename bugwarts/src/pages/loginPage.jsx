@@ -1,5 +1,9 @@
 import React from 'react';
 import DottedCard from '../components/dottedCard';
+import loginBugImg from '../assets/loginBugImg.png';
+import kakaoBTN from '../assets/kakaoBTN.png';
+import googleBTN from '../assets/googleBTN.png';
+
 import './loginPage.css';
 import loginBugImg from '../assets/loginBugImg.png';
 import kakaoImg from '../assets/kakao.png';
@@ -23,13 +27,13 @@ export default function LoginPage() {
         borderColor="#000000"
       >
         <div className="loginTop">
-          <img src={loginBugImg} alt="버그 이미지" className="loginbug" />
+          <img src={loginBugImg} alt="" className="loginbug" />
         </div>
 
         <div className="loginBottom">
           {/* 카카오 로그인 버튼 */}
           <img
-            src={kakaoImg}
+            src={kakaoBTN}
             alt="카카오 로그인"
             className="kakaoBtn"
             onClick={() => {
@@ -39,18 +43,15 @@ export default function LoginPage() {
             }}
           />
 
-          {/* 구글 로그인 버튼 */}
-          <button
+          <img
+            src={googleBTN}
             className="googleBtn"
             onClick={() => {
               window.location.href = `${
                 import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
               }/api/oauth2/authorization/google`;
             }}
-          >
-            <img src={googleImg} alt="Google 로그인" className="googleIcon" />
-            <span>Sign in with Google</span>
-          </button>
+          />
         </div>
       </DottedCard>
     </div>
