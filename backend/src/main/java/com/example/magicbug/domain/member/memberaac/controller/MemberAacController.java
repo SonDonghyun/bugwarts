@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.member.memberaac.controller;
 
+import com.example.magicbug.domain.member.memberaac.exception.NotFoundMemberAacException;
 import com.example.magicbug.domain.member.memberaac.service.MemberAacService;
 import com.example.magicbug.global.common.response.ApiResponse;
 import com.example.magicbug.global.security.oauth2.dto.CustomUserDetail;
@@ -24,7 +25,11 @@ public class MemberAacController {
         @AuthenticationPrincipal CustomUserDetail user
     ) {
         Long memberId = user.id();
-        memberAacService.increaseOne(memberId, aacId);
-        return ApiResponse.ok(aacId + "번 단어 클릭");
+        try {
+            memberAacService.increaseOne(memberId, aacId);
+            return ApiResponse.ok(aacId + "번 단어 클릭");
+        } catch(NotFoundMemberAacException e) {
+            return ApiResponse.failedOf(e);
+        }
     }
 }
