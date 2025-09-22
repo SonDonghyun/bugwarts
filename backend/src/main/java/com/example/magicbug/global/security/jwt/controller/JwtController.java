@@ -72,5 +72,25 @@ public class JwtController {
         }
     }
 
+    // TODO: 테스트용 -> 제거
+    @PostMapping("test-jwt/{memberId}")
+    public ResponseEntity<?> test(
+        @PathVariable String memberId
+    ) {
+        String newRefresh = jwtProvider.createRefreshToken(memberId);
+        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", newRefresh)
+            .httpOnly(true)
+            .secure(true)
+            .sameSite("None")
+            .path("/")
+            .maxAge(refreshExpiration)
+            .build();
 
+        // 새 액세스 토큰 발급
+        String newAccess = jwtProvider.createAccessToken(memberId, null);
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+            .body(Map.of("access", newAccess));
+    }
 }
