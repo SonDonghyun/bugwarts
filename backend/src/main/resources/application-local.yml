@@ -86,6 +86,10 @@ spring:
         accessKey: ${AWS_ACCESS_KEY_ID}
         secretKey: ${AWS_SECRET_ACCESS_KEY}
 
+app:
+  frontend:
+    redirect-success: ${DOMAIN_NAME}
+    redirect-failure: "${DOMAIN_NAME}/login"
 jwt:
   auth:
     iss: ${JWT_ISSUER}

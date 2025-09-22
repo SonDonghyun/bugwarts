@@ -15,7 +15,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class OIDCLoginFailureHandler implements AuthenticationFailureHandler {
 
     // TODO : 경로 설정
-    @Value("${app.frontend.fail-redirect-uri:http://localhost:5500/oauth/failure.html}")
+    @Value("${app.frontend.redirect-failure:http://localhost:5500/oauth/failure.html}")
     private String frontendFailUri;
 
     @Override

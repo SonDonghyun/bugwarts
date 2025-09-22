@@ -28,7 +28,7 @@ public class OIDCLoginSuccessHandler implements AuthenticationSuccessHandler {
     private Duration refreshExpiration;
 
     // 프런트로 최종 이동할 URL // TODO : 경로 설정
-    @Value("${app.frontend.redirect-uri:http://localhost:5500/oauth/success.html}")
+    @Value("${app.frontend.redirect-success:http://localhost:5500/oauth/success.html}")
     private String frontendRedirectUri;
 
     @Override
