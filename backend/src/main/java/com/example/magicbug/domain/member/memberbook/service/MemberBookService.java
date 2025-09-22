@@ -4,6 +4,7 @@ import com.example.magicbug.domain.book.entity.Book;
 import com.example.magicbug.domain.book.repository.BookRepository;
 import com.example.magicbug.domain.member.entity.Member;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
+import com.example.magicbug.domain.member.memberbook.dto.RecommendBook;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.MemberReadingStatsRes;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook;
@@ -73,6 +74,15 @@ public class MemberBookService {
         if (memberBook.isCompleted(book.getTotalPage()) && memberBook.getDoneAt() == null) {
             memberBook.markAsCompleted();
         }
+    }
+
+    // TODO: 인덱스 추가해서 성능 비교
+    @Transactional
+    public Page<RecentBookRes> recommendBooks(Long memberId, int page, int size) {
+        Page<RecommendBook> recommendedBooks = memberBookRepository
+            .recommendByAac(memberId, PageRequest.of(page, size));
+
+        return recommendedBooks.map(RecentBookRes::from);
     }
 }
 

@@ -61,7 +61,7 @@ public class AacSimilarity  {
     @JoinColumn(name = "aac_id_b", nullable = false)
     private Aac aacB;
 
-    @Column(name = "sim", nullable = false)
+    @Column(name = "similarity", nullable = false)
     @Comment("코사인 유사도(0 ~ 1)")
-    private Double sim;
+    private Double similarity;
 }

@@ -63,4 +63,15 @@ public class MemberBookController {
         memberBookService.updateReadPage(customUserDetail.id(), bookId, request.currentPage());
         return ApiResponse.ok(null);
     }
+
+    // 도서 추천
+    @GetMapping("/book/recommend")
+    public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getRecommendBooks(
+        @AuthenticationPrincipal CustomUserDetail customUserDetail,
+        @RequestParam(defaultValue = "0", required = false) int page,
+        @RequestParam(defaultValue = "10", required = false) int size
+    ) {
+
+        return ApiResponse.ok(memberBookService.recommendBooks(customUserDetail.id(), page, size));
+    }
 }
