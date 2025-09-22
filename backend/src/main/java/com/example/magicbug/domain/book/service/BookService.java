@@ -49,7 +49,7 @@ public class BookService {
     //TODO: JWT
     public BookDetailRes getBookDetail(long bookId, Long userId) {
         BookDtoService.BookDto bookDto=bookDtoService.getBook(bookId);
-        Book book = bookDto.getBook();
+        Book book = bookRepository.getById(bookId);
         Member member = memberRepository.findById(userId).orElseThrow(MemberNotFoundException::new);
 
         int totalPages = bookDto.getPages().size();

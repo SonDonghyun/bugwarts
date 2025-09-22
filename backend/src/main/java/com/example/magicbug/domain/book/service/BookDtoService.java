@@ -45,14 +45,13 @@ public class BookDtoService {
         for(Page page : pages) {
             page.getPageInteractions(); //lazy loading 방지
         }
-        return new BookDto(book, pages, interactions, readingSentences);
+        return new BookDto(pages, interactions, readingSentences);
     }
 
     @Getter
     @Setter
     @AllArgsConstructor
     public static class BookDto implements Serializable {
-        private Book book;
         private List<Page> pages;
         private List<InteractionRes> interactions;
         private List<ReadingSentenceRes> readingSentences;
