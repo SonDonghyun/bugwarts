@@ -46,9 +46,28 @@
   background-color: white;
   z-index: 1; /* 이미지 박스 아래 */
   transition: width 0.4s ease; /* width만 트랜지션 */
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* .waveform-container {
+  display: flex;
+  align-items: center;   
+  justify-content: center;
+  height: 100%;          
+  z-index: 10;
+} */
+
+.voiceModal-bg canvas {
+  transform: scaleY(2); /* 2배 굵게 */
+  transform-origin: center;
 }
 
 /* 클릭 시 확장: 오른쪽 끝 고정, 왼쪽으로 늘어남 */
 .voiceModal-bg.expanded {
   width: 86vw; /* 늘어나고 싶은 최종 너비 */
 }
+
+
