@@ -1,4 +1,3 @@
-// HolisticONNXWorker.jsx
 import React, { useEffect, useRef, useState } from "react";
 import Webcam from "react-webcam";
 import * as ort from "onnxruntime-web";

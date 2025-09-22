@@ -1,10 +1,12 @@
 // App.jsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import PoseDetector from "./components/PoseDetector.jsx";
+import TTS from "./components/TTS.jsx"
+import ReactTTS from './components/ReactTTS.jsx'
 
 // tts
-import OpenAI from 'openai';
-import { playAudio } from 'openai/helpers/audio';
+// import OpenAI from 'openai';
+// import { playAudio } from 'openai/helpers/audio';
 
 export default function App() {
   const [page, setPage] = useState(0);
@@ -54,10 +56,6 @@ export default function App() {
 
   const current = dummyData[page];
   const lastIndex = dummyData.length - 1;
-
-  // tts 설정
-  const openai = new OpenAI();
-  const instruction = "Voice Affect: Soft, gentle, soothing; embody tranquility. \n\n Tone: Calm, reassuring, peaceful; convey genuine warmth and serenity. \n\n Pacing: Slow, deliberate, and unhurried; pause gently after instructions to allow the listener time to relax and follow along. \n\n Emotion: Deeply soothing and comforting; express genuine kindness and care. \n\n Pronunciation: Smooth, soft articulation, slightly elongating vowels to create a sense of ease. \n\n Pauses: Use thoughtful pauses, especially between breathing instructions and visualization guidance, enhancing relaxation and mindfulness."
 
   // 페이지 바뀔 때 상태/비디오 초기화
   useEffect(() => {
@@ -179,6 +177,9 @@ export default function App() {
           onResult={handlePoseResult}
         />
       )}
+
+      {/* <TTS context={ current.content } /> */}
+      {/* <ReactTTS text={ current.content } /> */}
     </div>
   );
 }
