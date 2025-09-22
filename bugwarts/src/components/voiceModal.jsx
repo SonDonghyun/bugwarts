@@ -98,7 +98,6 @@ function VoiceModal({ pageId = 1 }) {
       <div className={`voiceModal-bg ${expanded ? 'expanded' : ''}`}>
         <div
           ref={waveformContainerRef}
-          // className="waveform-container"
           style={{ width: '100%', height: '80px' }}
         />
       </div>
