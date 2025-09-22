@@ -1,0 +1,29 @@
+/* MouseEffect.css */
+.mouse-trail-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: auto; /* 일단 이벤트 잡기 위해 auto */
+  z-index: 9999;
+}
+
+.trail-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: yellow;
+  pointer-events: none;
+  transition: opacity 0.1s linear, width 0.1s linear, height 0.1s linear;
+}
+
+/* MouseEffect.css */
+.mouse-trail-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none; /* 모든 클릭과 hover 통과 */
+  z-index: 9999;
+}

@@ -5,6 +5,7 @@ import VoiceModal from '../components/voiceModal';
 import FollowModal from '../components/followModal';
 import ReadBookModal from '../components/readBookModal';
 import Aac from '../components/aac';
+import MouseEffect from '../components/MouseEffect';
 
 // 책 데이터 (실제로는 props나 API에서 가져와도 됨)
 import bookData from '../components/mocks/book1.json';
@@ -49,6 +50,14 @@ export default function ReadPage() {
       e.preventDefault();
       handleAacClick();
     }
+  };
+
+  const [isHomeClicked, setIsHomeClicked] = useState(false);
+
+  const handleHomeClick = () => {
+    setIsHomeClicked(true);
+    setTimeout(() => setIsHomeClicked(false), 320);
+    window.location.href = '/';
   };
 
   return (
@@ -127,6 +136,15 @@ export default function ReadPage() {
           </ReadBookModal>
         </div>
       )}
+      {/* 오른쪽 상단 홈 버튼 */}
+      {/* 오른쪽 상단 홈 버튼 */}
+      {/* 오른쪽 상단 홈 버튼 */}
+      <button
+        className="readBook-homeBtn"
+        onClick={() => window.history.back()} // 이전 페이지로 이동
+      >
+        <img src="src/assets/home.png" alt="홈으로" />
+      </button>
     </div>
   );
 }
