@@ -17,6 +17,7 @@ import lombok.Setter;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.io.Serializable;
 import java.util.List;
 
 @Service
@@ -50,7 +51,7 @@ public class BookDtoService {
     @Getter
     @Setter
     @AllArgsConstructor
-    public static class BookDto {
+    public static class BookDto implements Serializable {
         private Book book;
         private List<Page> pages;
         private List<InteractionRes> interactions;
