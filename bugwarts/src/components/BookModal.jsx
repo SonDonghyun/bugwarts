@@ -7,13 +7,12 @@ import ModalRed from '../assets/ModalRed.png';
 import ModalGreen from '../assets/ModalGreen.png';
 
 // Zustand store import
-import { useBookStore } from '../stores/useBookStore.js';
+import { useBookStore } from '../stores/bookStore.js';
 
-export default function BookModal({ isOpen, onClose, bookId }) {
+export default function BookModal({ isOpen, onClose }) {
   const navigate = useNavigate();
-
-  // Zustand state 및 action 가져오기
   const {
+    bookId,
     title,
     plot,
     cover,
@@ -22,7 +21,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
     readingSentences,
     setBookId,
     fetchBookDetail,
-    setSelectedReader, // 선택 사용자 저장 액션
+    setSelectedReader,
   } = useBookStore();
 
   const [speakActive, setSpeakActive] = useState(false);
@@ -30,19 +29,12 @@ export default function BookModal({ isOpen, onClose, bookId }) {
   const [readActive, setReadActive] = useState(false);
   const [selected, setSelected] = useState(null);
 
-  // bookId가 바뀌면 store에 설정하고 데이터 fetch
+  // bookId가 있을 때 API 호출
   useEffect(() => {
     if (bookId) {
-      setBookId(bookId);
       fetchBookDetail();
     }
-  }, [bookId, setBookId, fetchBookDetail]);
-
-  // 읽어줄 사람 선택
-  const handleReaderSelect = (reader) => {
-    setSelected(reader); // UI 상태
-    setSelectedReader(reader); // store 상태
-  };
+  }, [bookId, fetchBookDetail]);
 
   if (!isOpen) return null;
 
@@ -129,6 +121,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
             borderColor="white"
           >
             <div className="button-group">
+              {/* 말하기 / 행동하기 */}
               <div className="button-row">
                 <div className="btn-wrapper">
                   <span className="btn-label">말하기</span>
@@ -157,6 +150,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                 </div>
               </div>
 
+              {/* 책 읽어주기 */}
               <div className="button-row">
                 <div
                   className={`btn-wrapper expand-btn ${
@@ -179,7 +173,10 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                       <button
                         key={item}
                         className={selected === item ? 'selected' : ''}
-                        onClick={() => handleReaderSelect(item)}
+                        onClick={() => {
+                          setSelected(item);
+                          setSelectedReader(item); // ✅ store에 저장
+                        }}
                       >
                         {item}
                       </button>
@@ -213,10 +210,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
-              onClick={() => {
-                console.log('선택 사용자:', selected);
-                navigate('/read'); // store에 저장된 selectedReader는 /read에서 바로 사용 가능
-              }}
+              onClick={() => navigate('/read')}
             >
               <p className="start-text"> 읽기 시작 </p>
             </div>
