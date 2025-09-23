@@ -1,10 +1,48 @@
 import axios from 'axios';
 
-const getResponseData = (res) => res.data.data;
+const BASE_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:8080" // 로컬 백엔드
+    : "https://j13a206.p.ssafy.io"; // 배포 백엔드
 
-axios.defaults.baseURL = import.meta.env.VITE_REACT_APP_SPRING_BASE_URL;
+const getResponseData = (res) => res.data;
 
-// 도서 api
+// 모든 api 요청에 세션스토리지에서 token 꺼내서 header에 붙이기
+axios.interceptors.request.use((config) => {
+  const token = sessionStorage.getItem('token'); 
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+/*  --------------------------------
+              인증 api
+--------------------------------  */
+// 1. 카카오 로그인 / href
+// : /oauth2/authorization/kakao
+export const kakaoLogin = () =>
+  window.location.href = `https://j13a206.p.ssafy.io/api/oauth2/authorization/kakao`;
+
+// 2. 카카오 로그인 / href
+// : /oauth2/authorization/google
+export const googleLogin = () =>
+  window.location.href = 'https://j13a206.p.ssafy.io/api/oauth2/authorization/google';
+
+// 3. 토큰 재발급 / POST 요청
+// : /auth/refresh
+export const refreshToken = () =>
+  axios.post(`${BASE_URL}/auth/refresh`).then((res) => res.access);
+
+// 4. 로그아웃 / POST 요청
+// : /member/logout
+export const logout = () =>
+  axios.post(`${BASE_URL}/member/logout`)
+
+
+/*  --------------------------------
+              도서 api
+--------------------------------  */
 // 1. 도서 검색 / GET 요청
 // : /api/books/search?keyword&minpage&maxpage&protagonist
 
@@ -14,13 +52,13 @@ axios.defaults.baseURL = import.meta.env.VITE_REACT_APP_SPRING_BASE_URL;
 // 3. 책 디테일 / GET 요청
 // : /api/books/{bookId}/{memberId}
 export const fetchBookDetail = (bookId) =>
-  axios.get(`/api/books/${bookId}`).then(getResponseData);
+  axios.get(`${BASE_URL}/api/books/${bookId}`).then(getResponseData);
 
 // 4. 음성 녹음 URL / GET 요청
 // : /api/books/presigned/upload?fileName&contentType
 export const fetchBookRecord = ({ fileName, contentType }) =>
   axios
-    .get(`/api/books/presigned/upload`, {
+    .get(`${BASE_URL}/api/books/presigned/upload`, {
       params: { fileName, contentType },
     })
     .then(getResponseData);

@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import './sideBar.css';
 import DottedCard from './dottedCard';
-import { useState, useEffect } from 'react';
+import { useAuthStore } from '../stores/useAuthStore';
 
 import wizard from '../assets/bugImg.png';
 import duck from '../assets/duckImg.png';
@@ -12,37 +12,7 @@ import dragon from '../assets/dragon.png';
 function SideBar() {
   const location = useLocation();
 
-  // 로그인 상태를 state로 관리
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    localStorage.getItem('isLoggedIn') === 'true',
-  );
-
-  // localStorage 변경 감지 (로그인/로그아웃 시 state 업데이트)
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setIsLoggedIn(localStorage.getItem('isLoggedIn') === 'true');
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
-
-  const handleLogout = async () => {
-    try {
-      await fetch(
-        `${import.meta.env.VITE_REACT_APP_SPRING_BASE_URL}/api/member/logout`,
-        {
-          method: 'POST',
-          credentials: 'include',
-        },
-      );
-      localStorage.removeItem('isLoggedIn');
-      setIsLoggedIn(false); // 새로고침 없이 상태 갱신
-      window.location.href = '/login';
-    } catch (err) {
-      console.error('로그아웃 실패', err);
-    }
-  };
+  const { isLoggedIn, logout } = useAuthStore();
 
   const items = [
     {
@@ -84,7 +54,7 @@ function SideBar() {
       border: '#F59E0B',
       iconSize: '75px',
       link: isLoggedIn ? '#' : '/login',
-      onClick: isLoggedIn ? handleLogout : null,
+      onClick: isLoggedIn ? logout : null,
     },
   ];
 
