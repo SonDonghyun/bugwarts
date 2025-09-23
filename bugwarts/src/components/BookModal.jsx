@@ -7,7 +7,7 @@ import ModalRed from '../assets/ModalRed.png';
 import ModalGreen from '../assets/ModalGreen.png';
 
 // Zustand store import
-import { useBookStore } from '../stores/usebookStore.js';
+import { useBookStore } from '../stores/useBookStore.js';
 
 export default function BookModal({ isOpen, onClose, bookId }) {
   const navigate = useNavigate();
