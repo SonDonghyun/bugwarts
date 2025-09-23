@@ -4,6 +4,7 @@ import MainLayout from '../components/mainLayout';
 import '../font/merona.css';
 import BookCardList from '../components/bookCardList';
 import { useState } from 'react';
+import rocekt2 from '../assets/rocket2.png';
 
 export default function SearchPage() {
   const [clicked, setClicked] = useState(false);
@@ -18,7 +19,7 @@ export default function SearchPage() {
     <div className="search-page">
       <div className="search-page-rocket" onClick={handleClick}>
         <img
-          src="src\assets\rocket2.png"
+          src={rocekt2}
           alt="rocket"
           style={{
             animation: clicked
