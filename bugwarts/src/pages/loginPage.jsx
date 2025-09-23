@@ -1,122 +1,54 @@
-import { Link, useLocation } from 'react-router-dom';
-import './sideBar.css';
-import DottedCard from './dottedCard';
+import React from 'react';
+import DottedCard from '../components/dottedCard';
+import loginBugImg from '../assets/loginBugImg.png';
+import kakaoBTN from '../assets/kakaoBTN.png';
+import googleBTN from '../assets/googleBTN.png';
 
-import wizard from '../assets/bugImg.png';
-import duck from '../assets/duckImg.png';
-import car from '../assets/carImg.png';
-import train from '../assets/trainImg.png';
+import './loginPage.css';
 
-function SideBar() {
-  const location = useLocation();
-
-  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-
-  const handleLogout = async () => {
-    try {
-      await fetch(
-        `${import.meta.env.VITE_REACT_APP_SPRING_BASE_URL}/api/member/logout`,
-        {
-          method: 'POST',
-          credentials: 'include',
-        },
-      );
-      localStorage.removeItem('isLoggedIn');
-      window.location.href = '/login';
-    } catch (err) {
-      console.error('로그아웃 실패', err);
-    }
+export default function LoginPage() {
+  const handleKakaoLogin = () => {
+    localStorage.setItem('isLoggedIn', 'true'); // 로그인 상태 저장
+    window.dispatchEvent(new Event('storage')); // SideBar 즉시 반영
+    window.location.href = `${
+      import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
+    }/api/oauth2/authorization/kakao`;
   };
 
-  const items = [
-    {
-      id: 'wizard',
-      label: '',
-      icon: wizard,
-      bg: '#FFFFFF',
-      text: '#000000ff',
-      border: '#000000ff',
-      iconSize: '110px',
-      link: '/',
-    },
-    {
-      id: 'duck',
-      label: '책꽃이',
-      icon: duck,
-      bg: '#023F86',
-      text: '#FFFFFF',
-      border: '#FFFFFF',
-      iconSize: '70px',
-      link: '/mylibrary',
-    },
-    {
-      id: 'car',
-      label: '검색',
-      icon: car,
-      bg: '#DC0527',
-      text: '#FFFFFF',
-      border: '#FFFFFF',
-      iconSize: '75px',
-      link: '/search',
-    },
-    {
-      id: 'auth',
-      label: isLoggedIn ? '로그아웃' : '로그인',
-      icon: train,
-      bg: '#F9E4B7',
-      text: '#0b2a4a',
-      border: '#F59E0B',
-      iconSize: '75px',
-      link: isLoggedIn ? '#' : '/login',
-      onClick: isLoggedIn ? handleLogout : null,
-    },
-  ];
+  const handleGoogleLogin = () => {
+    localStorage.setItem('isLoggedIn', 'true');
+    window.dispatchEvent(new Event('storage')); // SideBar 즉시 반영
+    window.location.href = `${
+      import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
+    }/api/oauth2/authorization/google`;
+  };
 
   return (
-    <aside className="sidebar">
-      {items.map((it) => {
-        const isActive = location.pathname === it.link;
+    <div className="loginPage-container">
+      <DottedCard
+        width="100%"
+        height="100%"
+        bgColor="#FFFFFF"
+        borderColor="#000000"
+      >
+        <div className="loginTop">
+          <img src={loginBugImg} alt="" className="loginbug" />
+        </div>
 
-        return (
-          <div key={it.id} style={{ textDecoration: 'none' }}>
-            <div
-              className="sidebar__cell"
-              style={{
-                '--icon-size': it.iconSize,
-                opacity: isActive ? 0.5 : 1,
-                transition: 'opacity 0.3s',
-              }}
-              onClick={it.onClick}
-            >
-              <Link
-                to={it.link}
-                style={{
-                  textDecoration: 'none',
-                  pointerEvents: it.onClick ? 'none' : 'auto',
-                }}
-              >
-                <DottedCard
-                  width={120}
-                  height={120}
-                  bgColor={it.bg}
-                  borderColor={it.border}
-                >
-                  <div className="sb-content">
-                    <img src={it.icon} alt="" className="sb-icon" />
-                    {it.label && (
-                      <span className="sb-label" style={{ color: it.text }}>
-                        {it.label}
-                      </span>
-                    )}
-                  </div>
-                </DottedCard>
-              </Link>
-            </div>
-          </div>
-        );
-      })}
-    </aside>
+        <div className="loginBottom">
+          <img
+            src={kakaoBTN}
+            alt="카카오 로그인"
+            className="kakaoBtn"
+            onClick={handleKakaoLogin}
+          />
+          <img
+            src={googleBTN}
+            className="googleBtn"
+            onClick={handleGoogleLogin}
+          />
+        </div>
+      </DottedCard>
+    </div>
   );
 }
-
-export default SideBar;
