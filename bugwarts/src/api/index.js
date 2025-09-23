@@ -22,3 +22,6 @@ export const bookDetail = (bookId, memberId) =>
 // : /api/books/presisgned/upload
 export const bookRecode = () =>
   axios.get(`/api/books/presisgned/upload`).then(getResponseData);
+
+
+export default axios;
