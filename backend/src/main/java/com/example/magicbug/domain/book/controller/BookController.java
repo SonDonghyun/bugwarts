@@ -1,9 +1,12 @@
 package com.example.magicbug.domain.book.controller;
 
 import com.example.magicbug.domain.book.dto.response.BookDetailRes;
+import com.example.magicbug.domain.book.dto.response.TodayPickRes;
 import com.example.magicbug.domain.book.service.BookService;
+import com.example.magicbug.domain.member.exception.MemberNotFoundException;
 import com.example.magicbug.global.common.response.ApiResponse;
 import com.example.magicbug.global.security.oauth2.dto.CustomUserDetail;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,5 +29,18 @@ public class BookController {
             @AuthenticationPrincipal CustomUserDetail customUserDetail) {
         BookDetailRes res = bookService.getBookDetail(bookId, customUserDetail.id());
         return ApiResponse.ok(res);
+    }
+
+    // 오늘의 책 3권 추천
+    @GetMapping("/today")
+    public ResponseEntity<ApiResponse<List<TodayPickRes>>> getTodayBooks(
+        @AuthenticationPrincipal CustomUserDetail customUserDetail
+    ) {
+        try {
+            List<TodayPickRes> res = bookService.todayPick(customUserDetail.id());
+            return ApiResponse.ok(res);
+        } catch (MemberNotFoundException e) {
+            return ApiResponse.failedOf(e);
+        }
     }
 }
