@@ -1,27 +1,48 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // ✅ 추가
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './BookModal.css';
 import BookBg from '../assets/Book.png';
 import DottedCard from './dottedCard';
 import ModalRed from '../assets/ModalRed.png';
 import ModalGreen from '../assets/ModalGreen.png';
 
-export default function BookModal({
-  isOpen,
-  onClose,
-  title,
-  image,
-  progress,
-  plot,
-  interactions = [],
-  readingSentences,
-}) {
+// Zustand store import
+import { useBookStore } from '../stores/usebookStore.js';
+
+export default function BookModal({ isOpen, onClose, bookId }) {
+  const navigate = useNavigate();
+
+  // Zustand state 및 action 가져오기
+  const {
+    title,
+    plot,
+    cover,
+    progress,
+    interactions,
+    readingSentences,
+    setBookId,
+    fetchBookDetail,
+    setSelectedReader, // 선택 사용자 저장 액션
+  } = useBookStore();
+
   const [speakActive, setSpeakActive] = useState(false);
   const [actActive, setActActive] = useState(false);
   const [readActive, setReadActive] = useState(false);
   const [selected, setSelected] = useState(null);
 
-  const navigate = useNavigate(); // ✅ 네비게이터 훅
+  // bookId가 바뀌면 store에 설정하고 데이터 fetch
+  useEffect(() => {
+    if (bookId) {
+      setBookId(bookId);
+      fetchBookDetail();
+    }
+  }, [bookId, setBookId, fetchBookDetail]);
+
+  // 읽어줄 사람 선택
+  const handleReaderSelect = (reader) => {
+    setSelected(reader); // UI 상태
+    setSelectedReader(reader); // store 상태
+  };
 
   if (!isOpen) return null;
 
@@ -38,10 +59,11 @@ export default function BookModal({
         <button className="modal-close" onClick={onClose}>
           ✕
         </button>
+
         <div className="modal-left">
           <h2 className="modal-title">{title}</h2>
           <div className="cover-card">
-            <img src={image} alt={title} className="modal-image" />
+            <img src={cover} alt={title} className="modal-image" />
           </div>
         </div>
 
@@ -74,7 +96,7 @@ export default function BookModal({
               <div className="word-section">
                 <strong>학습 단어:</strong>
                 <div className="word-tags">
-                  {interactions.map((word, idx) => (
+                  {interactions?.map((word, idx) => (
                     <span key={idx} className="word-tag">
                       {word}
                     </span>
@@ -157,7 +179,7 @@ export default function BookModal({
                       <button
                         key={item}
                         className={selected === item ? 'selected' : ''}
-                        onClick={() => setSelected(item)}
+                        onClick={() => handleReaderSelect(item)}
                       >
                         {item}
                       </button>
@@ -168,7 +190,7 @@ export default function BookModal({
             </div>
           </DottedCard>
 
-          {/* ✅ 읽기 시작 버튼 -> /read로 이동 */}
+          {/* 읽기 시작 버튼 */}
           <DottedCard
             width="30%"
             height="7%"
@@ -183,7 +205,6 @@ export default function BookModal({
               position: 'relative',
             }}
           >
-            {/* 클릭 이벤트는 내부 div에 */}
             <div
               style={{
                 width: '100%',
@@ -193,8 +214,8 @@ export default function BookModal({
                 alignItems: 'center',
               }}
               onClick={() => {
-                console.log('읽기 시작 클릭됨');
-                navigate('/read');
+                console.log('선택 사용자:', selected);
+                navigate('/read'); // store에 저장된 selectedReader는 /read에서 바로 사용 가능
               }}
             >
               <p className="start-text"> 읽기 시작 </p>

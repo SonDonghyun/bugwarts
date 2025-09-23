@@ -1,5 +1,5 @@
-import { create } from 'zustand'
-import { fetchBookDetail, fetchBookRecord } from '../api/index.js'
+import { create } from 'zustand';
+import { fetchBookDetail, fetchBookRecord } from '../api/index.js';
 
 export const useBookStore = create((set) => ({
   // 책 정보 state
@@ -19,6 +19,7 @@ export const useBookStore = create((set) => ({
   fileName: null,
   contentType: 'audio/mp3',
   recordUrl: null,
+  selectedReader: null,
 
   // 에러 state
   error: null,
@@ -27,9 +28,11 @@ export const useBookStore = create((set) => ({
 
   setFileName: (fileName) => set({ fileName }),
 
+  setSelectedReader: (reader) => set({ selectedReader: reader }),
+
   fetchBookDetail: async () => {
     try {
-      const { bookId } = useUserStore.getState();
+      const { bookId } = useBookStore.getState();
       const res = await fetchBookDetail(bookId);
 
       set({
@@ -43,21 +46,21 @@ export const useBookStore = create((set) => ({
         readingSentences: res.data.readingSentences,
         pages: res.data.pages,
       });
-    } catch (e) {
+    } catch (error) {
       set({ error: '책 디테일 불러오기 실패' });
     }
   },
 
   fetchBookRecord: async () => {
     try {
-      const { fileName, contentType } = useUserStore.getState();
+      const { fileName, contentType } = useBookStore.getState();
       const res = await fetchBookRecord({ fileName, contentType });
 
       set({
         recordUrl: res.data,
       });
-    } catch (e) {
+    } catch (error) {
       set({ error: '녹음 S3 URL 호출 실패' });
     }
   },
-}))
+}));
