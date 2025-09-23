@@ -8,11 +8,7 @@ import Aac from '../components/aac';
 import MouseEffect from '../components/MouseEffect';
 
 // Zustand store
-<<<<<<< Updated upstream
-import { useBookStore } from '../stores/useBookStore';
-=======
 import { useBookStore } from '../stores/usebookStore';
->>>>>>> Stashed changes
 
 export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);

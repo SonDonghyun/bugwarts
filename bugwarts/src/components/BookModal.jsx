@@ -7,11 +7,8 @@ import ModalRed from '../assets/ModalRed.png';
 import ModalGreen from '../assets/ModalGreen.png';
 
 // Zustand store import
-<<<<<<< Updated upstream
-import { useBookStore } from '../stores/useBookStore';
-=======
+
 import { useBookStore } from '../stores/useBookStore.js';
->>>>>>> Stashed changes
 
 export default function BookModal({ isOpen, onClose }) {
   const navigate = useNavigate();
