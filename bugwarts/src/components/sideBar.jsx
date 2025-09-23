@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import './sideBar.css';
 import DottedCard from './dottedCard';
+import { useState, useEffect } from 'react';
 
 import wizard from '../assets/bugImg.png';
 import duck from '../assets/duckImg.png';
@@ -10,7 +11,20 @@ import train from '../assets/trainImg.png';
 function SideBar() {
   const location = useLocation();
 
-  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+  // 로그인 상태를 state로 관리
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    localStorage.getItem('isLoggedIn') === 'true',
+  );
+
+  // localStorage 변경 감지 (로그인/로그아웃 시 state 업데이트)
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setIsLoggedIn(localStorage.getItem('isLoggedIn') === 'true');
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -22,6 +36,7 @@ function SideBar() {
         },
       );
       localStorage.removeItem('isLoggedIn');
+      setIsLoggedIn(false); // 새로고침 없이 상태 갱신
       window.location.href = '/login';
     } catch (err) {
       console.error('로그아웃 실패', err);
@@ -88,13 +103,25 @@ function SideBar() {
               }}
               onClick={it.onClick}
             >
-              <Link
-                to={it.link}
-                style={{
-                  textDecoration: 'none',
-                  pointerEvents: it.onClick ? 'none' : 'auto',
-                }}
-              >
+              {!it.onClick ? (
+                <Link to={it.link} style={{ textDecoration: 'none' }}>
+                  <DottedCard
+                    width={120}
+                    height={120}
+                    bgColor={it.bg}
+                    borderColor={it.border}
+                  >
+                    <div className="sb-content">
+                      <img src={it.icon} alt="" className="sb-icon" />
+                      {it.label && (
+                        <span className="sb-label" style={{ color: it.text }}>
+                          {it.label}
+                        </span>
+                      )}
+                    </div>
+                  </DottedCard>
+                </Link>
+              ) : (
                 <DottedCard
                   width={120}
                   height={120}
@@ -110,7 +137,7 @@ function SideBar() {
                     )}
                   </div>
                 </DottedCard>
-              </Link>
+              )}
             </div>
           </div>
         );
