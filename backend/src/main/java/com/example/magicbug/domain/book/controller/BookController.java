@@ -55,6 +55,7 @@ public class BookController {
                 .build();
 
         return ApiResponse.ok(bookService.searchBooks(request));
+    }
 
     // 오늘의 책 3권 추천
     @GetMapping("/today")
