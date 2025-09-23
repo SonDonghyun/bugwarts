@@ -15,10 +15,12 @@ axios.defaults.baseURL = import.meta.env.VITE_REACT_APP_SPRING_BASE_URL;
 
 // 3. 책 디테일 / GET 요청
 // : /api/books/{bookId}/{memberId}
-export const bookDetail = (bookId, memberId) =>
-  axios.get(`/api/books/${bookId}/${memberId}`).then(getResponseData);
+export const fetchBookDetail = (bookId) =>
+  axios.get(`/api/books/${bookId}`).then(getResponseData);
 
 // 4. 음성 녹음 URL / GET 요청
-// : /api/books/presisgned/upload
-export const bookRecode = () =>
-  axios.get(`/api/books/presisgned/upload`).then(getResponseData);
+// : books/presigned/upload?fileName&contentType
+export const fetchBookRecord = ({ fileName, contentType }) =>
+  axios.get(`/api/books/presisgned/upload`, {
+    params: { fileName, contentType }
+  }).then(getResponseData);
