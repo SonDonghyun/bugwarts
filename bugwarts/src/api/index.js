@@ -35,12 +35,12 @@ export const googleLogin = () =>
 // 3. 토큰 재발급 / POST 요청
 // : /auth/refresh
 export const refreshToken = () =>
-  axios.post(`${BASE_URL}/auth/refresh`).then((res) => res.access);
+  axios.post(`${BASE_URL}/api/auth/refresh`).then((res) => res.access);
 
 // 4. 로그아웃 / POST 요청
 // : /member/logout
 export const logout = () =>
-  axios.post(`${BASE_URL}/member/logout`)
+  axios.post(`${BASE_URL}/api/member/logout`)
 
 
 /*  --------------------------------
