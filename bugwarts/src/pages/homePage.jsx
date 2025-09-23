@@ -14,10 +14,19 @@
 
 // export default homePage;
 
-import React from "react";
+import { React, useEffect} from "react";
 import HomeLayout from "../components/homeLayout";
+import { useAuthStore } from "../stores/useAuthStore";
 
 export default function homePage() {
+  const { token, refreshToken } = useAuthStore();
+
+  useEffect(() => {
+    if (!token) {
+      refreshToken(); // 쿠키 있으면 성공, 없으면 조용히 실패하게 구현
+    }
+  }, [token]);
+
   return (
     <HomeLayout>
       <p>서재</p>

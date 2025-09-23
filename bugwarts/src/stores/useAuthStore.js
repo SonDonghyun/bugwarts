@@ -13,11 +13,9 @@ export const useAuthStore = create((set) => ({
 
   kakaoLogin: async () => {
     try {
-      const res = await kakaoLogin();
-      localStorage.setItem('token', res)
+      await kakaoLogin();
 
       set({
-        token: res.access,
         isLoggedIn: true,
         error: null,
       });
@@ -28,11 +26,9 @@ export const useAuthStore = create((set) => ({
 
   googleLogin: async () => {
     try {
-      const res = await googleLogin();
-      localStorage.setItem('token', res)
+      await googleLogin();
 
       set({
-        token: res.access,
         isLoggedIn: true,
         error: null,
       });
