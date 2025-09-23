@@ -6,6 +6,10 @@ import FollowModal from '../components/followModal';
 import ReadBookModal from '../components/readBookModal';
 import Aac from '../components/aac';
 import MouseEffect from '../components/MouseEffect';
+import prePage from '../assets/prePage.png';
+import nextPage from '../assets/nextPage.png';
+import Book from '../assets/Book.png';
+import home from '../assets/home.png';
 
 // 책 데이터 (실제로는 props나 API에서 가져와도 됨)
 import bookData from '../components/mocks/book1.json';
@@ -65,7 +69,7 @@ export default function ReadPage() {
       {/* 책 이미지와 텍스트 wrapper */}
       {/* 책 이미지와 텍스트 wrapper */}
       <div className="read-back-wrapper">
-        <img src="src/assets/Book.png" alt="book" className="read-back" />
+        <img src={Book} alt="book" className="read-back" />
 
         <div className="book-text" key={currentPage}>
           {currentContent
@@ -86,7 +90,7 @@ export default function ReadPage() {
             bgColor="#DC0527"
             borderColor="#FFFFFF"
           >
-            <img src="src/assets/prePage.png" alt="previous" />
+            <img src={prePage} alt="previous" />
           </DottedCard>
         </div>
       )}
@@ -100,7 +104,7 @@ export default function ReadPage() {
             bgColor="#DC0527"
             borderColor="#FFFFFF"
           >
-            <img src="src/assets/nextPage.png" alt="next" />
+            <img src={nextPage} alt="next" />
           </DottedCard>
         </div>
       )}
@@ -143,7 +147,7 @@ export default function ReadPage() {
         className="readBook-homeBtn"
         onClick={() => window.history.back()} // 이전 페이지로 이동
       >
-        <img src="src/assets/home.png" alt="홈으로" />
+        <img src={home} alt="홈으로" />
       </button>
     </div>
   );
