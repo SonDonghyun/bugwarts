@@ -12,7 +12,7 @@ import Book from '../assets/Book.png';
 import home from '../assets/home.png';
 
 // Zustand store
-import { useBookStore } from '../stores/bookStore';
+import { useBookStore } from '../stores/useBookStore';
 
 export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
