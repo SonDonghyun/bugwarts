@@ -10,6 +10,24 @@ import train from '../assets/trainImg.png';
 function SideBar() {
   const location = useLocation();
 
+  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+
+  const handleLogout = async () => {
+    try {
+      await fetch(
+        `${import.meta.env.VITE_REACT_APP_SPRING_BASE_URL}/api/member/logout`,
+        {
+          method: 'POST',
+          credentials: 'include',
+        },
+      );
+      localStorage.removeItem('isLoggedIn');
+      window.location.href = '/login';
+    } catch (err) {
+      console.error('로그아웃 실패', err);
+    }
+  };
+
   const items = [
     {
       id: 'wizard',
@@ -42,49 +60,59 @@ function SideBar() {
       link: '/search',
     },
     {
-      id: 'train',
-      label: '로그인',
+      id: 'auth',
+      label: isLoggedIn ? '로그아웃' : '로그인',
       icon: train,
       bg: '#F9E4B7',
       text: '#0b2a4a',
       border: '#F59E0B',
       iconSize: '75px',
-      link: '/login',
+      link: isLoggedIn ? '#' : '/login',
+      onClick: isLoggedIn ? handleLogout : null,
     },
   ];
 
   return (
     <aside className="sidebar">
       {items.map((it) => {
-        const isActive = location.pathname === it.link; // 현재 페이지인지 확인
+        const isActive = location.pathname === it.link;
 
         return (
-          <Link key={it.id} to={it.link} style={{ textDecoration: 'none' }}>
+          <div key={it.id} style={{ textDecoration: 'none' }}>
             <div
               className="sidebar__cell"
               style={{
                 '--icon-size': it.iconSize,
-                opacity: isActive ? 0.5 : 1, // 현재 페이지면 투명도 적용
+                opacity: isActive ? 0.5 : 1,
                 transition: 'opacity 0.3s',
               }}
+              onClick={it.onClick}
             >
-              <DottedCard
-                width={120}
-                height={120}
-                bgColor={it.bg}
-                borderColor={it.border}
+              <Link
+                to={it.link}
+                style={{
+                  textDecoration: 'none',
+                  pointerEvents: it.onClick ? 'none' : 'auto',
+                }}
               >
-                <div className="sb-content">
-                  <img src={it.icon} alt="" className="sb-icon" />
-                  {it.label && (
-                    <span className="sb-label" style={{ color: it.text }}>
-                      {it.label}
-                    </span>
-                  )}
-                </div>
-              </DottedCard>
+                <DottedCard
+                  width={120}
+                  height={120}
+                  bgColor={it.bg}
+                  borderColor={it.border}
+                >
+                  <div className="sb-content">
+                    <img src={it.icon} alt="" className="sb-icon" />
+                    {it.label && (
+                      <span className="sb-label" style={{ color: it.text }}>
+                        {it.label}
+                      </span>
+                    )}
+                  </div>
+                </DottedCard>
+              </Link>
             </div>
-          </Link>
+          </div>
         );
       })}
     </aside>
