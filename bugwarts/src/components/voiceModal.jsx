@@ -3,6 +3,7 @@ import axios from 'axios';
 import WaveSurfer from 'wavesurfer.js';
 import MicrophonePlugin from 'wavesurfer.js/dist/plugin/wavesurfer.microphone.min.js';
 import './voiceModal.css';
+import voice from '../assets/voice.png';
 
 function VoiceModal({ pageId = 1 }) {
   const [expanded, setExpanded] = useState(false);
@@ -92,7 +93,7 @@ function VoiceModal({ pageId = 1 }) {
   return (
     <div className="voiceModal-wrapper" onClick={handleClick}>
       <div className={`voiceModal-container ${expanded ? 'expanded' : ''}`}>
-        <img src="src/assets/voice.png" alt="voice" className="voice-icon" />
+        <img src={voice} alt="voice" className="voice-icon" />
       </div>
 
       <div className={`voiceModal-bg ${expanded ? 'expanded' : ''}`}>

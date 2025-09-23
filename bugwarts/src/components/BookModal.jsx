@@ -1,27 +1,41 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // ✅ 추가
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './BookModal.css';
 import BookBg from '../assets/Book.png';
 import DottedCard from './dottedCard';
 import ModalRed from '../assets/ModalRed.png';
 import ModalGreen from '../assets/ModalGreen.png';
 
-export default function BookModal({
-  isOpen,
-  onClose,
-  title,
-  image,
-  progress,
-  plot,
-  interactions = [],
-  readingSentences,
-}) {
+// Zustand store import
+
+import { useBookStore } from '../stores/useBookStore.js';
+
+export default function BookModal({ isOpen, onClose }) {
+  const navigate = useNavigate();
+  const {
+    bookId,
+    title,
+    plot,
+    cover,
+    progress,
+    interactions,
+    readingSentences,
+    setBookId,
+    fetchBookDetail,
+    setSelectedReader,
+  } = useBookStore();
+
   const [speakActive, setSpeakActive] = useState(false);
   const [actActive, setActActive] = useState(false);
   const [readActive, setReadActive] = useState(false);
   const [selected, setSelected] = useState(null);
 
-  const navigate = useNavigate(); // ✅ 네비게이터 훅
+  // bookId가 있을 때 API 호출
+  useEffect(() => {
+    if (bookId) {
+      fetchBookDetail();
+    }
+  }, [bookId, fetchBookDetail]);
 
   if (!isOpen) return null;
 
@@ -38,10 +52,11 @@ export default function BookModal({
         <button className="modal-close" onClick={onClose}>
           ✕
         </button>
+
         <div className="modal-left">
           <h2 className="modal-title">{title}</h2>
           <div className="cover-card">
-            <img src={image} alt={title} className="modal-image" />
+            <img src={cover} alt={title} className="modal-image" />
           </div>
         </div>
 
@@ -74,7 +89,7 @@ export default function BookModal({
               <div className="word-section">
                 <strong>학습 단어:</strong>
                 <div className="word-tags">
-                  {interactions.map((word, idx) => (
+                  {interactions?.map((word, idx) => (
                     <span key={idx} className="word-tag">
                       {word}
                     </span>
@@ -107,6 +122,7 @@ export default function BookModal({
             borderColor="white"
           >
             <div className="button-group">
+              {/* 말하기 / 행동하기 */}
               <div className="button-row">
                 <div className="btn-wrapper">
                   <span className="btn-label">말하기</span>
@@ -135,6 +151,7 @@ export default function BookModal({
                 </div>
               </div>
 
+              {/* 책 읽어주기 */}
               <div className="button-row">
                 <div
                   className={`btn-wrapper expand-btn ${
@@ -157,7 +174,10 @@ export default function BookModal({
                       <button
                         key={item}
                         className={selected === item ? 'selected' : ''}
-                        onClick={() => setSelected(item)}
+                        onClick={() => {
+                          setSelected(item);
+                          setSelectedReader(item); // ✅ store에 저장
+                        }}
                       >
                         {item}
                       </button>
@@ -168,7 +188,7 @@ export default function BookModal({
             </div>
           </DottedCard>
 
-          {/* ✅ 읽기 시작 버튼 -> /read로 이동 */}
+          {/* 읽기 시작 버튼 */}
           <DottedCard
             width="30%"
             height="7%"
@@ -183,7 +203,6 @@ export default function BookModal({
               position: 'relative',
             }}
           >
-            {/* 클릭 이벤트는 내부 div에 */}
             <div
               style={{
                 width: '100%',
@@ -192,10 +211,7 @@ export default function BookModal({
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
-              onClick={() => {
-                console.log('읽기 시작 클릭됨');
-                navigate('/read');
-              }}
+              onClick={() => navigate('/read')}
             >
               <p className="start-text"> 읽기 시작 </p>
             </div>

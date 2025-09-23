@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './readPage.css';
 import DottedCard from '../components/dottedCard';
 import VoiceModal from '../components/voiceModal';
@@ -6,19 +6,33 @@ import FollowModal from '../components/followModal';
 import ReadBookModal from '../components/readBookModal';
 import Aac from '../components/aac';
 import MouseEffect from '../components/MouseEffect';
+import prePage from '../assets/prePage.png';
+import nextPage from '../assets/nextPage.png';
+import Book from '../assets/Book.png';
+import home from '../assets/home.png';
 
-// 책 데이터 (실제로는 props나 API에서 가져와도 됨)
-import bookData from '../components/mocks/book1.json';
+// Zustand store
+import { useBookStore } from '../stores/usebookStore';
 
 export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isAacClicked, setIsAacClicked] = useState(false);
 
-  const totalPages = bookData.totalPages;
+  // Zustand에서 데이터 가져오기
+  const { title, totalPages, pages, selectedReader, fetchBookDetail } =
+    useBookStore();
 
-  // 현재 페이지 데이터 가져오기
+  // 페이지 진입 시 store에서 데이터 가져오기
+  useEffect(() => {
+    if (!pages || pages.length === 0) {
+      fetchBookDetail(); // 이미 bookId는 BookModal에서 설정됨
+    }
+  }, [pages, fetchBookDetail]);
+
+  // 현재 페이지 데이터
   const currentContent =
-    bookData.pages.find((p) => p.pageNumber === currentPage)?.content || '';
+    pages.find((p) => p.pageNumber === currentPage)?.content || '';
 
   const goToPrevPage = () => {
     if (currentPage > 1) {
@@ -32,40 +46,25 @@ export default function ReadPage() {
     }
   };
 
-  // 새 상태: 클릭(팝) 애니메이션 토글
-  const [isAacClicked, setIsAacClicked] = useState(false);
-
+  // AAC 버튼 클릭
   const handleAacClick = () => {
-    // 모달 열기
     setIsModalOpen(true);
-    // 팝 애니메이션 트리거
     setIsAacClicked(true);
-    // 애니메이션 길이(아래 CSS와 동일하게 설정) 후 초기화
     setTimeout(() => setIsAacClicked(false), 320);
   };
 
   const handleAacKeyDown = (e) => {
-    // 접근성: Enter 또는 Space로도 작동하게
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       handleAacClick();
     }
   };
 
-  const [isHomeClicked, setIsHomeClicked] = useState(false);
-
-  const handleHomeClick = () => {
-    setIsHomeClicked(true);
-    setTimeout(() => setIsHomeClicked(false), 320);
-    window.location.href = '/';
-  };
-
   return (
     <div className="readBook-container">
-      {/* 책 이미지와 텍스트 wrapper */}
-      {/* 책 이미지와 텍스트 wrapper */}
+      {/* 책 배경 + 본문 */}
       <div className="read-back-wrapper">
-        <img src="src/assets/Book.png" alt="book" className="read-back" />
+        <img src={Book} alt="book" className="read-back" />
 
         <div className="book-text" key={currentPage}>
           {currentContent
@@ -77,7 +76,7 @@ export default function ReadPage() {
         </div>
       </div>
 
-      {/* 왼쪽 페이지 버튼 */}
+      {/* 좌측 페이지 이동 */}
       {currentPage > 1 && (
         <div className="page-button page-Left" onClick={goToPrevPage}>
           <DottedCard
@@ -86,12 +85,12 @@ export default function ReadPage() {
             bgColor="#DC0527"
             borderColor="#FFFFFF"
           >
-            <img src="src/assets/prePage.png" alt="previous" />
+            <img src={prePage} alt="previous" />
           </DottedCard>
         </div>
       )}
 
-      {/* 오른쪽 페이지 버튼 */}
+      {/* 우측 페이지 이동 */}
       {currentPage < totalPages && (
         <div className="page-button page-Right" onClick={goToNextPage}>
           <DottedCard
@@ -100,12 +99,12 @@ export default function ReadPage() {
             bgColor="#DC0527"
             borderColor="#FFFFFF"
           >
-            <img src="src/assets/nextPage.png" alt="next" />
+            <img src={nextPage} alt="next" />
           </DottedCard>
         </div>
       )}
 
-      {/* aac-container → 클릭하면 모달 열림 */}
+      {/* AAC 버튼 */}
       <div
         className={`aac-container ${isAacClicked ? 'clicked' : ''}`}
         onClick={handleAacClick}
@@ -118,12 +117,12 @@ export default function ReadPage() {
         <img src="src/assets/aac2.png" alt="aac2" />
       </div>
 
-      {/* follow-card */}
+      {/* Follow modal */}
       <div className="follow-card">
         <FollowModal />
       </div>
 
-      {/* voice modal */}
+      {/* Voice modal */}
       <div className="read-voiceModal">
         <VoiceModal />
       </div>
@@ -136,14 +135,13 @@ export default function ReadPage() {
           </ReadBookModal>
         </div>
       )}
-      {/* 오른쪽 상단 홈 버튼 */}
-      {/* 오른쪽 상단 홈 버튼 */}
+
       {/* 오른쪽 상단 홈 버튼 */}
       <button
         className="readBook-homeBtn"
-        onClick={() => window.history.back()} // 이전 페이지로 이동
+        onClick={() => window.history.back()}
       >
-        <img src="src/assets/home.png" alt="홈으로" />
+        <img src={home} alt="홈으로" />
       </button>
     </div>
   );

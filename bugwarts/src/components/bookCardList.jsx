@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import BookCard from './bookCard';
 import { books } from '../components/mocks/books'; // JSON 불러오기
 import BookModal from './BookModal';
+import { useBookStore } from '../stores/useBookStore';
 
 export default function BookGrid() {
-  const [selectedBook, setSelectedBook] = useState(null); // 선택된 책
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const setBookId = useBookStore((state) => state.setBookId);
 
   const handleCardClick = (book) => {
-    setSelectedBook(book);
+    setBookId(book.id); // ✅ store에 선택한 책 ID 저장
     setIsModalOpen(true);
   };
 
@@ -33,18 +34,9 @@ export default function BookGrid() {
         ))}
       </div>
 
-      {/* 선택된 책이 있을 때만 모달 표시 */}
-      {selectedBook && (
-        <BookModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          title={selectedBook.title}
-          image={selectedBook.cover}
-          progress={selectedBook.progress}
-          plot={selectedBook.plot}
-          interactions={selectedBook.interactions}
-          readingSentences={selectedBook.readingSentences}
-        />
+      {/* 모달 열기 */}
+      {isModalOpen && (
+        <BookModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
       )}
     </>
   );

@@ -1,0 +1,41 @@
+package com.example.magicbug.domain.member.memberpage.service;
+
+import com.example.magicbug.domain.page.entity.Page;
+import com.example.magicbug.domain.page.repository.PageRepository;
+import com.example.magicbug.domain.member.entity.Member;
+import com.example.magicbug.domain.member.repository.MemberRepository;
+import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
+import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class MemberPageService {
+
+    private final MemberPageRepository memberPageRepository;
+    private final MemberRepository memberRepository;
+    private final PageRepository pageRepository;
+
+    @Value("${spring.cloud.aws.s3.bucket}")
+    private String bucketName;
+
+    @Transactional
+    public MemberPage saveRecording(Long userId, Long pageId, String fileName) {
+        Member user = memberRepository.findById(userId)
+            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+        Page page = pageRepository.findById(pageId)
+            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 페이지입니다."));
+
+        String fileUrl = "https://" + bucketName + ".s3.amazonaws.com/" + fileName;
+
+        return memberPageRepository.findByMemberAndPage(user, page)
+            .map(userPage -> {
+                userPage.updateUrl(fileUrl);
+                return userPage;
+            })
+            .orElseGet(() -> memberPageRepository.save(MemberPage.of(user, page, fileUrl)));
+    }
+}

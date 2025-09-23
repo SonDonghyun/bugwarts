@@ -5,6 +5,7 @@ import Board from './board.jsx';
 import HomeMyLibrary from './HomeMyLibrary.jsx';
 import HomeChar from './HomeChar.jsx';
 import React, { useState } from 'react';
+import rocket1 from '../assets/rocket.png';
 
 function homeRight() {
   const [clicked, setClicked] = useState(false);
@@ -59,7 +60,7 @@ function homeRight() {
       </div>
       <div className="home-rocket" onClick={handleClick}>
         <img
-          src="src\assets\rocket.png"
+          src={rocket1}
           alt="rocket"
           style={{
             animation: clicked
