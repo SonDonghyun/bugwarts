@@ -2,6 +2,7 @@ package com.example.magicbug.domain.book.service;
 
 import com.example.magicbug.domain.book.dto.response.InteractionRes;
 import com.example.magicbug.domain.book.dto.response.ReadingSentenceRes;
+import com.example.magicbug.domain.book.dto.response.TodayPickRes;
 import com.example.magicbug.domain.member.entity.Member;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook.MemberBookId;
@@ -18,18 +19,15 @@ import com.example.magicbug.domain.member.memberbook.repository.MemberBookReposi
 import com.example.magicbug.domain.interaction.repository.BookInteractionRepository;
 import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
 import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
-import com.example.magicbug.domain.page.entity.Page;
 import com.example.magicbug.domain.page.entity.PageAac;
 import com.example.magicbug.domain.page.repository.PageAacRepository;
 
 
-import com.example.magicbug.domain.page.repository.PageRepository;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -116,6 +114,20 @@ public class BookService {
             readingSentences,
             pages
         );
+    }
+
+    @Cacheable(
+        cacheNames = "TodayPicks",
+        key = "#memberId + ':' + T(java.time.LocalDate).now(T(java.time.ZoneId).of('Asia/Seoul'))",
+        sync = true
+    )
+    public List<TodayPickRes> todayPick(Long memberId) {
+        memberRepository.findById(memberId)
+            .orElseThrow(MemberNotFoundException::new);
+
+        String dayKey  = LocalDate.now(ZoneId.of("Asia/Seoul")).toString();
+
+        return bookRepository.findTodayDeterministic(dayKey, memberId);
     }
 }
 
