@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.member.memberbook.dto.response;
 
+import com.example.magicbug.domain.member.memberbook.dto.RecommendBook;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook;
 
 public record RecentBookRes(
@@ -25,6 +26,17 @@ public record RecentBookRes(
             read,
             total,
             progress
+        );
+    }
+
+    public static RecentBookRes from(RecommendBook recommendBook) {
+        return new RecentBookRes(
+            recommendBook.getBookId(),
+            recommendBook.getTitle(),
+            recommendBook.getCover(),
+            recommendBook.getReadPage() == null ? 0 : recommendBook.getReadPage(),
+            recommendBook.getTotalPage() == null ? 0 : recommendBook.getTotalPage(),
+            recommendBook.getProgress() == null ? 0 : recommendBook.getProgress()
         );
     }
 }
