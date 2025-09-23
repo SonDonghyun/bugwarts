@@ -14,6 +14,10 @@ public record ApiResponse<T>(
         return ResponseEntity.status(status).body(new ApiResponse<>(false, null, null));
     }
 
+    public static <T> ResponseEntity<ApiResponse<T>> of(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(new ApiResponse<>(false, message, null));
+    }
+
     public static <T> ResponseEntity<ApiResponse<T>> of(HttpStatus status, T data) {
         return ResponseEntity.status(status).body(new ApiResponse<>(false, null, data));
     }
@@ -32,6 +36,10 @@ public record ApiResponse<T>(
 
     public static <T> ResponseEntity<ApiResponse<T>> ok() {
         return ApiResponse.of(HttpStatus.OK);
+    }
+
+    public static <T> ResponseEntity<ApiResponse<T>> ok(String message) {
+        return ApiResponse.of(HttpStatus.OK, message);
     }
 
     public static <T> ResponseEntity<ApiResponse<T>> ok(T data) {

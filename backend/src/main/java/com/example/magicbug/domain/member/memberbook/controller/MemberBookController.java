@@ -1,5 +1,6 @@
 package com.example.magicbug.domain.member.memberbook.controller;
 
+import com.example.magicbug.domain.member.exception.MemberNotFoundException;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.MemberReadingStatsRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.UpdatePageReq;
@@ -62,5 +63,21 @@ public class MemberBookController {
         //TODO: request 그대로 넘기자
         memberBookService.updateReadPage(customUserDetail.id(), bookId, request.currentPage());
         return ApiResponse.ok(null);
+    }
+
+    // 도서 추천
+    @GetMapping("/book/recommend")
+    public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getRecommendBooks(
+        @AuthenticationPrincipal CustomUserDetail customUserDetail,
+        @RequestParam(defaultValue = "0", required = false) int page,
+        @RequestParam(defaultValue = "10", required = false) int size
+    ) {
+
+        try {
+            return ApiResponse.ok(
+                memberBookService.getRecommendBooks(customUserDetail.id(), page, size));
+        } catch (MemberNotFoundException e) {
+            return ApiResponse.failedOf(e);
+        }
     }
 }
