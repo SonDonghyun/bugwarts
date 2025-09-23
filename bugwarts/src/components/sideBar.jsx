@@ -7,6 +7,7 @@ import wizard from '../assets/bugImg.png';
 import duck from '../assets/duckImg.png';
 import car from '../assets/carImg.png';
 import train from '../assets/trainImg.png';
+import dragon from '../assets/dragon.png';
 
 function SideBar() {
   const location = useLocation();
@@ -77,7 +78,7 @@ function SideBar() {
     {
       id: 'auth',
       label: isLoggedIn ? '로그아웃' : '로그인',
-      icon: train,
+      icon: isLoggedIn ? dragon : train,
       bg: '#F9E4B7',
       text: '#0b2a4a',
       border: '#F59E0B',
