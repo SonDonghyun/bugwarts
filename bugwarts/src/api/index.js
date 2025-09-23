@@ -7,9 +7,12 @@ const BASE_URL =
 
 const getResponseData = (res) => res.data;
 
+// 쿠키 가져오기 허용
+axios.defaults.withCredentials = true;
+
 // 모든 api 요청에 세션스토리지에서 token 꺼내서 header에 붙이기
 axios.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem('token'); 
+  const token = localStorage.getItem('token'); 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
