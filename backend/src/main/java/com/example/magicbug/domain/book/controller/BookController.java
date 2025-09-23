@@ -35,7 +35,7 @@ public class BookController {
 
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getRecentBooks(
-            @RequestParam long userId,
+            @AuthenticationPrincipal CustomUserDetail customUserDetail,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String protagonist,
             @RequestParam(required = false) Integer minPage,
@@ -45,7 +45,7 @@ public class BookController {
     ) {
 
         BookSearchRequest request = BookSearchRequest.builder()
-                .userId(userId)
+                .userId(customUserDetail.id())
                 .keyword(keyword)
                 .protagonist(protagonist)
                 .minPage(minPage)
