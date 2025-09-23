@@ -39,6 +39,11 @@ public class Book extends IdentifiableEntity {
     @Comment("줄거리")
     private String plot;
 
+    // FTS용 검색 벡터 컬럼 추가 (DB에서 자동 관리)
+    @Column(name = "search_vector", insertable = false, updatable = false, columnDefinition = "tsvector")
+    @Comment("전문 검색 벡터")
+    private String searchVector;
+
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Page> pages = new ArrayList<>();
 

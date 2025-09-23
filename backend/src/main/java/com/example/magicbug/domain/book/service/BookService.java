@@ -1,10 +1,12 @@
 package com.example.magicbug.domain.book.service;
 
+import com.example.magicbug.domain.book.dto.response.BookSearchRequest;
 import com.example.magicbug.domain.book.dto.response.InteractionRes;
 import com.example.magicbug.domain.book.dto.response.ReadingSentenceRes;
 import com.example.magicbug.domain.book.dto.response.TodayPickRes;
 import com.example.magicbug.domain.member.entity.Member;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
+import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook.MemberBookId;
 import com.example.magicbug.domain.member.memberpage.entity.MemberPage.MemberPageId;
 import com.example.magicbug.domain.member.repository.MemberRepository;
@@ -21,17 +23,25 @@ import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
 import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
 import com.example.magicbug.domain.page.entity.PageAac;
 import com.example.magicbug.domain.page.repository.PageAacRepository;
-
-
+import com.example.magicbug.domain.page.repository.PageRepository;
+import java.util.Arrays;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class BookService {
 
@@ -41,6 +51,62 @@ public class BookService {
     private final MemberPageRepository memberPageRepository;
     private final MemberRepository memberRepository;
     private final PageAacRepository pageAacRepository;
+
+    private String preprocessSearchTerm(String term) {
+        log.info("전처리 입력: '{}'", term);
+        if (term == null || term.trim().isEmpty()) {
+            return null;
+        }
+
+        String processed = Arrays.stream(term.trim().split("\\s+"))
+                .filter(s -> !s.isEmpty())
+                .map(s -> s.replaceAll("[^\\w가-힣0-9]", ""))
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.joining(" & "));
+
+        log.info("전처리 결과: '{}' -> '{}'", term, processed);
+        return processed.isEmpty() ? null : processed;
+    }
+
+    private RecentBookRes convertToBookRes(Book book, long id) {
+        MemberBookId memberBookId=MemberBookId.of(memberRepository.getById(id),book);
+        Optional<MemberBook> memberBook=memberBookRepository.findById(memberBookId);
+        if(memberBook.isPresent()) {return RecentBookRes.from(memberBook.get());}
+        else  {return new RecentBookRes(book.getId(),book.getTitle(),book.getCover(),0,book.getTotalPage(),0);}
+    }
+
+    public Page<RecentBookRes> searchBooks(BookSearchRequest request) {
+        String processedQuery = preprocessSearchTerm(request.getKeyword());
+        Pageable pageable = PageRequest.of(request.getPage(), request.getSize());
+
+        if (processedQuery == null || processedQuery.trim().isEmpty()) {
+            Page<Book> page=searchByFiltersOnly(request, pageable);
+            return page.map(book -> convertToBookRes(book,request.getUserId()));
+        }
+
+        return searchWithFTS(request, processedQuery, pageable).map(book -> convertToBookRes(book,request.getUserId()));
+    }
+
+    private Page<Book> searchWithFTS(BookSearchRequest request, String processedQuery, Pageable pageable) {
+        // 깔끔하게 Page<Book> 사용
+        return bookRepository.searchBooks(
+                processedQuery,
+                request.getProtagonist(),
+                request.getMinPage(),
+                request.getMaxPage(),
+                pageable
+        );
+    }
+
+    private Page<Book> searchByFiltersOnly(BookSearchRequest request, Pageable pageable) {
+        return bookRepository.findByFiltersOnly(
+                request.getProtagonist(),
+                request.getMinPage(),
+                request.getMaxPage(),
+                pageable
+        );
+    }
+
 
     //TODO: 레포지토리로 다 옮기기 or mapper로 빼기. 서비스에서는 진행 흐름만 알 수 있게...
     //TODO: JWT
@@ -115,6 +181,7 @@ public class BookService {
             pages
         );
     }
+
 
     @Cacheable(
         cacheNames = "TodayPicks",

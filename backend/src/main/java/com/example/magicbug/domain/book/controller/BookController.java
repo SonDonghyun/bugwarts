@@ -1,6 +1,9 @@
 package com.example.magicbug.domain.book.controller;
 
 import com.example.magicbug.domain.book.dto.response.BookDetailRes;
+import com.example.magicbug.domain.book.dto.response.BookSearchRequest;
+import com.example.magicbug.domain.book.service.BookService;
+import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.book.dto.response.TodayPickRes;
 import com.example.magicbug.domain.book.service.BookService;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
@@ -8,12 +11,10 @@ import com.example.magicbug.global.common.response.ApiResponse;
 import com.example.magicbug.global.security.oauth2.dto.CustomUserDetail;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,6 +32,30 @@ public class BookController {
         return ApiResponse.ok(res);
     }
 
+
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getRecentBooks(
+            @RequestParam long userId,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String protagonist,
+            @RequestParam(required = false) Integer minPage,
+            @RequestParam(required = false) Integer maxPage,
+            @RequestParam(defaultValue = "0", required = false) int page,
+            @RequestParam(defaultValue = "10", required = false) int size
+    ) {
+
+        BookSearchRequest request = BookSearchRequest.builder()
+                .userId(userId)
+                .keyword(keyword)
+                .protagonist(protagonist)
+                .minPage(minPage)
+                .maxPage(maxPage)
+                .page(page)
+                .size(size)
+                .build();
+
+        return ApiResponse.ok(bookService.searchBooks(request));
+
     // 오늘의 책 3권 추천
     @GetMapping("/today")
     public ResponseEntity<ApiResponse<List<TodayPickRes>>> getTodayBooks(
@@ -42,5 +67,6 @@ public class BookController {
         } catch (MemberNotFoundException e) {
             return ApiResponse.failedOf(e);
         }
+
     }
 }
