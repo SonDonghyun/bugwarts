@@ -3,6 +3,7 @@ package com.example.magicbug.domain.book.service;
 import com.example.magicbug.domain.book.dto.response.BookSearchRequest;
 import com.example.magicbug.domain.book.dto.response.InteractionRes;
 import com.example.magicbug.domain.book.dto.response.ReadingSentenceRes;
+import com.example.magicbug.domain.book.dto.response.TodayPickRes;
 import com.example.magicbug.domain.member.entity.Member;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
@@ -22,17 +23,14 @@ import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
 import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
 import com.example.magicbug.domain.page.entity.PageAac;
 import com.example.magicbug.domain.page.repository.PageAacRepository;
-
-
 import com.example.magicbug.domain.page.repository.PageRepository;
-
 import java.util.Arrays;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -185,5 +183,18 @@ public class BookService {
     }
 
 
+    @Cacheable(
+        cacheNames = "TodayPicks",
+        key = "#memberId + ':' + T(java.time.LocalDate).now(T(java.time.ZoneId).of('Asia/Seoul'))",
+        sync = true
+    )
+    public List<TodayPickRes> todayPick(Long memberId) {
+        memberRepository.findById(memberId)
+            .orElseThrow(MemberNotFoundException::new);
+
+        String dayKey  = LocalDate.now(ZoneId.of("Asia/Seoul")).toString();
+
+        return bookRepository.findTodayDeterministic(dayKey, memberId);
+    }
 }
 
