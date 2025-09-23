@@ -10,17 +10,15 @@ import ModalGreen from '../assets/ModalGreen.png';
 
 import { useBookStore } from '../stores/useBookStore.js';
 
-export default function BookModal({ isOpen, onClose }) {
+export default function BookModal({ isOpen, onClose, bookId }) {
   const navigate = useNavigate();
   const {
-    bookId,
     title,
     plot,
     cover,
     progress,
     interactions,
     readingSentences,
-    setBookId,
     fetchBookDetail,
     setSelectedReader,
   } = useBookStore();
@@ -33,7 +31,7 @@ export default function BookModal({ isOpen, onClose }) {
   // bookId가 있을 때 API 호출
   useEffect(() => {
     if (bookId) {
-      fetchBookDetail();
+      fetchBookDetail(bookId);
     }
   }, [bookId, fetchBookDetail]);
 

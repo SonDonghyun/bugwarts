@@ -3,7 +3,6 @@ import { fetchBookDetail, fetchBookRecord } from '../api/index.js';
 
 export const useBookStore = create((set) => ({
   // 책 정보 state
-  bookId: null,
   title: null,
   plot: null,
   cover: null,
@@ -30,21 +29,20 @@ export const useBookStore = create((set) => ({
 
   setSelectedReader: (reader) => set({ selectedReader: reader }),
 
-  fetchBookDetail: async () => {
+  fetchBookDetail: async (bookId) => {
     try {
-      const { bookId } = useBookStore.getState();
       const res = await fetchBookDetail(bookId);
 
       set({
-        title: res.data.title,
-        plot: res.data.plot,
-        cover: res.data.cover,
-        totalPages: res.data.totalPages,
-        readPages: res.data.readPages,
-        progress: res.data.progress,
-        interactions: res.data.interactions,
-        readingSentences: res.data.readingSentences,
-        pages: res.data.pages,
+        title: res.title,
+        plot: res.plot,
+        cover: res.cover,
+        totalPages: res.totalPages,
+        readPages: res.readPages,
+        progress: res.progress,
+        interactions: res.interactions,
+        readingSentences: res.readingSentences,
+        pages: res.pages,
       });
     } catch (error) {
       set({ error: '책 디테일 불러오기 실패' });
@@ -57,7 +55,7 @@ export const useBookStore = create((set) => ({
       const res = await fetchBookRecord({ fileName, contentType });
 
       set({
-        recordUrl: res.data,
+        recordUrl: res,
       });
     } catch (error) {
       set({ error: '녹음 S3 URL 호출 실패' });
