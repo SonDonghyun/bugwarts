@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import BookCard from './bookCard';
 import { books } from '../components/mocks/books'; // JSON 불러오기
 import BookModal from './BookModal';
-import { useBookStore } from '../stores/bookStore';
+import { useBookStore } from '../stores/useBookStore';
 
 export default function BookGrid() {
   const [isModalOpen, setIsModalOpen] = useState(false);
