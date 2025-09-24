@@ -26,26 +26,26 @@ INSERT INTO member (id, email, nickname, social) VALUES
 
 -- 2. Book 데이터 (20개)
 INSERT INTO book (id, title, cover, total_page, protagonist, plot) VALUES
-                                                                       (1, '빨간모자', 'https://example.com/covers/redhood.jpg', 16, '소녀', '빨간모자를 쓴 소녀가 할머니집을 방문하면서 벌어지는 모험 이야기'),
-                                                                       (2, '백설공주', 'https://example.com/covers/snowwhite.jpg', 20, '공주', '일곱 난쟁이와 함께 살게 된 백설공주의 이야기'),
-                                                                       (3, '신데렐라', 'https://example.com/covers/cinderella.jpg', 18, '소녀', '유리구두를 신고 무도회에 간 신데렐라의 이야기'),
-                                                                       (4, '잭과 콩나무', 'https://example.com/covers/jack.jpg', 14, '소년', '마법의 콩으로 거대한 콩나무를 기르게 된 잭의 모험'),
-                                                                       (5, '헨젤과 그레텔', 'https://example.com/covers/hansel.jpg', 16, '남매', '과자집을 발견한 남매의 위험한 모험'),
-                                                                       (6, '라푼젤', 'https://example.com/covers/rapunzel.jpg', 12, '공주', '긴 머리를 가진 공주가 탑에서 벗어나는 이야기'),
-                                                                       (7, '미운 오리 새끼', 'https://example.com/covers/duckling.jpg', 10, '오리', '백조가 된 미운 오리 새끼의 성장 이야기'),
-                                                                       (8, '개미와 베짱이', 'https://example.com/covers/ant.jpg', 8, '개미', '성실한 개미와 게으른 베짱이의 이야기'),
-                                                                       (9, '토끼와 거북이', 'https://example.com/covers/tortoise.jpg', 8, '거북이', '느리지만 꾸준한 거북이가 이기는 이야기'),
-                                                                       (10, '금도끼 은도끼', 'https://example.com/covers/axe.jpg', 12, '나무꾼', '정직한 나무꾼이 받는 보상 이야기'),
-                                                                       (11, '늑대와 일곱 마리 아기 염소', 'https://example.com/covers/goats.jpg', 14, '염소', '늑대를 물리친 아기 염소들의 이야기'),
-                                                                       (12, '피노키오', 'https://example.com/covers/pinocchio.jpg', 22, '인형', '진짜 소년이 되고 싶은 인형의 이야기'),
-                                                                       (13, '알라딘과 요술램프', 'https://example.com/covers/aladdin.jpg', 20, '소년', '요술램프를 발견한 알라딘의 모험'),
-                                                                       (14, '브레멘 음악대', 'https://example.com/covers/bremen.jpg', 16, '동물들', '네 마리 동물이 음악대를 이루는 이야기'),
-                                                                       (15, '콩쥐팥쥐', 'https://example.com/covers/kong.jpg', 18, '소녀', '착한 콩쥐가 보상받는 전래동화'),
-                                                                       (16, '혹부리 영감', 'https://example.com/covers/hump.jpg', 12, '영감', '혹이 떨어진 영감님 이야기'),
-                                                                       (17, '선녀와 나무꾼', 'https://example.com/covers/fairy.jpg', 16, '나무꾼', '선녀와 결혼한 나무꾼의 이야기'),
-                                                                       (18, '흥부와 놀부', 'https://example.com/covers/heungbu.jpg', 20, '형제', '착한 흥부와 욕심쟁이 놀부의 이야기'),
-                                                                       (19, '바리데기', 'https://example.com/covers/bari.jpg', 24, '공주', '효심 깊은 바리공주 이야기'),
-                                                                       (20, '은혜 갚은 두꺼비', 'https://example.com/covers/frog.jpg', 14, '두꺼비', '은혜를 갚는 두꺼비 이야기');
+                                                                       (1, '빨간모자', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EB%8F%99%EB%AC%BC/3_1~3_animal_img.png', 16, '소녀', '빨간모자를 쓴 소녀가 할머니집을 방문하면서 벌어지는 모험 이야기'),
+                                                                       (2, '백설공주', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/2_1~3_animal_img.png', 20, '공주', '일곱 난쟁이와 함께 살게 된 백설공주의 이야기'),
+                                                                       (3, '신데렐라', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EB%8F%99%EB%AC%BC/5_1~3_animal_img.png', 18, '소녀', '유리구두를 신고 무도회에 간 신데렐라의 이야기'),
+                                                                       (4, '잭과 콩나무', '\https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EB%8F%99%EB%AC%BC/4_1~3_animal_img.png', 14, '소년', '마법의 콩으로 거대한 콩나무를 기르게 된 잭의 모험'),
+                                                                       (5, '헨젤과 그레텔', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%AC%BC/1_1~3_obj_img.png', 16, '남매', '과자집을 발견한 남매의 위험한 모험'),
+                                                                       (6, '라푼젤', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%AC%BC/2_1~3_obj_img.png', 12, '공주', '긴 머리를 가진 공주가 탑에서 벗어나는 이야기'),
+                                                                       (7, '미운 오리 새끼', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%AC%BC/3_1~3_obj_img.png', 10, '오리', '백조가 된 미운 오리 새끼의 성장 이야기'),
+                                                                       (8, '개미와 베짱이', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%AC%BC/4_1~3_obj_img.png', 8, '개미', '성실한 개미와 게으른 베짱이의 이야기'),
+                                                                       (9, '토끼와 거북이', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%AC%BC/5_1~3_obj_img.png', 8, '거북이', '느리지만 꾸준한 거북이가 이기는 이야기'),
+                                                                       (10, '금도끼 은도끼', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%9E%8C/1_1~3_person_img.png', 12, '나무꾼', '정직한 나무꾼이 받는 보상 이야기'),
+                                                                       (11, '늑대와 일곱 마리 아기 염소', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%9E%8C/2_1~3_person_img.png', 14, '염소', '늑대를 물리친 아기 염소들의 이야기'),
+                                                                       (12, '피노키오', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%9E%8C/3_1~3_person_img.png', 22, '인형', '진짜 소년이 되고 싶은 인형의 이야기'),
+                                                                       (13, '알라딘과 요술램프', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%9E%8C/4_1~3_person_img.png', 20, '소년', '요술램프를 발견한 알라딘의 모험'),
+                                                                       (14, '브레멘 음악대', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_1/%EC%82%AC%EB%9E%8C/5_1~3_person_img.png', 16, '동물들', '네 마리 동물이 음악대를 이루는 이야기'),
+                                                                       (15, '콩쥐팥쥐', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_3/%EB%8B%A4%EB%9E%8C%EC%9D%B4%EC%9D%98+%EC%A6%90%EA%B1%B0%EC%9A%B4+%ED%95%98%EB%A3%A8/cover.jpg', 18, '소녀', '착한 콩쥐가 보상받는 전래동화'),
+                                                                       (16, '혹부리 영감', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_3/%EA%B3%B0%EB%8F%8C%EC%9D%B4%EC%9D%98+%EC%A6%90%EA%B1%B0%EC%9A%B4+%EC%83%81%EC%83%81/cover.png', 12, '영감', '혹이 떨어진 영감님 이야기'),
+                                                                       (17, '선녀와 나무꾼', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_3/%ED%95%91%ED%82%A4%EC%9D%98+%ED%96%89%EB%B3%B5%ED%95%9C%ED%95%98%EB%A3%A8/cover.png', 16, '나무꾼', '선녀와 결혼한 나무꾼의 이야기'),
+                                                                       (18, '흥부와 놀부', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_3/%EB%8B%A4%EB%9E%8C%EC%9D%B4%EC%99%80+%EC%B9%9C%EA%B5%AC%EB%93%A4/cover.png', 20, '형제', '착한 흥부와 욕심쟁이 놀부의 이야기'),
+                                                                       (19, '바리데기', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_3/%EB%A1%9C%EB%B3%B4%EC%9D%98+%EB%A7%88%EC%9D%8C/cover.png', 24, '공주', '효심 깊은 바리공주 이야기'),
+                                                                       (20, '은혜 갚은 두꺼비', 'https://magicbug.s3.ap-northeast-2.amazonaws.com/%EB%8F%99%ED%99%94/level_3/%EA%BF%80%EB%8B%A8%EC%A7%80%EB%A5%BC+%EC%B0%BE%EC%95%84%EC%84%9C/cover.png', 14, '두꺼비', '은혜를 갚는 두꺼비 이야기');
 
 -- 3. AAC 데이터 (30개) - 다양한 상호작용 도구들
 INSERT INTO aac (id, name, url) VALUES
