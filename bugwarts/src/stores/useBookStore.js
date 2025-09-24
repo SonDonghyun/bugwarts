@@ -44,7 +44,7 @@ export const useBookStore = create((set) => ({
         readPages: res.data.readPages,
         progress: res.data.progress,
         interactions: Array.isArray(res.data.interactions) ? res.data.interactions : [],
-        readingSentences: res.data.readingSentences,
+        readingSentences: Array.isArray(res.data.readingSentences) ? res.data.readingSentences : [],
         pages: res.data.pages,
         error: null,
       });
