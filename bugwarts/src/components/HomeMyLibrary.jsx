@@ -80,12 +80,7 @@ function HomeMyLibrary() {
         <BookModal
           isOpen={isModalOpen}
           onClose={() => setModalOpen(false)}
-          title={selectedBook.title}
-          image={selectedBook.cover}
-          progress={selectedBook.progress}
-          plot={selectedBook.plot}
-          interactions={selectedBook.interactions}
-          readingSentences={selectedBook.readingSentences}
+          bookId={selectedBook.bookId}
         />
       )}
     </div>
