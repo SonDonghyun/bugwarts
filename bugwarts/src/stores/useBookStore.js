@@ -37,17 +37,19 @@ export const useBookStore = create((set) => ({
       const res = await fetchBookDetail(bookId);
 
       set({
-        title: res.title,
-        plot: res.plot,
-        cover: res.cover,
-        totalPages: res.totalPages,
-        readPages: res.readPages,
-        progress: res.progress,
-        interactions: res.interactions,
-        readingSentences: res.readingSentences,
-        pages: res.pages,
+        title: res.data.title,
+        plot: res.data.plot,
+        cover: res.data.cover,
+        totalPages: res.data.totalPages,
+        readPages: res.data.readPages,
+        progress: res.data.progress,
+        interactions: res.data.interactions,
+        readingSentences: res.data.readingSentences,
+        pages: res.data.pages,
         error: null,
       });
+
+      console.log(res.data.readingSentences[0].readingSentence)
     } catch (error) {
       set({ error: '책 디테일 불러오기 실패' });
     }
