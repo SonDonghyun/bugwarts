@@ -21,6 +21,7 @@ export default function ReadPage() {
   const [isAacClicked, setIsAacClicked] = useState(false);
 
   // Zustand에서 데이터 가져오기
+  const {updatePage} = useUserStore();
   const { bookId, title, totalPages, pages, selectedReader, fetchBookDetail } =
     useBookStore();
 
