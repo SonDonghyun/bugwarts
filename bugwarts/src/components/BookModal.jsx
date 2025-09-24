@@ -83,6 +83,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
 
               <div className="word-section">
                 <strong>학습 단어:</strong>
+                 {console.log("📚 interactions 값:", interactions)}
                 {Array.isArray(interactions) ? (
                   interactions.map((word, idx) => (
                     <span key={idx} className="word-tag">
