@@ -28,11 +28,8 @@ export default function BookModal({ isOpen, onClose, bookId }) {
   const [readActive, setReadActive] = useState(false);
   const [selected, setSelected] = useState(null);
 
-  // bookId가 있을 때 API 호출
   useEffect(() => {
-    if (bookId) {
       fetchBookDetail(bookId);
-    }
   }, [bookId, fetchBookDetail]);
 
   if (!isOpen) return null;
@@ -89,7 +86,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                 <div className="word-tags">
                   {interactions?.map((word, idx) => (
                     <span key={idx} className="word-tag">
-                      {word}
+                      {word.action}
                     </span>
                   ))}
                 </div>
@@ -99,11 +96,11 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                 <strong>발화 문장:</strong>
                 <div className="sentence-tags">
                   {Array.isArray(readingSentences) ? (
-                    readingSentences.map((sentence, idx) => (
-                      <span key={idx} className="sentence-tag">
-                        {sentence}
+                    readingSentences.length > 0 && (
+                      <span className="sentence-tag">
+                        {readingSentences[0].readingSentence}
                       </span>
-                    ))
+                    )
                   ) : (
                     <span className="sentence-tag">{readingSentences}</span>
                   )}
