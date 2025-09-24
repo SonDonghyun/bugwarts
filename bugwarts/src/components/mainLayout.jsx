@@ -5,6 +5,7 @@ import DottedCard from './dottedCard';
 import SearchBox from './searchBox.jsx';
 import { useLocation } from 'react-router-dom';
 import Filter from './filter.jsx';
+import filterImg from '../assets/filter.png';
 
 export default function MainLayout({ children }) {
   const location = useLocation();
@@ -59,7 +60,7 @@ export default function MainLayout({ children }) {
                     <Filter onClose={() => setShowFilter(false)} />
                   ) : (
                     <div className="filter-title">
-                      <img src="src/assets/filter.png" alt="" />
+                      <img src={filterImg} alt="필터" />
                       <div className="filter-title-text">필터</div>
                     </div>
                   )}
