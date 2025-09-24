@@ -5,15 +5,11 @@ import { OrbitControls, useProgress, Html } from '@react-three/drei';
 import { MTLLoader, OBJLoader } from 'three-stdlib';
 import { Suspense } from 'react';
 
-import blueMap from '../models/emissiveMap1_blue.png';
-import greenMap from '../models/emissiveMap1_green.png';
-import orangeMap from '../models/emissiveMap1_orange.png';
-
 const textureLoader = new THREE.TextureLoader();
 const emissiveMaps = {
-  blue: textureLoader.load(blueMap),
-  green: textureLoader.load(greenMap),
-  orange: textureLoader.load(orangeMap),
+  blue: textureLoader.load('/models/emissiveMap1_blue.png'),
+  green: textureLoader.load('/models/emissiveMap1_green.png'),
+  orange: textureLoader.load('/models/emissiveMap1_orange.png'),
 };
 
 function Model({ mtlFile, objFile }) {
