@@ -61,13 +61,11 @@ public class BookController {
     public ResponseEntity<ApiResponse<List<TodayPickRes>>> getTodayBooks(
         @AuthenticationPrincipal(errorOnInvalidType = false) CustomUserDetail customUserDetail
     ) {
-        System.out.println("books/today 호출");
         try {
-            System.out.println(customUserDetail != null ? customUserDetail.id() : 0);
             Long memberId = (customUserDetail != null ? customUserDetail.id() : 0);
 
-            List<TodayPickRes> picks = bookService.todayPick(memberId);
-            return ApiResponse.ok(picks);
+            List<TodayPickRes> res = bookService.todayPick(memberId);
+            return ApiResponse.ok(res);
         } catch (MemberNotFoundException e) {
             return ApiResponse.failedOf(e);
         }
