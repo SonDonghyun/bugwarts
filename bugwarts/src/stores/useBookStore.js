@@ -71,13 +71,12 @@ export const useBookStore = create((set) => ({
   fetchBookToday: async () => {
     try {
       const res = await fetchBookToday();
-
       set({
-        books: res,
+        books: Array.isArray(res) ? res : [],
         error: null,
       })
     } catch (error) {
-      set({ error: '오늘의 책 호출 실패'})
+      set({ books: [], error: '오늘의 책 호출 실패'})
     }
   },
 }));
