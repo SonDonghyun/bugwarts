@@ -189,8 +189,10 @@ public class BookService {
         sync = true
     )
     public List<TodayPickRes> todayPick(Long memberId) {
-        memberRepository.findById(memberId)
-            .orElseThrow(MemberNotFoundException::new);
+        if(memberId != 0) {
+            memberRepository.findById(memberId)
+                .orElseThrow(MemberNotFoundException::new);
+        }
 
         String dayKey  = LocalDate.now(ZoneId.of("Asia/Seoul")).toString();
 
