@@ -14,7 +14,7 @@
 
 // export default homePage;
 
-import { React, useEffect} from "react";
+import  React, { useEffect } from "react";
 import HomeLayout from "../components/homeLayout";
 import { useAuthStore } from "../stores/useAuthStore";
 import { useBookStore } from "../stores/useBookStore";
