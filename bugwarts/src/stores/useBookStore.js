@@ -38,7 +38,7 @@ export const useBookStore = create((set) => ({
       const res = await fetchBookDetail(bookId);
 
       set({
-        bookId,
+        bookId: res.data.bookId,
         title: res.data.title,
         plot: res.data.plot,
         cover: res.data.cover,
