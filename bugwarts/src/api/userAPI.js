@@ -1,7 +1,7 @@
 // import axios from './index';
-import axios from "./index";
+import axios from "axios";
 
-const getResponseData = (res) => res.data.data;
+const getResponseData = (res) => res.data;
 
 
 // 로컬/배포 구분
