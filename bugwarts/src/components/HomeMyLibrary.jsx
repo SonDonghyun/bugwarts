@@ -38,7 +38,7 @@ function HomeMyLibrary() {
             borderColor={'#000000ff'}
           >
             <div className="home-my-library-bookCnt">
-              {recentBook ? 1 : 0}권
+              {recentBooks.length}권
             </div>
           </DottedCard>
         </div>
@@ -61,7 +61,7 @@ function HomeMyLibrary() {
         
         <div
           className="book-wrapper"
-          onClick={() => handleBookClick(booksData)}
+          onClick={() => handleBookClick(recentBook)}
         >
           <img
             src={recentBook.cover}
