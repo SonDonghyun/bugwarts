@@ -32,7 +32,7 @@ export const kakaoLogin = () =>
 export const googleLogin = () =>
   window.location.href = 'https://j13a206.p.ssafy.io/api/oauth2/authorization/google';
 
-// 3. 토큰 재발급 / POST 요청
+// 3. 토큰 발급 / POST 요청
 // : /auth/refresh
 export const refreshToken = () =>
   axios.post(`${BASE_URL}/api/auth/refresh`).then((res) => res.access);
@@ -47,10 +47,16 @@ export const logout = () =>
               도서 api
 --------------------------------  */
 // 1. 도서 검색 / GET 요청
-// : /api/books/search?keyword&minpage&maxpage&protagonist
+// : api/books/search?keyword&minpage&maxpage&protagonist&page&size
+export const fetchBookSearch = ({ keyword, minpage, maxpage, protagonist, page, size }) =>
+  axios.get(`${BASE_URL}/api/books/search`, {
+    params: { keyword, minpage, maxpage, protagonist, page, size }
+  }).then(getResponseData);
 
 // 2. 오늘의 책 / GET 요청
 // : /api/books/today
+export const fetchBookToday = () =>
+  axios.get(`${BASE_URL}/api/books/today`).then(getResponseData);
 
 // 3. 책 디테일 / GET 요청
 // : /api/books/{bookId}/{memberId}

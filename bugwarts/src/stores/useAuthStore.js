@@ -47,7 +47,7 @@ export const useAuthStore = create((set) => ({
         error: null,
       });
     } catch (error) {
-      set({ error: '재발급 실패'});
+      set({ error: '토큰 발급 실패'});
     }
   },
 
