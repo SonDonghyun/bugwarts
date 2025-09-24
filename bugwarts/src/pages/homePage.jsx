@@ -26,7 +26,7 @@ export default function HomePage() {
   useEffect(() => {
     refreshToken();
     fetchBookToday();
-  });
+  }, []);
 
   return (
     <HomeLayout>
