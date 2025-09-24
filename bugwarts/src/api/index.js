@@ -12,11 +12,25 @@ axios.defaults.withCredentials = true;
 
 // 모든 api 요청에 세션스토리지에서 token 꺼내서 header에 붙이기
 axios.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token'); 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  const token = localStorage.getItem('token');
+
+  // 인증 api 는 헤더 안붙이게
+  const skipAuth = [
+    "/api/auth/refresh",
+    "/api/oauth2/authorization/kakao",
+    "/api/oauth2/authorization/google",
+    "/api/member/logout",
+  ];
+
+  if (!skipAuth.some(path => config.url?.includes(path))) {
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  } else {
+    delete config.headers.Authorization;
   }
-  return config;
+
+  return config
 });
 
 /*  --------------------------------
