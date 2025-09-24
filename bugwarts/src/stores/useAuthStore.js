@@ -40,10 +40,10 @@ export const useAuthStore = create((set) => ({
   refreshToken: async () => {
     try {
       const res = await refreshToken();
-      localStorage.setItem('token', res)
+      localStorage.setItem('token', res.access)
 
       set({
-        token: res,
+        token: res.access,
         error: null,
       });
     } catch (error) {
