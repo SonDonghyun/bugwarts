@@ -72,7 +72,7 @@ export const useBookStore = create((set) => ({
     try {
       const res = await fetchBookToday();
       set({
-        books: Array.isArray(res) ? res : [],
+        books: Array.isArray(res) ? res.data : [],
         error: null,
       })
     } catch (error) {
