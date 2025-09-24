@@ -8,7 +8,7 @@ const getResponseData = (res) => res.data;
 const BASE_URL =
   window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? "http://localhost:8080" 
-    : "https://j13a206.p.ssafy.io"; 
+    : "https://j13a206.p.ssafy.io/api"; 
 
 // 내가 읽은 책
 // Header: AccessToken, param: userId(Long)
