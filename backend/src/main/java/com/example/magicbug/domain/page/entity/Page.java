@@ -10,7 +10,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AccessLevel;
@@ -39,6 +38,10 @@ public class Page extends IdentifiableEntity {
     @Comment("페이지 이미지")
     private String url;
 
+    @Column(nullable = true)
+    @Comment("스토리 맵")
+    private String storyMap;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "book_id", nullable = false)
     private Book book;
@@ -47,14 +50,15 @@ public class Page extends IdentifiableEntity {
     private List<PageInteraction> pageInteractions = new ArrayList<>();
 
 
-    private Page(int pageNumber, String content, String readingSentence, String url) {
+    private Page(int pageNumber, String content, String readingSentence, String url, String storyMap) {
         this.pageNumber = pageNumber;
         this.content = content;
         this.readingSentence = readingSentence;
         this.url = url;
+        this.storyMap = storyMap;
     }
 
-    public static Page of(int pageNumber, String content, String readingSentence, String url) {
-        return new Page(pageNumber, content, readingSentence, url);
+    public static Page of(int pageNumber, String content, String readingSentence, String url, String storyMap) {
+        return new Page(pageNumber, content, readingSentence, url, storyMap);
     }
 }
