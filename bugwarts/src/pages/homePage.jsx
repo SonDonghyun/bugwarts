@@ -14,10 +14,20 @@
 
 // export default homePage;
 
-import React from "react";
+import { React, useEffect} from "react";
 import HomeLayout from "../components/homeLayout";
+import { useAuthStore } from "../stores/useAuthStore";
+import { useBookStore } from "../stores/useBookStore";
 
-export default function homePage() {
+export default function HomePage() {
+  const refreshToken = useAuthStore(s => s.refreshToken);
+  const { fetchBookToday } = useBookStore();
+
+  useEffect(() => {
+    refreshToken();
+    fetchBookToday();
+  }, []);
+
   return (
     <HomeLayout>
       <p>서재</p>

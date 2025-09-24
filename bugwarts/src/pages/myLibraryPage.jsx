@@ -5,6 +5,7 @@ import { books } from '../components/mocks/books';
 import { useUserStore } from '../stores/useUserStore';
 import { useState } from 'react';
 import './myLibraryPage.css';
+import airplane from '../assets/airplane.png';
 
 export default function MyLibraryPage() {
   // progress 기준으로 책 필터링
@@ -33,7 +34,7 @@ export default function MyLibraryPage() {
     <div>
       <div className="mylibrary-airplane">
         <img
-          src="src\assets\airplane.png"
+          src={airplane}
           alt="airplane"
           className={clicked ? 'clicked' : ''}
           onClick={handleClick}

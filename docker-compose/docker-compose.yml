@@ -1,0 +1,94 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: rabent0207/matching-ssafy-backend:latest
+    container_name: spring-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - gradle-cache:/root/.gradle  # Gradle 캐시 볼륨
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - app-network
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+      - KAKAO_REST_KEY=${KAKAO_REST_KEY}
+      - KAKAO_SECRET_KEY=${KAKAO_SECRET_KEY}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - JWT_ACCESS_EXPIRATION=${JWT_ACCESS_EXPIRATION}
+      - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION}
+      - JWT_ACCESS_AUDIENCE=${JWT_ACCESS_AUDIENCE}
+      - JWT_REFRESH_AUDIENCE=${JWT_REFRESH_AUDIENCE}
+      - JWT_ISSUER=${JWT_ISSUER}
+      # 필요한 환경변수 추가 (DB 설정 등)
+      - SPRING_PROFILES_ACTIVE=local
+      - KAKAO_REST_KEY=${KAKAO_REST_KEY}
+      - KAKAO_SECRET_KEY=${KAKAO_SECRET_KEY}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - JWT_ACCESS_EXPIRATION=${JWT_ACCESS_EXPIRATION}
+      - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION}
+      - JWT_ACCESS_AUDIENCE=${JWT_ACCESS_AUDIENCE}
+      - JWT_REFRESH_AUDIENCE=${JWT_REFRESH_AUDIENCE}
+      - JWT_ISSUER=${JWT_ISSUER}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_S3_PRESIGNED_EXPIRATION=${AWS_S3_PRESIGNED_EXPIRATION}
+
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      - POSTGRES_DB=mydb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=my_password
+    ports:
+      - "5432:5432"  # 호스트에서 접근용
+    volumes:
+      - /home/ubuntu/Deploy/postgres:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: always
+    ports:
+      - "8081:8080"
+    depends_on:
+      - postgres
+    networks:
+      - app-network
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+
+volumes:
+  gradle-cache:
+  redis_data:
+
+networks:
+  app-network:
+    driver: bridge
+

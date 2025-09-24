@@ -2,10 +2,9 @@ import React, { useState, useEffect } from 'react';
 import BookCard from './bookCard';
 import BookModal from './BookModal';
 import { useUserStore } from "../stores/useUserStore"; 
-// import "./bookCardList.css"; 
+
 
 export default function BookGrid() {
-  const [selectedBook, setSelectedBook] = useState(null); // 선택된 책
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { recommendBooksList, loadRecommendBooks, error } = useUserStore();
 
@@ -13,8 +12,9 @@ export default function BookGrid() {
     loadRecommendBooks(0, 10); // 첫 페이지, 10개 불러오기
   }, [loadRecommendBooks]);
 
+
   const handleCardClick = (book) => {
-    setSelectedBook(book);
+    setBookId(book.id); // ✅ store에 선택한 책 ID 저장
     setIsModalOpen(true);
   };
 
@@ -88,6 +88,7 @@ export default function BookGrid() {
         ))}
       </div>
 
+<<<<<<< bugwarts/src/components/bookCardList.jsx
 
       {selectedBook && (
         <BookModal
@@ -101,6 +102,7 @@ export default function BookGrid() {
           readingSentences={selectedBook.readingSentences}
         />
       )} */}
+
     </>
   );
 }

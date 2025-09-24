@@ -1,14 +1,18 @@
 import { Link, useLocation } from 'react-router-dom';
 import './sideBar.css';
 import DottedCard from './dottedCard';
+import { useAuthStore } from '../stores/useAuthStore';
 
 import wizard from '../assets/bugImg.png';
 import duck from '../assets/duckImg.png';
 import car from '../assets/carImg.png';
 import train from '../assets/trainImg.png';
+import dragon from '../assets/dragon.png';
 
 function SideBar() {
   const location = useLocation();
+
+  const { isLoggedIn, logout } = useAuthStore();
 
   const items = [
     {
@@ -42,49 +46,71 @@ function SideBar() {
       link: '/search',
     },
     {
-      id: 'train',
-      label: '로그인',
-      icon: train,
+      id: 'auth',
+      label: isLoggedIn ? '로그아웃' : '로그인',
+      icon: isLoggedIn ? dragon : train,
       bg: '#F9E4B7',
       text: '#0b2a4a',
       border: '#F59E0B',
       iconSize: '75px',
-      link: '/login',
+      link: isLoggedIn ? '#' : '/login',
+      onClick: isLoggedIn ? logout : null,
     },
   ];
 
   return (
     <aside className="sidebar">
       {items.map((it) => {
-        const isActive = location.pathname === it.link; // 현재 페이지인지 확인
+        const isActive = location.pathname === it.link;
 
         return (
-          <Link key={it.id} to={it.link} style={{ textDecoration: 'none' }}>
+          <div key={it.id} style={{ textDecoration: 'none' }}>
             <div
               className="sidebar__cell"
               style={{
                 '--icon-size': it.iconSize,
-                opacity: isActive ? 0.5 : 1, // 현재 페이지면 투명도 적용
+                opacity: isActive ? 0.5 : 1,
                 transition: 'opacity 0.3s',
               }}
+              onClick={it.onClick}
             >
-              <DottedCard
-                width={120}
-                height={120}
-                bgColor={it.bg}
-                borderColor={it.border}
-              >
-                <div className="sb-content">
-                  <img src={it.icon} alt="" className="sb-icon" />
-                  {it.label && (
-                    <span className="sb-label" style={{ color: it.text }}>
-                      {it.label}
-                    </span>
-                  )}
-                </div>
-              </DottedCard>
+              {!it.onClick ? (
+                <Link to={it.link} style={{ textDecoration: 'none' }}>
+                  <DottedCard
+                    width={120}
+                    height={120}
+                    bgColor={it.bg}
+                    borderColor={it.border}
+                  >
+                    <div className="sb-content">
+                      <img src={it.icon} alt="" className="sb-icon" />
+                      {it.label && (
+                        <span className="sb-label" style={{ color: it.text }}>
+                          {it.label}
+                        </span>
+                      )}
+                    </div>
+                  </DottedCard>
+                </Link>
+              ) : (
+                <DottedCard
+                  width={120}
+                  height={120}
+                  bgColor={it.bg}
+                  borderColor={it.border}
+                >
+                  <div className="sb-content">
+                    <img src={it.icon} alt="" className="sb-icon" />
+                    {it.label && (
+                      <span className="sb-label" style={{ color: it.text }}>
+                        {it.label}
+                      </span>
+                    )}
+                  </div>
+                </DottedCard>
+              )}
             </div>
-          </Link>
+          </div>
         );
       })}
     </aside>

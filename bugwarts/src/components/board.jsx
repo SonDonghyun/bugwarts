@@ -1,11 +1,12 @@
 import './board.css';
-import { books } from './mocks/books';
 import { useState } from 'react';
 import BookModal from './BookModal'; // 기존 모달 컴포넌트
+import { useBookStore } from '../stores/useBookStore';
 
 function Board() {
   const [isModalOpen, setModalOpen] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
+  const { books } = useBookStore();
 
   const handleBookClick = (book) => {
     setSelectedBook(book);
@@ -31,12 +32,7 @@ function Board() {
         <BookModal
           isOpen={isModalOpen}
           onClose={() => setModalOpen(false)}
-          title={selectedBook.title}
-          image={selectedBook.cover}
-          progress={selectedBook.progress}
-          plot={selectedBook.plot}
-          interactions={selectedBook.interactions}
-          readingSentences={selectedBook.readingSentences}
+          bookId = {selectedBook.bookId}
         />
       )}
     </div>

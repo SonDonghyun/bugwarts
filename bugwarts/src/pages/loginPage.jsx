@@ -3,24 +3,20 @@ import DottedCard from '../components/dottedCard';
 import loginBugImg from '../assets/loginBugImg.png';
 import kakaoBTN from '../assets/kakaoBTN.png';
 import googleBTN from '../assets/googleBTN.png';
+import { useAuthStore } from '../stores/useAuthStore';
 
 import './loginPage.css';
-import axios from 'axios';
 
 export default function LoginPage() {
-  const handleLogin = async (provider) => {
+  const { kakaoLogin, googleLogin } = useAuthStore();
 
-      const res = await axios.get(
-        `${import.meta.env.VITE_REACT_APP_SPRING_BASE_URL}/api/oauth2/authorization/${provider}`
-      );
-      const accessToken = res.data.accessToken;
+  const handleKakaoLogin = () => {
+    kakaoLogin();
+  };
 
-      localStorage.setItem("accessToken", accessToken);
-  }
-
-
-
-
+  const handleGoogleLogin = () => {
+    googleLogin();
+  };
 
 
   return (
@@ -36,26 +32,16 @@ export default function LoginPage() {
         </div>
 
         <div className="loginBottom">
-          {/* 카카오 로그인 버튼 */}
           <img
             src={kakaoBTN}
             alt="카카오 로그인"
             className="kakaoBtn"
-            onClick={() => {
-              window.location.href = `${
-                import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
-              }/api/oauth2/authorization/kakao`;
-            }}
+            onClick={handleKakaoLogin}
           />
-
           <img
             src={googleBTN}
             className="googleBtn"
-            onClick={() => {
-              window.location.href = `${
-                import.meta.env.VITE_REACT_APP_SPRING_BASE_URL
-              }/api/oauth2/authorization/google`;
-            }}
+            onClick={handleGoogleLogin}
           />
         </div>
       </DottedCard>
