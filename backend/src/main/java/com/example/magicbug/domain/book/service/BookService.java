@@ -23,7 +23,6 @@ import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
 import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
 import com.example.magicbug.domain.page.entity.PageAac;
 import com.example.magicbug.domain.page.repository.PageAacRepository;
-import com.example.magicbug.domain.page.repository.PageRepository;
 import java.util.Arrays;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -32,7 +31,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
@@ -110,7 +108,6 @@ public class BookService {
 
     //TODO: 레포지토리로 다 옮기기 or mapper로 빼기. 서비스에서는 진행 흐름만 알 수 있게...
     //TODO: JWT
-    @Cacheable("BookDetail")
     public BookDetailRes getBookDetail(long bookId, Long userId) {
         Book book = bookRepository.getById(bookId);
         Member member = memberRepository.findById(userId).orElseThrow(MemberNotFoundException::new);
@@ -142,6 +139,8 @@ public class BookService {
 
                 String pageUrl = page.getUrl();
 
+                String storyMap = page.getStoryMap();
+
                 List<PageAac> pageAacs = pageAacRepository.findByPageId(page.getId());
 
                 List<AacRes> aacs = pageAacs.stream()
@@ -162,6 +161,7 @@ public class BookService {
                     page.getReadingSentence(),
                     pageUrl,
                     recordUrl,
+                    storyMap,
                     aacs,
                     pageInteractions
                 );
