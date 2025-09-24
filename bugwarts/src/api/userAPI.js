@@ -5,30 +5,30 @@ const getResponseData = (res) => res.data;
 
 
 // 로컬/배포 구분
-// const BASE_URL =
-//   window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-//     ? "http://localhost:8080" 
-//     : "https://j13a206.p.ssafy.io"; 
+const BASE_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:8080" 
+    : "https://j13a206.p.ssafy.io"; 
 
 // 내가 읽은 책
 // Header: AccessToken, param: userId(Long)
 export const fetchMyBooks = (token) =>
   axios
-    .get(`/member/read`, {
+    .get(`${BASE_URL}/member/read`, {
         headers: { Authorization: `Bearer ${token}`,},
     //   headers: {"AccessToken": token},
     }).then(getResponseData);
 
 // 최근 읽은 책
 export const fetchRecentBooks = (page=0, size=1, token) =>
-    axios.get(`/member/book/recency`,{
+    axios.get(`${BASE_URL}/member/book/recency`,{
         headers: { Authorization: `Bearer ${token}`,},
         params: {page, size},
     }).then(getResponseData);
 
 // 책 추천
 export const recommendBooks = (token, page=0, size=10) => 
-    axios.get(`/member/book/recommend`, {
+    axios.get(`${BASE_URL}/member/book/recommend`, {
         headers: { Authorization: `Bearer ${token}`,},
         params: {page, size},
     }).then(getResponseData);

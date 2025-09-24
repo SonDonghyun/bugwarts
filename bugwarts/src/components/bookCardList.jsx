@@ -7,41 +7,25 @@ import { useUserStore } from "../stores/useUserStore";
 export default function BookGrid() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { recommendBooksList, loadRecommendBooks, error } = useUserStore();
-
-   useEffect(() => {
+  const [selectedBook, setSelectedBook] = useState(null);
+   
+  
+  useEffect(() => {
     loadRecommendBooks(0, 10); // 첫 페이지, 10개 불러오기
   }, [loadRecommendBooks]);
 
 
   const handleCardClick = (book) => {
-    setBookId(book.id); // ✅ store에 선택한 책 ID 저장
+    setSelectedBook(book); // store에 선택한 책 ID 저장
     setIsModalOpen(true);
   };
 
   return (
     <>
-    {/* <div className="Bookcardlist-container"> */}
 
-      {recommendBooksList.map((book) => {
-  console.log("📚 추천 도서 book:", book);
-  return (
-    <BookCard
-  key={book.bookId}
-  image={book.cover || "https://via.placeholder.com/150"} // 기본 이미지
-  title={book.title || "제목 없음"}
-  progress={book.totalPage > 0 ? Math.round((book.readPage / book.totalPage) * 100) : 0}
-  onClick={() => handleCardClick(book)}
-/>
-    // <BookCard
-    //   key={book.bookId}
-    //   image={book.cover}
-    //   title={book.title}
-    //   progress={book.totalPage > 0 ? Math.round((book.readPage / book.totalPage) * 100) : 0}
-    //   onClick={() => handleCardClick(book)}
-    // />
-  );
-})}
-        {/* {error && <div>{error}</div>}
+      
+
+        {error && <div>{error}</div>}
         
         {recommendBooksList.map((book) => (
           
@@ -49,24 +33,18 @@ export default function BookGrid() {
             key={book.bookId}
             image={book.cover}
             title={book.title}
-            progress={book.progress}
+            progress={book.totalPage > 0 ? Math.round((book.readPage / book.totalPage) * 100) : 0}
             onClick={() => handleCardClick(book)}
           />
-        ))} */}
-      {/* </div> */}
+        ))}
+
 
       {/* 선택된 책 모달 */}
       {selectedBook && (
         <BookModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          title={selectedBook.title}
-          image={selectedBook.cover}
-          progress={selectedBook.progress}
-          // 필요한 값이 있으면 API 구조에 맞게 추가
-          plot={selectedBook.plot}
-          interactions={selectedBook.interactions}
-          readingSentences={selectedBook.readingSentences}
+          bookId={selectedBook.bookId}
         />
       )}
       {/* <div
