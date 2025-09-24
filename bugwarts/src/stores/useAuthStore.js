@@ -16,7 +16,6 @@ export const useAuthStore = create((set) => ({
       await kakaoLogin();
 
       set({
-        isLoggedIn: true,
         error: null,
       });
     } catch (error) {
@@ -29,7 +28,6 @@ export const useAuthStore = create((set) => ({
       await googleLogin();
 
       set({
-        isLoggedIn: true,
         error: null,
       });
     } catch (error) {
@@ -43,6 +41,7 @@ export const useAuthStore = create((set) => ({
       localStorage.setItem('token', res.access)
 
       set({
+        isLoggedIn: true,
         token: res.access,
         error: null,
       });
