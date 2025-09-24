@@ -14,7 +14,7 @@ public class TtsService {
 
     public TtsService() {
         this.webClient = WebClient.builder()
-                .baseUrl(" https://gms.ssafy.io/gmsapi/api.openai.com/v1/audio")
+                .baseUrl("https://gms.ssafy.io/gmsapi/api.openai.com/v1/audio")
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
     }
