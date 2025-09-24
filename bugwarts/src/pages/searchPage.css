@@ -15,6 +15,10 @@ s .search-page {
   margin: 0 0 0 -10px;
   padding: 0;
 
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 24px;
+
   /* 스크롤바 숨기기 */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE, Edge */

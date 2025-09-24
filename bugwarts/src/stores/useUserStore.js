@@ -1,0 +1,83 @@
+import { create } from 'zustand';
+import { fetchMyBooks, fetchRecentBooks, recommendBooks } from '../api/userAPI';
+// import axios from "../api/index";
+
+// const getResponseData = (res) => res.data.data;
+
+export const useUserStore = create((set) => ({
+  myBooks: [],
+  recentBooks: [],
+  recommendBooksList: [],
+  error: null,
+
+  // 1. 내가 읽은 책
+  loadMyBook: async () => {
+    try {
+      console.log('🚀 loadMyBook 실행됨');
+      const token = localStorage.getItem('accessToken');
+      console.log('🪙 토큰:', token);
+
+      //   const data = await fetchMyBooks(token);
+      //   console.log('📚 fetchMyBooks 응답:', data);
+      //    const books =
+      //     data.completedCount > 0
+      //       ? [
+      //           {
+      //             bookId: data.latestBookId,
+      //             title: data.latestTitle,
+      //             cover: data.latestCover,
+      //             progress: 100,
+      //           },
+      //         ]
+      //       : [];
+
+      const data = await fetchMyBooks(token);
+      console.log('fetchMyBooks 응답:', data);
+      const books = [
+        {
+          bookId: 1,
+          title: '테스트 책',
+          cover: 'https://via.placeholder.com/150',
+          progress: 100,
+        },
+      ];
+
+      console.log('📚 myBooks 저장:', books);
+
+      set({ myBooks: books, error: null });
+    } catch (err) {
+      console.error('내가 읽은 책 불러오기 실패:', err);
+      set({ error: '내가 읽은 책 불러오기 실패' });
+    }
+  },
+
+  // 최근에 읽은 책
+  loadRecentBooks: async (page = 0, size = 1) => {
+    try {
+      console.log('🚀 loadRecentBooks 실행됨');
+      const token = localStorage.getItem('accessToken');
+      const data = await fetchRecentBooks(page, size, token);
+      console.log('📚 fetchRecentBooks 응답:', data);
+      set({ recentBooks: data.content || [], error: null });
+    } catch (err) {
+      console.error('최근 읽은 책 불러오기 실패:', err);
+      set({ recentBooks: [], error: '최근 읽은 책 불러오기 실패' });
+    }
+  },
+
+  //  책 추천
+  loadRecommendBooks: async (page = 0, size = 10) => {
+    try {
+      console.log('🚀 loadRecommendBooks 실행됨');
+      const token = localStorage.getItem('accessToken');
+      console.log("토큰:", token);
+      const data = await recommendBooks(token, page, size);
+      console.log('📚 recommendBooks 응답:', data);
+
+      set({ recommendBooksList: data.content || [], error: null });
+    } catch (err) {
+      console.error('추천 도서 불러오기 실패:', err);
+      set({ recommendBooksList: [], error: '추천 도서 불러오기 실패' });
+    }
+  },
+}));
