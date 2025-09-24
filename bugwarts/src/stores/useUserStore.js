@@ -70,11 +70,14 @@ export const useUserStore = create((set) => ({
     try {
       console.log('🚀 loadRecommendBooks 실행됨');
       const token = localStorage.getItem('accessToken');
-      console.log("토큰:", token);
-      const data = await recommendBooks(token, page, size);
-      console.log('📚 recommendBooks 응답:', data);
+      // console.log("토큰:", token);
 
-      set({ recommendBooksList: data.content || [], error: null });
+
+      const res = await recommendBooks(token, page, size);
+      console.log('📚 recommendBooks 응답:', res);
+      const books = res?.data?.content || [];
+
+      set({ recommendBooksList: books, error: null });
     } catch (err) {
       console.error('추천 도서 불러오기 실패:', err);
       set({ recommendBooksList: [], error: '추천 도서 불러오기 실패' });
