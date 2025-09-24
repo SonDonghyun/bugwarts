@@ -23,7 +23,7 @@ public class Book extends IdentifiableEntity {
     @Comment("제목")
     private String title;
 
-    @Column(nullable = false)
+    @Column(columnDefinition = "TEXT", nullable = false)
     @Comment("표지")
     private String cover;
 

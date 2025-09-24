@@ -35,10 +35,11 @@ public class Page extends IdentifiableEntity {
     @Comment("발화 문장")
     private String readingSentence;
 
+    @Column(columnDefinition = "TEXT", nullable = true)
     @Comment("페이지 이미지")
     private String url;
 
-    @Column(nullable = true)
+    @Column(columnDefinition = "TEXT", nullable = true)
     @Comment("스토리 맵")
     private String storyMap;
 
