@@ -5,7 +5,6 @@ import com.example.magicbug.domain.book.dto.response.BookSearchRequest;
 import com.example.magicbug.domain.book.service.BookService;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.book.dto.response.TodayPickRes;
-import com.example.magicbug.domain.book.service.BookService;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
 import com.example.magicbug.global.common.response.ApiResponse;
 import com.example.magicbug.global.security.oauth2.dto.CustomUserDetail;
@@ -60,14 +59,17 @@ public class BookController {
     // 오늘의 책 3권 추천
     @GetMapping("/today")
     public ResponseEntity<ApiResponse<List<TodayPickRes>>> getTodayBooks(
-        @AuthenticationPrincipal CustomUserDetail customUserDetail
+        @AuthenticationPrincipal(errorOnInvalidType = false) CustomUserDetail customUserDetail
     ) {
+        System.out.println("books/today 호출");
         try {
-            List<TodayPickRes> res = bookService.todayPick(customUserDetail.id());
-            return ApiResponse.ok(res);
+            System.out.println(customUserDetail != null ? customUserDetail.id() : 0);
+            Long memberId = (customUserDetail != null ? customUserDetail.id() : 0);
+
+            List<TodayPickRes> picks = bookService.todayPick(memberId);
+            return ApiResponse.ok(picks);
         } catch (MemberNotFoundException e) {
             return ApiResponse.failedOf(e);
         }
-
     }
 }
