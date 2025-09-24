@@ -28,17 +28,22 @@ public class Aac extends IdentifiableEntity {
     @Comment("AAC 내용")
     private String name;
 
-    @Column(nullable = false)
+    @Column(columnDefinition = "TEXT", nullable = false)
     @Comment("AAC URL")
     private String url;
 
-    private Aac(String name, String url) {
+    @Column(columnDefinition = "TEXT", nullable = true)
+    @Comment("로띠")
+    private String lottie;
+
+    private Aac(String name, String url, String lottie) {
         this.name = name;
         this.url = url;
+        this.lottie = lottie;
     }
 
-    public static Aac of(String name, String url) {
-        return new Aac(name, url);
+    public static Aac of(String name, String url, String lottie) {
+        return new Aac(name, url, lottie);
 
     }
 }

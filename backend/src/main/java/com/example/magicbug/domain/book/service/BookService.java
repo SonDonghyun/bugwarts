@@ -108,9 +108,16 @@ public class BookService {
 
     //TODO: 레포지토리로 다 옮기기 or mapper로 빼기. 서비스에서는 진행 흐름만 알 수 있게...
     //TODO: JWT
-    public BookDetailRes getBookDetail(long bookId, Long userId) {
+    public BookDetailRes getBookDetail(long bookId, Long memberId) {
         Book book = bookRepository.getById(bookId);
-        Member member = memberRepository.findById(userId).orElseThrow(MemberNotFoundException::new);
+        Member member = memberRepository.findById(memberId).orElseThrow(MemberNotFoundException::new);
+
+        MemberBookId memberBookId = MemberBookId.of(member, book);
+        MemberBook memberBook = memberBookRepository.findById(memberBookId)
+            .orElseGet(() -> {
+                MemberBook newMemberBook = MemberBook.of(member, book, 0);
+                return memberBookRepository.save(newMemberBook);
+            });
 
         int totalPages = book.getPages().size();
 
@@ -126,10 +133,9 @@ public class BookService {
 
 
         List<ReadingSentenceRes> readingSentences = book.getPages().stream()
-                .map(page -> new ReadingSentenceRes(
-                        page.getReadingSentence()
-                )).toList();
-
+            .filter(page -> page.getReadingSentence() != null)
+            .map(page -> new ReadingSentenceRes(page.getReadingSentence()))
+            .toList();
 
         List<PageRes> pages = book.getPages().stream()
             .map(page -> {
@@ -147,7 +153,8 @@ public class BookService {
                     .map(pa -> new AacRes(
                         pa.getId().getAacId().getId(),
                         pa.getId().getAacId().getName(),
-                        pa.getId().getAacId().getUrl()
+                        pa.getId().getAacId().getUrl(),
+                        pa.getId().getAacId().getLottie()
                     ))
                     .toList();
 

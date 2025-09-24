@@ -5,5 +5,6 @@ import java.io.Serializable;
 public record AacRes(
     Long id,
     String name,
-    String url
+    String url,
+    String lottie
 ) implements Serializable {}
