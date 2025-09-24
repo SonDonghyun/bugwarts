@@ -7,8 +7,8 @@ import React, { useState } from 'react';
 
 function HomeChar() {
   const [model, setModel] = useState({
-    mtl: 'src/models/base_basic_shaded_blue.mtl',
-    obj: 'src/models/base_basic_shaded_blue.obj',
+    mtl: '/models/base_basic_shaded_blue.mtl',
+    obj: '/models/base_basic_shaded_blue.obj',
   });
 
   return (
@@ -18,8 +18,8 @@ function HomeChar() {
           onClick={() => {
             console.log('pink');
             setModel({
-              mtl: 'src/models/base_basic_shaded_green.mtl',
-              obj: 'src/models/base_basic_shaded_green.obj',
+              mtl: '/models/base_basic_shaded_green.mtl',
+              obj: '/models/base_basic_shaded_green.obj',
             });
           }}
         />
@@ -28,8 +28,8 @@ function HomeChar() {
           onClick={() => {
             console.log('yellow');
             setModel({
-              mtl: 'src/models/base_basic_shaded_orange.mtl',
-              obj: 'src/models/base_basic_shaded_orange.obj',
+              mtl: '/models/base_basic_shaded_orange.mtl',
+              obj: '/models/base_basic_shaded_orange.obj',
             });
           }}
         />
@@ -38,8 +38,8 @@ function HomeChar() {
           onClick={() => {
             console.log('yellow');
             setModel({
-              mtl: 'src/models/base_basic_shaded_blue.mtl',
-              obj: 'src/models/base_basic_shaded_blue.obj',
+              mtl: '/models/base_basic_shaded_blue.mtl',
+              obj: '/models/base_basic_shaded_blue.obj',
             });
           }}
         />
