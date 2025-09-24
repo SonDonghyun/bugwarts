@@ -75,7 +75,7 @@ export const fetchBookToday = () =>
 // 3. 책 디테일 / GET 요청
 // : /api/books/{bookId}/{memberId}
 export const fetchBookDetail = (bookId) =>
-  axios.get(`${BASE_URL}/api/books/${bookId}`).then(getResponseData);
+  axios.get(`${BASE_URL}/books/${bookId}`).then(getResponseData);
 
 // 4. 음성 녹음 URL / GET 요청
 // : /api/books/presigned/upload?fileName&contentType
