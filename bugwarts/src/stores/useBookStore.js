@@ -3,6 +3,7 @@ import { fetchBookDetail, fetchBookRecord, fetchBookToday } from '../api/index.j
 
 export const useBookStore = create((set) => ({
   // 책 정보 state
+  bookId: null,
   title: null,
   plot: null,
   cover: null,
@@ -37,6 +38,7 @@ export const useBookStore = create((set) => ({
       const res = await fetchBookDetail(bookId);
 
       set({
+        bookId,
         title: res.data.title,
         plot: res.data.plot,
         cover: res.data.cover,

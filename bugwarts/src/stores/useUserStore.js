@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { fetchMyBooks, fetchRecentBooks, recommendBooks } from '../api/userAPI';
+import { fetchMyBooks, fetchRecentBooks, recommendBooks, updateCurrentPage } from '../api/userAPI';
 // import axios from "../api/index";
 
 // const getResponseData = (res) => res.data.data;
@@ -81,6 +81,18 @@ export const useUserStore = create((set) => ({
     } catch (err) {
       console.error('추천 도서 불러오기 실패:', err);
       set({ recommendBooksList: [], error: '추천 도서 불러오기 실패' });
+    }
+  },
+
+  // 읽은 페이지 업데이트 
+  updatePage: async (bookId, currentPage) => {
+    try {
+      console.log("updatePage 실행", bookId, currentPage);
+      const token = localStorage.getItem("accessToken");
+      const res = await updateCurrentPage(bookId, currentPage, token);
+      console.log("페이지 업데이트 성공:", res);
+    } catch (err) {
+      console.error("페이지 업데이트 실패세요:", err);
     }
   },
 }));

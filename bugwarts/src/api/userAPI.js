@@ -32,3 +32,14 @@ export const recommendBooks = (token, page=0, size=10) =>
         headers: { Authorization: `Bearer ${token}`,},
         params: {page, size},
     }).then(getResponseData);
+
+
+
+export const updateCurrentPage = (bookId, currentPage, token) => 
+    axios.patch(
+        `${BASE_URL}/member/${bookId}`,
+        {currentPage}, 
+        {
+            headers: {Authorization:`Bearer ${token}` },
+        }
+    ).then(getResponseData);

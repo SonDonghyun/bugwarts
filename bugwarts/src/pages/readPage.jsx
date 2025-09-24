@@ -10,6 +10,7 @@ import prePage from '../assets/prePage.png';
 import nextPage from '../assets/nextPage.png';
 import Book from '../assets/Book.png';
 import home from '../assets/home.png';
+import { useUserStore } from '../stores/useUserStore';
 
 // Zustand store
 import { useBookStore } from '../stores/useBookStore';
@@ -20,7 +21,7 @@ export default function ReadPage() {
   const [isAacClicked, setIsAacClicked] = useState(false);
 
   // Zustand에서 데이터 가져오기
-  const { title, totalPages, pages, selectedReader, fetchBookDetail } =
+  const { bookId, title, totalPages, pages, selectedReader, fetchBookDetail } =
     useBookStore();
 
   // 페이지 진입 시 store에서 데이터 가져오기
@@ -42,7 +43,9 @@ export default function ReadPage() {
 
   const goToNextPage = () => {
     if (currentPage < totalPages) {
-      setCurrentPage((prev) => prev + 1);
+      const next = currentPage + 1;
+    setCurrentPage(next);
+    updatePage(bookId, next)
     }
   };
 

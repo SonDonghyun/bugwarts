@@ -22,6 +22,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
     readingSentences,
     fetchBookDetail,
     setSelectedReader,
+    setBookId,
   } = useBookStore();
 
   const [speakActive, setSpeakActive] = useState(false);
@@ -31,6 +32,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
 
   useEffect(() => {
     if (isOpen && bookId) {
+      setBookId(bookId);
       fetchBookDetail(bookId);
     }
   }, [isOpen, bookId, fetchBookDetail]);
