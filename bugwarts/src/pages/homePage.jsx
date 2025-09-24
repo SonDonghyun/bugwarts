@@ -17,15 +17,16 @@
 import { React, useEffect} from "react";
 import HomeLayout from "../components/homeLayout";
 import { useAuthStore } from "../stores/useAuthStore";
+import { useBookStore } from "../stores/useBookStore";
 
 export default function homePage() {
-  const { token, refreshToken } = useAuthStore();
+  const { refreshToken } = useAuthStore();
+  const { fetchBookToday } = useBookStore();
 
   useEffect(() => {
-    if (!token) {
-      refreshToken(); // 쿠키 있으면 성공, 없으면 조용히 실패하게 구현
-    }
-  }, [token]);
+    refreshToken();
+    fetchBookToday();
+  });
 
   return (
     <HomeLayout>

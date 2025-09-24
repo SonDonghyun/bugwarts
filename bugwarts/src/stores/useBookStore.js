@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { fetchBookDetail, fetchBookRecord } from '../api/index.js';
+import { fetchBookDetail, fetchBookRecord, fetchBookToday } from '../api/index.js';
 
 export const useBookStore = create((set) => ({
   // 책 정보 state
@@ -19,6 +19,9 @@ export const useBookStore = create((set) => ({
   contentType: 'audio/mp3',
   recordUrl: null,
   selectedReader: null,
+
+  // 오늘의 책 정보 state
+  books: [],
 
   // 에러 state
   error: null,
@@ -43,6 +46,7 @@ export const useBookStore = create((set) => ({
         interactions: res.interactions,
         readingSentences: res.readingSentences,
         pages: res.pages,
+        error: null,
       });
     } catch (error) {
       set({ error: '책 디테일 불러오기 실패' });
@@ -56,9 +60,23 @@ export const useBookStore = create((set) => ({
 
       set({
         recordUrl: res,
+        error: null,
       });
     } catch (error) {
       set({ error: '녹음 S3 URL 호출 실패' });
+    }
+  },
+
+  fetchBookToday: async () => {
+    try {
+      const res = await fetchBookToday();
+
+      set({
+        books: res,
+        error: null,
+      })
+    } catch (error) {
+      set({ error: '오늘의 책 호출 실패'})
     }
   },
 }));
