@@ -1,5 +1,6 @@
 package com.example.magicbug.global.security.config;
 
+import com.example.magicbug.global.security.jwt.JwtAuthenticationEntryPoint;
 import com.example.magicbug.global.security.oauth2.handler.OIDCLoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -32,6 +33,7 @@ public class SecurityConfig {
     private final AuthenticationFailureHandler failureHandler;
     private final OAuth2UserService<OidcUserRequest, OidcUser> customOidcUserService;
     private final JwtDecoder jwtDecoder;
+    private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     private static final String ACTUATOR_URLS = "/actuator/**";     // 운영, 모니터링 엔드포인트
     private static final String[] OAUTH2_URLS = {"/oauth2/**", "/login/oauth2/**"};
@@ -48,6 +50,7 @@ public class SecurityConfig {
                 .requestMatchers(AUTH_URLS).permitAll()
                 .anyRequest().authenticated()
             )
+                .exceptionHandling(exception -> {exception.authenticationEntryPoint(jwtAuthenticationEntryPoint);})
             // 소셜 로그인 수행
             .oauth2Login(oauth -> oauth
                 .userInfoEndpoint(u -> u.oidcUserService(customOidcUserService))
