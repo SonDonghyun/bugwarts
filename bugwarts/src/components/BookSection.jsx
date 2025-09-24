@@ -44,16 +44,13 @@ export default function BookSection({ title, books }) {
       </div>
 
       {/* 책 클릭 시 열리는 모달 */}
-      <BookModal
-        isOpen={isModalOpen}
-        onClose={() => setModalOpen(false)}
-        title={selectedBook?.title || ''}
-        image={selectedBook?.cover || ''}
-        progress={selectedBook ? selectedBook.progress : 0}
-        plot={selectedBook?.plot || ''}
-        interactions={selectedBook?.interactions || []}
-        readingSentences={selectedBook?.readingSentences || []}
-      />
+      {selectedBook && (
+        <BookModal
+          isOpen={isModalOpen}
+          onClose={() => setModalOpen(false)}
+          bookId={selectedBook.bookId}
+        />
+      )}
     </div>
 
   );

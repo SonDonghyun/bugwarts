@@ -49,7 +49,6 @@ export const useBookStore = create((set) => ({
         error: null,
       });
 
-      console.log(res.data.readingSentences[0].readingSentence)
     } catch (error) {
       set({ error: '책 디테일 불러오기 실패' });
     }

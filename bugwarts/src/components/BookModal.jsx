@@ -10,6 +10,7 @@ import ModalGreen from '../assets/ModalGreen.png';
 
 import { useBookStore } from '../stores/useBookStore.js';
 
+
 export default function BookModal({ isOpen, onClose, bookId }) {
   const navigate = useNavigate();
   const {
@@ -29,8 +30,10 @@ export default function BookModal({ isOpen, onClose, bookId }) {
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
+    if (isOpen && bookId) {
       fetchBookDetail(bookId);
-  }, [bookId, fetchBookDetail]);
+    }
+  }, [isOpen, bookId, fetchBookDetail]);
 
   if (!isOpen) return null;
 
