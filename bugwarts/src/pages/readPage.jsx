@@ -161,7 +161,7 @@ export default function ReadPage() {
             onKeyDown={(e) => handleAacKeyDown(e, aac.id)}
             aria-label={`AAC-${idx}`}
           >
-            {aac.lottie ? (
+            {/* {aac.lottie ? (
               <Lottie
                 loop
                 play
@@ -170,12 +170,10 @@ export default function ReadPage() {
               />
             ) : (
               <img src={aac.url} alt={aac.name} />
-            )}
+            )} */}
+        <img src={aac.url} alt={`aac-${idx}`} />
           </div>
         ))}
-        {/* <img src={aac.url} alt={`aac-${idx}`} /> */}
-        {/* </div>
-        ))} */}
       </div>
       {/* Follow modal */}
       <div className="follow-card">
