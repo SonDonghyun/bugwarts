@@ -32,100 +32,107 @@ public interface MemberBookRepository extends JpaRepository<MemberBook, MemberBo
             .orElseThrow(() -> new NotFoundMemberBookException(id.getMemberId().getId(), id.getBookId().getId()));
     }
 
-    // TODO: 차후 Book-Aac 테이블 추가
     @Query(
         value = """
         WITH user_pref AS (
-            -- 사용자 AAC 선호 (필요하면 LIMIT :k 로 TOP-K 제한 가능)
             SELECT m.aac_id, m.click_count
             FROM member_aac m
             WHERE m.member_id = :memberId
         ),
+        candidates AS (
+            SELECT up.aac_id AS seed_id, up.aac_id AS aac_id, 1.0 AS sim
+            FROM user_pref up
+            UNION ALL
+            SELECT up.aac_id AS seed_id, nb.neighbor_id AS aac_id, nb.sim
+            FROM user_pref up
+            JOIN aac u ON u.id = up.aac_id
+            CROSS JOIN LATERAL (
+                SELECT b.id AS neighbor_id,
+                    GREATEST(1 - (u.embedding <=> b.embedding), 0) AS sim
+                FROM aac b
+                WHERE b.id <> u.id
+                ORDER BY u.embedding <=> b.embedding
+                LIMIT :kNeighbors
+            ) nb
+        ),
         book_aacs AS (
-            -- 책별로 포함된 AAC (page→page_aac)
             SELECT p.book_id, pa.aac_id
             FROM page p
             JOIN page_aac pa ON pa.page_id = p.id
             GROUP BY p.book_id, pa.aac_id
         ),
         scores AS (
-            -- 점수: 동일 AAC=1, 유사어는 similarity(없으면 0)
-            SELECT
-                ba.book_id,
-                SUM(
-                    up.click_count *
-                    CASE
-                        WHEN up.aac_id = ba.aac_id THEN 1.0
-                        ELSE COALESCE(sim1.similarity, sim2.similarity, 0.0)
-                    END
-                ) AS score
+            SELECT ba.book_id,
+                   SUM(up.click_count * COALESCE(c.sim, 0)) AS score
             FROM book_aacs ba
             JOIN user_pref up ON TRUE
-            LEFT JOIN aac_similarity sim1
-                ON sim1.aac_id_a = up.aac_id AND sim1.aac_id_b = ba.aac_id
-            LEFT JOIN aac_similarity sim2
-                ON sim2.aac_id_a = ba.aac_id AND sim2.aac_id_b = up.aac_id
+            LEFT JOIN candidates c
+              ON c.seed_id = up.aac_id
+             AND c.aac_id  = ba.aac_id
             GROUP BY ba.book_id
+        ),
+        progress AS (
+            SELECT b.id AS book_id, b.title, b.cover, b.total_page, mb.read_page,
+                   CASE
+                     WHEN b.total_page > 0
+                      AND COALESCE(mb.read_page,0)::double precision / b.total_page >= 0.3
+                     THEN 1 ELSE 0
+                   END AS over30
+            FROM book b
+            LEFT JOIN member_book mb
+              ON mb.member_id = :memberId
+             AND mb.book_id   = b.id
         )
         SELECT
-            b.id                         AS bookId,
-            b.title                      AS title,
-            b.cover                      AS cover,
-            COALESCE(mb.read_page, 0)    AS readPage,
-            b.total_page                 AS totalPage,
+            s.book_id AS bookId,
+            pr.title  AS title,
+            pr.cover  AS cover,
+            pr.read_page  AS readPage,
+            pr.total_page AS totalPage,
             CASE
-                WHEN mb.done_at IS NOT NULL THEN 100
-                WHEN b.total_page > 0 THEN FLOOR(COALESCE(mb.read_page,0) * 100.0 / b.total_page)::int
+                WHEN pr.total_page > 0
+                    THEN LEAST(100, GREATEST(0, CAST(ROUND(100.0 * COALESCE(pr.read_page,0) / pr.total_page) AS int)))
                 ELSE 0
-            END                          AS progress,
-            CASE
-                WHEN mb.done_at IS NOT NULL THEN 2                      -- 완독: 가장 뒤
-                WHEN mb.read_page IS NOT NULL AND mb.read_page > 0 THEN 1 -- 진행중
-                ELSE 0                                                   -- 미시작: 우선
-            END                          AS readRank
-        FROM book b
-        LEFT JOIN scores sc ON sc.book_id = b.id
-        LEFT JOIN member_book mb
-               ON mb.member_id = :memberId AND mb.book_id = b.id
-        ORDER BY
-                readRank ASC,
-                COALESCE(sc.score, 0) DESC,
-                CASE WHEN COALESCE(sc.score, 0) = 0 THEN random() ELSE NULL END,
-                b.id ASC
+            END AS progress
+        FROM scores s
+        JOIN progress pr ON pr.book_id = s.book_id
+        WHERE s.score > 0
+        ORDER BY pr.over30 ASC, s.score DESC, s.book_id ASC
         """,
         countQuery = """
         WITH user_pref AS (
-            SELECT m.aac_id, m.click_count
+            SELECT m.aac_id
             FROM member_aac m
             WHERE m.member_id = :memberId
+        ),
+        candidates AS (
+            SELECT up.aac_id AS seed_id, up.aac_id AS aac_id
+            FROM user_pref up
+            UNION ALL
+            SELECT up.aac_id AS seed_id, b.id AS aac_id
+            FROM user_pref up
+            JOIN aac u ON u.id = up.aac_id
+            JOIN aac b ON b.id <> u.id
+            ORDER BY u.embedding <=> b.embedding
+            LIMIT :kNeighbors
         ),
         book_aacs AS (
             SELECT p.book_id, pa.aac_id
             FROM page p
             JOIN page_aac pa ON pa.page_id = p.id
             GROUP BY p.book_id, pa.aac_id
-        ),
-        scores AS (
-            SELECT
-                ba.book_id,
-                SUM(
-                    up.click_count *
-                    CASE
-                        WHEN up.aac_id = ba.aac_id THEN 1.0
-                        ELSE COALESCE(sim1.similarity, sim2.similarity, 0.0)
-                    END
-                ) AS score
-            FROM book_aacs ba
-            JOIN user_pref up ON TRUE
-            LEFT JOIN aac_similarity sim1
-                ON sim1.aac_id_a = up.aac_id AND sim1.aac_id_b = ba.aac_id
-            LEFT JOIN aac_similarity sim2
-                ON sim2.aac_id_a = ba.aac_id AND sim2.aac_id_b = up.aac_id
-            GROUP BY ba.book_id
         )
-        SELECT COUNT(*) FROM scores
+        SELECT COUNT(*) FROM (
+            SELECT DISTINCT ba.book_id
+            FROM book_aacs ba
+            JOIN candidates c ON c.aac_id = ba.aac_id
+        ) t
         """,
         nativeQuery = true
     )
-    Page<RecommendBook> recommendByAac(@Param("memberId") Long memberId, Pageable pageable);
+    Page<RecommendBook> recommendByAac(
+        @Param("memberId") Long memberId,
+        @Param("kNeighbors") int kNeighbors,
+        Pageable pageable
+    );
 }

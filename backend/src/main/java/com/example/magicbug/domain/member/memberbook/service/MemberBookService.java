@@ -76,14 +76,13 @@ public class MemberBookService {
         }
     }
 
-    // TODO: 인덱스 추가해서 성능 비교
     @Transactional
     public Page<RecentBookRes> getRecommendBooks(Long memberId, int page, int size) {
         memberRepository.findById(memberId)
             .orElseThrow(MemberNotFoundException::new);
 
         Page<RecommendBook> recommendedBooks = memberBookRepository
-            .recommendByAac(memberId, PageRequest.of(page, size));
+            .recommendByAac(memberId, 20, PageRequest.of(page, size));
 
         return recommendedBooks.map(RecentBookRes::from);
     }
