@@ -5,7 +5,6 @@ import VoiceModal from '../components/voiceModal';
 import FollowModal from '../components/followModal';
 import ReadBookModal from '../components/readBookModal';
 import Aac from '../components/aac';
-import MouseEffect from '../components/MouseEffect';
 import prePage from '../assets/prePage.png';
 import nextPage from '../assets/nextPage.png';
 import Book from '../assets/Book.png';
@@ -154,9 +153,8 @@ export default function ReadPage() {
         <FollowModal />
       </div>
 
-      {/* Voice modal */}
       <div className="read-voiceModal">
-        <VoiceModal />
+        <VoiceModal bookId={bookId} pageNumber={currentPage} />
       </div>
 
       {/* ReadBookModal */}
