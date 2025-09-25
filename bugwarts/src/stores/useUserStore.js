@@ -29,20 +29,6 @@ export const useUserStore = create((set) => ({
       const token = localStorage.getItem('accessToken');
       console.log('🪙 토큰:', token);
 
-      //   const data = await fetchMyBooks(token);
-      //   console.log('📚 fetchMyBooks 응답:', data);
-      //    const books =
-      //     data.completedCount > 0
-      //       ? [
-      //           {
-      //             bookId: data.latestBookId,
-      //             title: data.latestTitle,
-      //             cover: data.latestCover,
-      //             progress: 100,
-      //           },
-      //         ]
-      //       : [];
-
       const data = await fetchMyBooks(token);
       console.log('fetchMyBooks 응답:', data);
       const books = [
@@ -90,7 +76,6 @@ export const useUserStore = create((set) => ({
     try {
       console.log('🚀 loadRecommendBooks 실행됨');
       const token = localStorage.getItem('accessToken');
-      // console.log("토큰:", token);
 
       const res = await recommendBooks(token, page, size);
       console.log('📚 recommendBooks 응답:', res);
