@@ -64,10 +64,10 @@ export default function ReadPage() {
     setTimeout(() => setIsAacClicked(false), 320);
   };
 
-  const handleAacKeyDown = (e) => {
+  const handleAacKeyDown = (e, aacId) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      handleAacClick();
+      handleAacClick(aacId);
     }
   };
 
