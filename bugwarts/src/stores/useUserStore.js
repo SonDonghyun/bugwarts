@@ -1,5 +1,10 @@
 import { create } from 'zustand';
-import { fetchMyBooks, fetchRecentBooks, recommendBooks, updateCurrentPage } from '../api/userAPI';
+import {
+  fetchMyBooks,
+  fetchRecentBooks,
+  recommendBooks,
+  updateCurrentPage,
+} from '../api/userAPI';
 // import axios from "../api/index";
 
 // const getResponseData = (res) => res.data.data;
@@ -58,10 +63,18 @@ export const useUserStore = create((set) => ({
       const token = localStorage.getItem('accessToken');
       const data = await fetchRecentBooks(page, size, token);
       console.log('📚 fetchRecentBooks 응답:', data);
-      set({ recentBooks: data.content || [], error: null });
+      set({
+        recentBooks: data.content || [],
+        recentBooksTotal: data.totalElements || 0,
+        error: null,
+      });
     } catch (err) {
       console.error('최근 읽은 책 불러오기 실패:', err);
-      set({ recentBooks: data.content, error: '최근 읽은 책 불러오기 실패' });
+      set({
+        recentBooks: data.content,
+        recentBooksTotal: 0,
+        error: '최근 읽은 책 불러오기 실패',
+      });
     }
   },
 
@@ -71,7 +84,6 @@ export const useUserStore = create((set) => ({
       console.log('🚀 loadRecommendBooks 실행됨');
       const token = localStorage.getItem('accessToken');
       // console.log("토큰:", token);
-
 
       const res = await recommendBooks(token, page, size);
       console.log('📚 recommendBooks 응답:', res);
@@ -84,18 +96,15 @@ export const useUserStore = create((set) => ({
     }
   },
 
-  // 읽은 페이지 업데이트 
+  // 읽은 페이지 업데이트
   updatePage: async (bookId, currentPage) => {
     try {
-      console.log("updatePage 실행", bookId, currentPage);
-      const token = localStorage.getItem("accessToken");
+      console.log('updatePage 실행', bookId, currentPage);
+      const token = localStorage.getItem('accessToken');
       const res = await updateCurrentPage(bookId, currentPage, token);
-      console.log("페이지 업데이트 성공:", res);
+      console.log('페이지 업데이트 성공:', res);
     } catch (err) {
-      console.error("페이지 업데이트 실패세요:", err);
+      console.error('페이지 업데이트 실패세요:', err);
     }
   },
-
-  
-
 }));
