@@ -90,9 +90,26 @@ export const fetchBookDetail = (bookId) =>
 
 // 4. 음성 녹음 URL / GET 요청
 // : /api/books/presigned/upload?fileName&contentType
+// presigned url 요청
 export const fetchBookRecord = ({ fileName, contentType }) =>
-  axios
-    .get(`${BASE_URL}/api/books/presigned/upload`, {
-      params: { fileName, contentType },
-    })
-    .then(getResponseData);
+  axios.get(`${BASE_URL}/api/books/presigned/upload`, {
+    params: { fileName, contentType },
+  }).then(res => res.data);
+
+// DB 저장 요청
+export const saveRecording = ({ bookId, pageNumber, fileName }) =>
+  axios.post(`${BASE_URL}/api/member-page/record`, null, {
+    params: { bookId, pageNumber, fileName },
+  }).then(res => res.data);
+
+
+export const fetchTtsObjectUrl = async (text, voice = 'nova') => {
+  if (!text || !text.trim()) throw new Error('읽을 텍스트가 비어있어요.');
+  const url = `${BASE_URL}/api/tts/input`;
+  const res = await axios.get(url, {
+    params: { text, voice },
+    responseType: 'arraybuffer',
+  });
+  const blob = new Blob([res.data], { type: 'audio/mpeg' });
+  return URL.createObjectURL(blob);
+};

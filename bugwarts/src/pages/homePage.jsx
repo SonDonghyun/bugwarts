@@ -2,7 +2,6 @@
 // import SideBar from '../components/sideBar';
 // import HomeRight from '../components/homeRight';
 
-
 // function homePage() {
 //   return (
 //     <div className="homePage">
@@ -14,13 +13,13 @@
 
 // export default homePage;
 
-import  React, { useEffect } from "react";
-import HomeLayout from "../components/homeLayout";
-import { useAuthStore } from "../stores/useAuthStore";
-import { useBookStore } from "../stores/useBookStore";
+import React, { useEffect } from 'react';
+import HomeLayout from '../components/homeLayout';
+import { useAuthStore } from '../stores/useAuthStore';
+import { useBookStore } from '../stores/useBookStore';
 
 export default function HomePage() {
-  const refreshToken = useAuthStore(s => s.refreshToken);
+  const refreshToken = useAuthStore((s) => s.refreshToken);
   const { fetchBookToday } = useBookStore();
 
   useEffect(() => {
@@ -29,8 +28,10 @@ export default function HomePage() {
   }, []);
 
   return (
-    <HomeLayout>
-      <p>서재</p>
-    </HomeLayout>
+    <div className="home-container">
+      <HomeLayout>
+        <p>서재</p>
+      </HomeLayout>
+    </div>
   );
 }

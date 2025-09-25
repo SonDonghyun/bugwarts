@@ -1,3 +1,4 @@
+// src/pages/ReadPage.jsx
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './readPage.css';
 import DottedCard from '../components/dottedCard';
@@ -5,15 +6,13 @@ import VoiceModal from '../components/voiceModal';
 import FollowModal from '../components/followModal';
 import ReadBookModal from '../components/readBookModal';
 import Aac from '../components/aac';
-import MouseEffect from '../components/MouseEffect';
 import PoseDetector from '../components/poseDetector';
 import prePage from '../assets/prePage.png';
 import nextPage from '../assets/nextPage.png';
 import Book from '../assets/Book.png';
 import home from '../assets/home.png';
+import { fetchTtsObjectUrl } from '../api';
 import { useUserStore } from '../stores/useUserStore';
-
-// Zustand store
 import { useBookStore } from '../stores/useBookStore';
 
 export default function ReadPage() {
@@ -22,16 +21,34 @@ export default function ReadPage() {
   const [isAacClicked, setIsAacClicked] = useState(false);
   const [poseMatched, setPoseMatched] = useState(false);
   const videoRef = useRef(null);
+  const [selectedAac, setSelectedAac] = useState(null);
+  const modalRef = useRef(null);
+
+  // ✅ 낭독 설정: 로컬스토리지에서 로드 (없으면 기본 false/친구)
+  const [narrationEnabled, setNarrationEnabled] = useState(
+    localStorage.getItem('narrationEnabled') === 'true'
+  );
+  const [narrationVoice, setNarrationVoice] = useState(
+    localStorage.getItem('narrationVoice') || 'friend'
+  );
+
+  // ✅ UI → 실제 TTS 보이스명 매핑
+  const voiceNameByUi = {
+    mom: 'shimmer',
+    dad: 'onyx',
+    friend: 'sage',
+  };
+  const actualVoice = voiceNameByUi[narrationVoice] ?? 'nova';
 
   // Zustand에서 데이터 가져오기
-  const { updatePage } = useUserStore();
+  const { updatePage, increaseAAC } = useUserStore();
   const { bookId, title, totalPages, pages, selectedReader, fetchBookDetail } =
     useBookStore();
 
   // 페이지 진입 시 store에서 데이터 가져오기
   useEffect(() => {
     if (!pages || pages.length === 0) {
-      fetchBookDetail(); // 이미 bookId는 BookModal에서 설정됨
+      fetchBookDetail();
     }
   }, [pages, fetchBookDetail]);
 
@@ -39,7 +56,7 @@ export default function ReadPage() {
   const currentContent =
     pages.find((p) => p.pageNumber === currentPage)?.content || '';
 
-  // aacList 가져오기위해 추가함 =========================================================================
+  // aacList
   const currentPageData = pages.find((p) => p.pageNumber === currentPage);
 
   const hasInteractions =
@@ -67,9 +84,7 @@ export default function ReadPage() {
   );
 
   const goToPrevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage((prev) => prev - 1);
-    }
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
   const goToNextPage = () => {
@@ -81,16 +96,20 @@ export default function ReadPage() {
   };
 
   // AAC 버튼 클릭
-  const handleAacClick = () => {
+  const handleAacClick = (aac) => {
+    setSelectedAac(aac);
     setIsModalOpen(true);
     setIsAacClicked(true);
+    if (aac.id !== undefined) increaseAAC(aac.id);
     setTimeout(() => setIsAacClicked(false), 320);
+    // 모달 열릴 때 TTS 중지(소리 겹침 방지)
+    stopTts();
   };
 
-  const handleAacKeyDown = (e) => {
+  const handleAacKeyDown = (e, aacId) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      handleAacClick();
+      handleAacClick(aacId);
     }
   };
 
@@ -118,6 +137,126 @@ export default function ReadPage() {
       videoEl.currentTime = 0;
     }
   }, [firstInteractionId, currentPage]);
+  const handleOutsideClick = (e) => {
+    if (modalRef.current && !modalRef.current.contains(e.target)) {
+      setIsModalOpen(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isModalOpen) document.addEventListener('mousedown', handleOutsideClick);
+    else document.removeEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [isModalOpen]);
+
+  /* =======================
+     🔊 TTS 자동 낭독
+     ======================= */
+
+  // 재생용 오디오 & 상태
+  const ttsAudioRef = useRef(new Audio());
+  const lastUrlRef = useRef(null);
+  const stopFlagRef = useRef(false);   // 문장 큐 정지 플래그
+  const speakSeqRef = useRef(0);       // 실행 토큰(시퀀스) — StrictMode/경합 방지
+  const devSkipFirstRunRef = useRef(process.env.NODE_ENV === 'development'); // 개발모드 첫 실행 스킵
+
+  // 한 문장 재생
+  const playOnce = (objectUrl) =>
+    new Promise((resolve, reject) => {
+      const a = ttsAudioRef.current;
+      a.playbackRate = 0.9; // 자극 최소화
+      a.volume = 0.5;
+      a.src = objectUrl;
+      a.onended = () => resolve();
+      a.onerror = (e) => reject(e);
+      a.play().catch(reject);
+    });
+
+  // 문장 단위로 잘라 순차 재생
+  const speakBySentences = async (text, mySeq) => {
+    if (!text?.trim()) return;
+
+    const sentences =
+      text.replace(/\n+/g, ' ').match(/[^.!?…]+[.!?…]?/g) || [text];
+
+    stopFlagRef.current = false; // 새 큐 시작
+
+    for (const raw of sentences) {
+      if (stopFlagRef.current || speakSeqRef.current !== mySeq) break; // 내 차례 아니면 중단
+      const s = raw.trim();
+      if (!s) continue;
+
+      try {
+        if (lastUrlRef.current) URL.revokeObjectURL(lastUrlRef.current);
+
+        const url = await fetchTtsObjectUrl(s, actualVoice);
+
+        // ✅ URL 받은 직후에도 내 차례 재검증(경합 차단 핵심)
+        if (stopFlagRef.current || speakSeqRef.current !== mySeq) {
+          URL.revokeObjectURL(url);
+          break;
+        }
+
+        lastUrlRef.current = url;
+        await playOnce(url);
+      } catch (e) {
+        console.warn('TTS 문장 재생 실패:', e);
+      }
+    }
+
+    // 큐 정상 종료 시 마지막 URL 정리
+    if (!stopFlagRef.current && speakSeqRef.current === mySeq && lastUrlRef.current) {
+      URL.revokeObjectURL(lastUrlRef.current);
+      lastUrlRef.current = null;
+    }
+  };
+
+  // 정리(중지 + URL 해제)
+  const stopTts = () => {
+    stopFlagRef.current = true;
+    try {
+      ttsAudioRef.current.pause();
+    } catch {}
+    if (lastUrlRef.current) {
+      URL.revokeObjectURL(lastUrlRef.current);
+      lastUrlRef.current = null;
+    }
+  };
+
+  // 언마운트 시 정리
+  useEffect(() => {
+    return () => stopTts();
+  }, []);
+
+  // 페이지/텍스트/설정 바뀔 때 자동 낭독
+  useEffect(() => {
+    if (!narrationEnabled) return;
+
+    // ✅ 개발모드 StrictMode 첫 실행은 건너뜀 (중복 호출 방지)
+    if (devSkipFirstRunRef.current) {
+      devSkipFirstRunRef.current = false;
+      return;
+    }
+
+    const mySeq = ++speakSeqRef.current;  // 이번 실행의 시퀀스 번호
+    stopTts();                            // 이전 실행 중단
+    speakBySentences(currentContent, mySeq);
+
+    return () => {
+      speakSeqRef.current++; // 이전 실행 무효화
+      stopTts();
+    };
+  }, [currentPage, currentContent, narrationEnabled, actualVoice]);
+
+  // BookModal에서 설정 변경 시 동기화(storage 이벤트)
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'narrationEnabled') setNarrationEnabled(e.newValue === 'true');
+      if (e.key === 'narrationVoice') setNarrationVoice(e.newValue || 'friend');
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   return (
     <div className="readBook-container">
@@ -184,28 +323,19 @@ export default function ReadPage() {
       )}
 
       {/* AAC 버튼 */}
-      {/* <div
-        className={`aac-container ${isAacClicked ? 'clicked' : ''}`}
-        onClick={handleAacClick}
-        onKeyDown={handleAacKeyDown}
-        role="button"
-        tabIndex={0}
-        aria-label="AAC 열기"
-      >
-        <img src="src/assets/aac1.png" alt="aac1" />
-        <img src="src/assets/aac2.png" alt="aac2" />
-      </div> */}
-
-      <div
-        className={`aac-container ${isAacClicked ? 'clicked' : ''}`}
-        onClick={handleAacClick}
-        onKeyDown={handleAacKeyDown}
-        role="button"
-        tabIndex={0}
-        aria-label="AAC 열기"
-      >
+      <div className={`aac-container ${isAacClicked ? 'clicked' : ''}`}>
         {currentPageData?.aacList?.map((aac, idx) => (
-          <img key={idx} src={aac.url} />
+          <div
+            key={aac.id}
+            className="aac-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => handleAacClick(aac)}
+            onKeyDown={(e) => handleAacKeyDown(e, aac.id)}
+            aria-label={`AAC-${idx}`}
+          >
+            <img src={aac.url} alt={`aac-${idx}`} />
+          </div>
         ))}
       </div>
 
@@ -220,18 +350,20 @@ export default function ReadPage() {
         </>
       )}
 
-      {/* Voice modal */}
+      {/* VoiceModal (녹음) */}
       <div className="read-voiceModal">
-        <VoiceModal />
+        <VoiceModal bookId={bookId} pageNumber={currentPage} />
       </div>
       
 
       {/* ReadBookModal */}
       {isModalOpen && (
-        <div className="read-bookModal">
-          <ReadBookModal onClose={() => setIsModalOpen(false)}>
-            <Aac />
-          </ReadBookModal>
+        <div className="read-bookModal-overlay">
+          <div className="read-bookModal" ref={modalRef}>
+            <ReadBookModal selectedAac={selectedAac}>
+              <Aac />
+            </ReadBookModal>
+          </div>
         </div>
 
         

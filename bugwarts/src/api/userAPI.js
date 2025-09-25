@@ -45,3 +45,20 @@ export const updateCurrentPage = (bookId, currentPage, token) =>
         }
     ).then(getResponseData);
 
+  // AAC 상호작용  
+export const increaseAACInteraction = (aacId, token) =>
+    axios.patch(
+        `${BASE_URL}/member/aacs/${aacId}/increase`,
+        {},
+        {
+            headers: {Authorization:`Bearer ${token}` },
+        }
+    ).then(getResponseData);
+
+
+// 녹음 %
+export const fetchProgressBooks = (status, page = 0, size = 10, token) => 
+    axios.get(`${BASE_URL}/member/book/progress`, {
+        headers: {Authorization:`Bearer ${token}` },
+        params: {status, page, size},
+    }).then(getInnerData)

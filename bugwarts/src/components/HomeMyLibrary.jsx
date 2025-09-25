@@ -12,7 +12,7 @@ function HomeMyLibrary() {
   const [selectedBook, setSelectedBook] = useState(null);
 
   // Zustand store 불러오기
-  const {recentBooks, loadRecentBooks, error } = useUserStore();
+  const {recentBooks, loadRecentBooks, recentBooksTotal, error } = useUserStore();
   useEffect(() => {
     loadRecentBooks(0,1);
   }, [loadRecentBooks]);
@@ -38,7 +38,7 @@ function HomeMyLibrary() {
             borderColor={'#000000ff'}
           >
             <div className="home-my-library-bookCnt">
-              {recentBooks.length}권
+              {recentBooksTotal}권
             </div>
           </DottedCard>
         </div>

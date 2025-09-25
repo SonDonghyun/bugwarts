@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
-import axios from 'axios';
+import { fetchBookRecord, saveRecording } from '../api';
 import WaveSurfer from 'wavesurfer.js';
 import MicrophonePlugin from 'wavesurfer.js/dist/plugin/wavesurfer.microphone.min.js';
 import './voiceModal.css';
 import voice from '../assets/voice.png';
 
-function VoiceModal({ pageId = 1 }) {
+function VoiceModal({ bookId, pageNumber }) {
   const [expanded, setExpanded] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [audioURL, setAudioURL] = useState(null);
@@ -15,6 +15,21 @@ function VoiceModal({ pageId = 1 }) {
 
   const waveSurferRef = useRef(null);
   const waveformContainerRef = useRef(null);
+
+   // TTS 제어 이벤트
+   const stopNarration = () => {
+     try { window.dispatchEvent(new CustomEvent('narration:stop')); } catch {}
+   };
+   const resumeNarration = () => {
+     try { window.dispatchEvent(new CustomEvent('narration:resume')); } catch {}
+   };
+
+   // 이전 Blob URL 정리
+   useEffect(() => {
+     return () => {
+       if (audioURL) URL.revokeObjectURL(audioURL);
+     };
+   }, [audioURL]);
 
   const handleClick = () => {
     if (!expanded) {
@@ -57,10 +72,42 @@ function VoiceModal({ pageId = 1 }) {
         }
       };
 
-      mediaRecorderRef.current.onstop = () => {
+      mediaRecorderRef.current.onstop = async () => {
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        if (audioURL) URL.revokeObjectURL(audioURL);
         const localUrl = URL.createObjectURL(blob);
         setAudioURL(localUrl);
+
+        const fileName = `book-${bookId}-page-${pageNumber}-${Date.now()}.webm`
+        const contentType = 'audio/webm';
+        try {
+          const presignedRes = await fetchBookRecord({ fileName, contentType });
+          // ApiResponse 래핑 대비 (success/data/... 형태)
+           const presignedUrl =
+            presignedRes?.data?.presignedUrl ??
+            presignedRes?.data?.url ??
+            presignedRes?.url;
+          if (!presignedUrl) throw new Error('Presigned URL이 없습니다.');
+
+          const putResp = await fetch(presignedUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': contentType },
+            body: blob,
+          });
+          if (!putResp.ok) {
+            throw new Error(`S3 업로드 실패: ${putResp.status}`);
+          }
+
+          const saveRes = await saveRecording({ bookId, pageNumber, fileName });
+        } catch (err) {
+          console.error('업로드/저장 실패:', err);
+        } finally {
+           // 마이크 스트림 정리
+           try {
+             const tracks = mediaRecorderRef.current?.stream?.getTracks?.() || [];
+             tracks.forEach((t) => t.stop());
+           } catch {}
+         }
       };
 
       mediaRecorderRef.current.start();
