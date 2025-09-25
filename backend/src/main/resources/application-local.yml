@@ -88,7 +88,7 @@ spring:
 app:
   frontend:
     redirect-success: ${DOMAIN_NAME}
-    redirect-failure: "${DOMAIN_NAME}/login"
+    redirect-failure: ${DOMAIN_NAME}/login
 jwt:
   auth:
     iss: ${JWT_ISSUER}

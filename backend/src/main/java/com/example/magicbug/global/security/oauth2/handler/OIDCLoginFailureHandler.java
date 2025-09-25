@@ -18,6 +18,7 @@ public class OIDCLoginFailureHandler implements AuthenticationFailureHandler {
     @Value("${app.frontend.redirect-failure:http://localhost:5500/oauth/failure.html}")
     private String frontendFailUri;
 
+
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
         AuthenticationException exception) throws IOException, ServletException {
