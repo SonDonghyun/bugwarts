@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/openjdk/jdk:17-ubuntu as build
+FROM openjdk:17-jdk-slim as build
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ COPY src src
 RUN ./gradlew bootJar --no-daemon
 
 
-FROM mcr.microsoft.com/openjdk/jdk:17-ubuntu
+FROM openjdk:17-jdk-slim
 
 WORKDIR /app
 
