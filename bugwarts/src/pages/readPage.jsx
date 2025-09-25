@@ -21,7 +21,7 @@ export default function ReadPage() {
   const [isAacClicked, setIsAacClicked] = useState(false);
 
   // Zustand에서 데이터 가져오기
-  const { updatePage } = useUserStore();
+  const { updatePage, increaseAAC } = useUserStore();
   const { bookId, title, totalPages, pages, selectedReader, fetchBookDetail } =
     useBookStore();
 
@@ -54,9 +54,13 @@ export default function ReadPage() {
   };
 
   // AAC 버튼 클릭
-  const handleAacClick = () => {
+  const handleAacClick = (aacId) => {
     setIsModalOpen(true);
     setIsAacClicked(true);
+
+    if (aacId) {
+      increaseAAC(aacId);
+    }
     setTimeout(() => setIsAacClicked(false), 320);
   };
 
@@ -117,19 +121,8 @@ export default function ReadPage() {
       )}
 
       {/* AAC 버튼 */}
-      {/* <div
-        className={`aac-container ${isAacClicked ? 'clicked' : ''}`}
-        onClick={handleAacClick}
-        onKeyDown={handleAacKeyDown}
-        role="button"
-        tabIndex={0}
-        aria-label="AAC 열기"
-      >
-        <img src="src/assets/aac1.png" alt="aac1" />
-        <img src="src/assets/aac2.png" alt="aac2" />
-      </div> */}
 
-      <div
+      {/* <div
         className={`aac-container ${isAacClicked ? 'clicked' : ''}`}
         onClick={handleAacClick}
         onKeyDown={handleAacKeyDown}
@@ -140,8 +133,21 @@ export default function ReadPage() {
         {currentPageData?.aacList?.map((aac, idx) => (
           <img key={idx} src={aac.url} />
         ))}
+      </div> */}
+      <div className={`aac-container ${isAacClicked ? 'clicked' : ''}`}>
+        {currentPageData?.aacList?.map((aac, idx) => (
+          <img
+            key={idx}
+            src={aac.url}
+            alt={`aac-${idx}`}
+            onClick={() => handleAacClick(aac.aacId)} 
+            onKeyDown={(e) => handleAacKeyDown(e, aac.aacId)}
+            role="button"
+            tabIndex={0}
+            aria-label={`AAC-${idx}`}
+          />
+        ))}
       </div>
-
       {/* Follow modal */}
       <div className="follow-card">
         <FollowModal />

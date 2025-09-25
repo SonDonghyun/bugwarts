@@ -4,6 +4,7 @@ import {
   fetchRecentBooks,
   recommendBooks,
   updateCurrentPage,
+  increaseAACInteraction ,
 } from '../api/userAPI';
 // import axios from "../api/index";
 
@@ -105,6 +106,18 @@ export const useUserStore = create((set) => ({
       console.log('페이지 업데이트 성공:', res);
     } catch (err) {
       console.error('페이지 업데이트 실패세요:', err);
+    }
+  },
+
+  // AAC 상호작용 횟수 증가 
+  increaseAAC: async (aacId) => {
+    try {
+       console.log('increaseAAC 실행', aacId);
+      const token = localStorage.getItem('accessToken');
+      const res = await increaseAACInteraction(aacId, token);
+      console.log('AAC 상호작용 증가 성공:', res);
+    } catch (err) {
+      console.log('AAC 상호작용 증가 실패:', err);
     }
   },
 }));

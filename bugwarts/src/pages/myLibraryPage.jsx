@@ -28,7 +28,7 @@ export default function MyLibraryPage() {
 
   useEffect(() => {
     loadMyBook();
-    loadRecentBooks(0, 10);
+    loadRecentBooks(0, 100);
   }, [loadMyBook, loadRecentBooks ]);
 
   return (

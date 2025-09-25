@@ -45,3 +45,11 @@ export const updateCurrentPage = (bookId, currentPage, token) =>
         }
     ).then(getResponseData);
 
+export const increaseAACInteraction = (accId, token) =>
+    axios.patch(
+        `${BASE_URL}/member/aacs/${accId}/increase`,
+        {},
+        {
+            headers: {Authorization:`Bearer ${token}` },
+        }
+    ).then(getResponseData);
