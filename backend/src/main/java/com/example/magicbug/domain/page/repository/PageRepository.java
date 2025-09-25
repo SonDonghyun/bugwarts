@@ -2,6 +2,7 @@ package com.example.magicbug.domain.page.repository;
 
 import com.example.magicbug.domain.page.entity.Page;
 import com.example.magicbug.domain.page.exception.NotFoundPageException;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,4 +21,6 @@ public interface PageRepository extends JpaRepository<Page, Long> {
           AND p.readingSentence IS NOT NULL
     """)
     long countRecordablePages(@Param("bookId") Long bookId);
-}
+
+    Optional<Page> findByBook_IdAndPageNumber(Long bookId, Integer pageNumber);
+    }
