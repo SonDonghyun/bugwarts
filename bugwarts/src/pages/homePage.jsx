@@ -17,7 +17,6 @@ import React, { useEffect } from 'react';
 import HomeLayout from '../components/homeLayout';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useBookStore } from '../stores/useBookStore';
-import HomeModal from '../components/homeModal';
 
 export default function HomePage() {
   const refreshToken = useAuthStore((s) => s.refreshToken);
@@ -33,7 +32,6 @@ export default function HomePage() {
       <HomeLayout>
         <p>서재</p>
       </HomeLayout>
-      <HomeModal />
     </div>
   );
 }
