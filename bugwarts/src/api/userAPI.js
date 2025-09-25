@@ -43,3 +43,4 @@ export const updateCurrentPage = (bookId, currentPage, token) =>
             headers: {Authorization:`Bearer ${token}` },
         }
     ).then(getResponseData);
+

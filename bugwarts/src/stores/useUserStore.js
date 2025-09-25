@@ -95,4 +95,7 @@ export const useUserStore = create((set) => ({
       console.error("페이지 업데이트 실패세요:", err);
     }
   },
+
+  
+
 }));
