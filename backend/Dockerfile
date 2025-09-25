@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jdk-alpine
+FROM mcr.microsoft.com/openjdk/jdk:17-ubuntu
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ COPY src src
 RUN ./gradlew bootJar --no-daemon
 
 
-FROM eclipse-temurin:17-jdk-alpine
+FROM mcr.microsoft.com/openjdk/jdk:17-ubuntu
 
 WORKDIR /app
 
