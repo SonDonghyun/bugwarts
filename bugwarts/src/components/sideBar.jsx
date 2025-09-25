@@ -17,7 +17,6 @@ function SideBar() {
 
   const handleLogout = () => {
     logout();
-    window.location.replace('/')
   }
 
   const items = [
