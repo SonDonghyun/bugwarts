@@ -2,6 +2,7 @@
 import axios from "axios";
 
 const getResponseData = (res) => res.data;
+const getInnerData = (res) => res.data.data;
 
 
 // 로컬/배포 구분
@@ -17,14 +18,14 @@ export const fetchMyBooks = (token) =>
     .get(`${BASE_URL}/member/read`, {
         headers: { Authorization: `Bearer ${token}`,},
     //   headers: {"AccessToken": token},
-    }).then(getResponseData);
+    }).then(getInnerData);
 
 // 최근 읽은 책
 export const fetchRecentBooks = (page=0, size=1, token) =>
     axios.get(`${BASE_URL}/member/book/recency`,{
         headers: { Authorization: `Bearer ${token}`,},
         params: {page, size},
-    }).then(getResponseData);
+    }).then(getInnerData);
 
 // 책 추천
 export const recommendBooks = (token, page=0, size=10) => 
