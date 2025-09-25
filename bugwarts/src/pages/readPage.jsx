@@ -151,7 +151,7 @@ export default function ReadPage() {
         ))}
       </div> */}
       <div className={`aac-container ${isAacClicked ? 'clicked' : ''}`}>
-        {currentPageData?.aacList?.map((aac) => (
+        {currentPageData?.aacList?.map((aac, idx) => (
           <div
             key={aac.id}
             className="aac-card"
