@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
 import { kakaoLogin, googleLogin, refreshToken, logout } from '../api/index.js';
 
 export const useAuthStore = create(
