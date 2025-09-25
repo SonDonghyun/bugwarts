@@ -55,10 +55,11 @@ export default function ReadPage() {
 
   // AAC 버튼 클릭
   const handleAacClick = (aacId) => {
+    console.log("🖱 handleAacClick 호출됨, aacId:", aacId);
     setIsModalOpen(true);
     setIsAacClicked(true);
 
-    if (aacId) {
+    if (aacId != undefined) {
       increaseAAC(aacId);
     }
     setTimeout(() => setIsAacClicked(false), 320);
@@ -140,8 +141,8 @@ export default function ReadPage() {
             key={idx}
             src={aac.url}
             alt={`aac-${idx}`}
-            onClick={() => handleAacClick(aac.aacId)} 
-            onKeyDown={(e) => handleAacKeyDown(e, aac.aacId)}
+            onClick={() => handleAacClick(aac.Id)} 
+            onKeyDown={(e) => handleAacKeyDown(e, aac.Id)}
             role="button"
             tabIndex={0}
             aria-label={`AAC-${idx}`}
