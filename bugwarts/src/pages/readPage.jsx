@@ -9,6 +9,7 @@ import prePage from '../assets/prePage.png';
 import nextPage from '../assets/nextPage.png';
 import Book from '../assets/Book.png';
 import home from '../assets/home.png';
+import Lottie from 'react-lottie-player';
 import { useUserStore } from '../stores/useUserStore';
 
 // Zustand store
@@ -76,7 +77,7 @@ export default function ReadPage() {
 
   const handleOutsideClick = (e) => {
     if (modalRef.current && !modalRef.current.contains(e.target)) {
-      setIsModalOpen(false); 
+      setIsModalOpen(false);
     }
   };
 
@@ -150,9 +151,9 @@ export default function ReadPage() {
         ))}
       </div> */}
       <div className={`aac-container ${isAacClicked ? 'clicked' : ''}`}>
-        {currentPageData?.aacList?.map((aac, idx) => (
+        {currentPageData?.aacList?.map((aac) => (
           <div
-            key={idx}
+            key={aac.id}
             className="aac-card"
             role="button"
             tabIndex={0}
@@ -160,9 +161,21 @@ export default function ReadPage() {
             onKeyDown={(e) => handleAacKeyDown(e, aac.id)}
             aria-label={`AAC-${idx}`}
           >
-            <img src={aac.url} alt={`aac-${idx}`} />
+            {aac.lottie ? (
+              <Lottie
+                loop
+                play
+                src={aac.lottie} 
+                style={{ width: 80, height: 80 }} // 원하는 크기 조절
+              />
+            ) : (
+              <img src={aac.url} alt={aac.name} />
+            )}
           </div>
         ))}
+        {/* <img src={aac.url} alt={`aac-${idx}`} /> */}
+        {/* </div>
+        ))} */}
       </div>
       {/* Follow modal */}
       <div className="follow-card">
