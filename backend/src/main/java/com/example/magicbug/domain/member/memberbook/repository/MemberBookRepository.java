@@ -34,100 +34,128 @@ public interface MemberBookRepository extends JpaRepository<MemberBook, MemberBo
 
     @Query(
         value = """
-        WITH user_pref AS (
-            SELECT m.aac_id, m.click_count
-            FROM member_aac m
-            WHERE m.member_id = :memberId
-        ),
-        candidates AS (
-            SELECT up.aac_id AS seed_id, up.aac_id AS aac_id, 1.0 AS sim
-            FROM user_pref up
-            UNION ALL
-            SELECT up.aac_id AS seed_id, nb.neighbor_id AS aac_id, nb.sim
-            FROM user_pref up
-            JOIN aac u ON u.id = up.aac_id
-            CROSS JOIN LATERAL (
-                SELECT b.id AS neighbor_id,
-                    GREATEST(1 - (u.embedding <=> b.embedding), 0) AS sim
-                FROM aac b
-                WHERE b.id <> u.id
-                ORDER BY u.embedding <=> b.embedding
-                LIMIT :kNeighbors
-            ) nb
-        ),
-        book_aacs AS (
-            SELECT p.book_id, pa.aac_id
-            FROM page p
-            JOIN page_aac pa ON pa.page_id = p.id
-            GROUP BY p.book_id, pa.aac_id
-        ),
-        scores AS (
-            SELECT ba.book_id,
-                   SUM(up.click_count * COALESCE(c.sim, 0)) AS score
-            FROM book_aacs ba
-            JOIN user_pref up ON TRUE
-            LEFT JOIN candidates c
-              ON c.seed_id = up.aac_id
-             AND c.aac_id  = ba.aac_id
-            GROUP BY ba.book_id
-        ),
-        progress AS (
-            SELECT b.id AS book_id, b.title, b.cover, b.total_page, mb.read_page,
-                   CASE
-                     WHEN b.total_page > 0
-                      AND COALESCE(mb.read_page,0)::double precision / b.total_page >= 0.3
-                     THEN 1 ELSE 0
-                   END AS over30
-            FROM book b
-            LEFT JOIN member_book mb
-              ON mb.member_id = :memberId
-             AND mb.book_id   = b.id
-        )
-        SELECT
-            s.book_id AS bookId,
-            pr.title  AS title,
-            pr.cover  AS cover,
-            pr.read_page  AS readPage,
-            pr.total_page AS totalPage,
-            CASE
-                WHEN pr.total_page > 0
-                    THEN LEAST(100, GREATEST(0, CAST(ROUND(100.0 * COALESCE(pr.read_page,0) / pr.total_page) AS int)))
-                ELSE 0
-            END AS progress
-        FROM scores s
-        JOIN progress pr ON pr.book_id = s.book_id
-        WHERE s.score > 0
-        ORDER BY pr.over30 ASC, s.score DESC, s.book_id ASC
-        """,
-        countQuery = """
-        WITH user_pref AS (
-            SELECT m.aac_id
-            FROM member_aac m
-            WHERE m.member_id = :memberId
-        ),
-        candidates AS (
-            SELECT up.aac_id AS seed_id, up.aac_id AS aac_id
-            FROM user_pref up
-            UNION ALL
-            SELECT up.aac_id AS seed_id, b.id AS aac_id
-            FROM user_pref up
-            JOIN aac u ON u.id = up.aac_id
-            JOIN aac b ON b.id <> u.id
-            ORDER BY u.embedding <=> b.embedding
+    WITH user_pref AS (
+        -- 1) 사용자 선호 AAC (가중치: click_count)
+        SELECT m.aac_id, m.click_count
+        FROM member_aac m
+        WHERE m.member_id = :memberId
+    ),
+    candidates AS (
+        -- 2) 시드(자기자신 sim=1) + 시드별 Top-K 유사 AAC
+        SELECT up.aac_id AS seed_id, up.aac_id AS aac_id, 1.0 AS sim
+        FROM user_pref up
+        UNION ALL
+        SELECT up.aac_id AS seed_id, nb.neighbor_id AS aac_id, nb.sim
+        FROM user_pref up
+        JOIN aac u ON u.id = up.aac_id
+        CROSS JOIN LATERAL (
+            SELECT b.id AS neighbor_id,
+                   GREATEST(1 - (u.embedding128 <=> b.embedding128), 0) AS sim
+            FROM aac b
+            WHERE b.id <> u.id
+            ORDER BY u.embedding128 <=> b.embedding128
             LIMIT :kNeighbors
-        ),
-        book_aacs AS (
-            SELECT p.book_id, pa.aac_id
-            FROM page p
-            JOIN page_aac pa ON pa.page_id = p.id
-            GROUP BY p.book_id, pa.aac_id
-        )
-        SELECT COUNT(*) FROM (
-            SELECT DISTINCT ba.book_id
-            FROM book_aacs ba
-            JOIN candidates c ON c.aac_id = ba.aac_id
-        ) t
-        """,
+        ) nb
+    ),
+    book_aacs AS (
+        -- 3) 책 ↔ AAC 매핑
+        SELECT p.book_id, pa.aac_id
+        FROM page p
+        JOIN page_aac pa ON pa.page_id = p.id
+        GROUP BY p.book_id, pa.aac_id
+    ),
+    scores AS (
+        -- 4) 책별 추천 점수(사용자 클릭수 * 유사도 합)
+        SELECT ba.book_id,
+               SUM(up.click_count * COALESCE(c.sim, 0)) AS score
+        FROM book_aacs ba
+        JOIN user_pref up ON TRUE
+        LEFT JOIN candidates c
+          ON c.seed_id = up.aac_id
+         AND c.aac_id  = ba.aac_id
+        GROUP BY ba.book_id
+    ),
+    progress AS (
+        -- 5) 진행도/50% 이상 여부 계산
+        SELECT b.id AS book_id, b.title, b.cover, b.total_page, mb.read_page,
+               CASE
+                 WHEN b.total_page > 0
+                  AND (COALESCE(mb.read_page,0) / b.total_page) >= 0.5
+                 THEN 1 ELSE 0
+               END AS over50
+        FROM book b
+        LEFT JOIN member_book mb
+          ON mb.member_id = :memberId
+         AND mb.book_id   = b.id
+    ),
+    -- 6) 세 그룹으로 분리: (A)추천>0, (B)나머지(=0), (C)50%이상
+    A_reco AS (
+        SELECT
+            pr.book_id, pr.title, pr.cover, pr.read_page, pr.total_page, pr.over50,
+            s.score,
+            md5(concat_ws('_', pr.book_id, :memberId)) AS bucket
+        FROM progress pr
+        JOIN scores s ON s.book_id = pr.book_id
+        WHERE pr.over50 = 0 AND s.score > 0
+    ),
+    B_fill AS (
+        SELECT
+            pr.book_id, pr.title, pr.cover, pr.read_page, pr.total_page, pr.over50,
+            0.0 AS score,
+            md5(concat_ws('_', pr.book_id, :memberId)) AS bucket
+        FROM progress pr
+        LEFT JOIN scores s ON s.book_id = pr.book_id
+        WHERE pr.over50 = 0 AND COALESCE(s.score, 0) <= 0
+    ),
+    C_over50 AS (
+        SELECT
+            pr.book_id, pr.title, pr.cover, pr.read_page, pr.total_page, pr.over50,
+            COALESCE(s.score, 0) AS score,
+            md5(concat_ws('_', pr.book_id, :memberId)) AS bucket
+        FROM progress pr
+        LEFT JOIN scores s ON s.book_id = pr.book_id
+        WHERE pr.over50 = 1
+    ),
+    unioned AS (
+        -- 7) 그룹 우선순위 태깅: A=0, B=1, C=2
+        SELECT 0 AS grp, * FROM A_reco
+        UNION ALL
+        SELECT 1 AS grp, * FROM B_fill
+        UNION ALL
+        SELECT 2 AS grp, * FROM C_over50
+    )
+    SELECT
+        u.book_id AS bookId,
+        u.title   AS title,
+        u.cover   AS cover,
+        u.read_page  AS readPage,
+        u.total_page AS totalPage,
+        CASE
+            WHEN u.total_page > 0
+            THEN LEAST(100, GREATEST(0, CAST(ROUND(100.0 * COALESCE(u.read_page,0) / u.total_page) AS int)))
+            ELSE 0
+        END AS progress
+    FROM unioned u
+    -- 8) 정렬 규칙:
+    --    1) grp(A_reco -> B_fill -> C_over50)
+    --    2) grp=0,2에서는 score DESC
+    --    3) 동률 안정화/랜덤성: bucket ASC, 마지막 id ASC
+    ORDER BY u.grp ASC,
+             CASE WHEN u.grp IN (0,2) THEN u.score END DESC NULLS LAST,
+             u.bucket ASC,
+             u.book_id ASC
+    """,
+        countQuery = """
+    -- value 쿼리와 동일 모집단: progress(=전체 책) 기준으로 카운트
+    WITH progress AS (
+        SELECT b.id AS book_id
+        FROM book b
+        LEFT JOIN member_book mb
+          ON mb.member_id = :memberId
+         AND mb.book_id   = b.id
+    )
+    SELECT COUNT(*) FROM progress
+    """,
         nativeQuery = true
     )
     Page<RecommendBook> recommendByAac(

@@ -48,6 +48,7 @@ public class SecurityConfig {
                 .requestMatchers(ACTUATOR_URLS).permitAll()
                 .requestMatchers(OAUTH2_URLS).permitAll()
                 .requestMatchers(AUTH_URLS).permitAll()
+                .requestMatchers("/books/today").permitAll()
                 .anyRequest().authenticated()
             )
                 .exceptionHandling(exception -> {exception.authenticationEntryPoint(jwtAuthenticationEntryPoint);})
