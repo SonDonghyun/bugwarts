@@ -13,17 +13,21 @@ import org.springframework.web.bind.annotation.*;
 public class TtsController {
     private final TtsService ttsService;
 
-    @GetMapping("/input/{text}")
-    public ResponseEntity<byte[]> ttsPost(@PathVariable String text) {
+    @GetMapping("/input")
+    public ResponseEntity<byte[]> ttsGet(
+        @RequestParam("text") String text,
+        @RequestParam(value = "voice", required = false, defaultValue = "nova") String voice
+    ) {
         TtsDto dto = TtsDto.builder()
-                .voice("nova")
-                .input(text)
-                .model("gpt-4o-mini-tts")
-                .response_format("mp3")
-                .build();
+            .voice(voice)
+            .input(text)
+            .model("gpt-4o-mini-tts")
+            .response_format("mp3")
+            .build();
+
         return ResponseEntity.ok()
-                .contentType(MediaType.valueOf("audio/mpeg"))
-                .body(ttsService.getTts(dto));
+            .contentType(MediaType.valueOf("audio/mpeg"))
+            .body(ttsService.getTts(dto));
     }
 
 }
