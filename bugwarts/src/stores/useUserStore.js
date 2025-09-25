@@ -100,7 +100,7 @@ export const useUserStore = create((set) => ({
     }
   },
 
-  // AAC 상호작용 횟수 증가 
+  // AAC interaction increase 
   increaseAAC: async (aacId) => {
     try {
        console.log('increaseAAC 실행', aacId);
@@ -111,7 +111,7 @@ export const useUserStore = create((set) => ({
       console.log('AAC 상호작용 증가 실패:', err);
     }
   },
-
+  // record Page % 
   loadProgressBooks: async (status, page = 0, size = 10) => {
     try {
       console.log(`🚀 loadProgressBooks 실행됨 (status=${status})`);
