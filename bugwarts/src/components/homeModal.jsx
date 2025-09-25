@@ -1,7 +1,11 @@
 import './homeModal.css';
 import DottedCard from '../components/dottedCard';
+import { useNavigate } from 'react-router-dom';
+
 
 function homeModal() {
+  const navigate = useNavigate();
+
   return (
     <div className="homeModal-container">
       <DottedCard
@@ -11,7 +15,12 @@ function homeModal() {
         borderColor={'#000000'}
       >
         <div className="homeModal-Title">로그인이 필요한 활동입니다</div>
-        <button className="homeModal-Btn">로그인</button>
+        <button
+          className="homeModal-Btn"
+          onClick={() => navigate('/login')}
+        >
+          로그인
+        </button>
       </DottedCard>
     </div>
   );
