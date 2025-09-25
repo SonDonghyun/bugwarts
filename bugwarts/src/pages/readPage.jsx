@@ -76,7 +76,7 @@ export default function ReadPage() {
 
   const handleOutsideClick = (e) => {
     if (modalRef.current && !modalRef.current.contains(e.target)) {
-      setIsModalOpen(false); // ✅ 모달 외부 클릭 시 닫기
+      setIsModalOpen(false); 
     }
   };
 
@@ -156,8 +156,8 @@ export default function ReadPage() {
             className="aac-card"
             role="button"
             tabIndex={0}
-            onClick={() => handleAacClick(aac.Id)}
-            onKeyDown={(e) => handleAacKeyDown(e, aac.Id)}
+            onClick={() => handleAacClick(aac.id)}
+            onKeyDown={(e) => handleAacKeyDown(e, aac.id)}
             aria-label={`AAC-${idx}`}
           >
             <img src={aac.url} alt={`aac-${idx}`} />
