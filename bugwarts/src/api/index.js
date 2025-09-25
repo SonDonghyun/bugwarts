@@ -102,3 +102,14 @@ export const saveRecording = ({ bookId, pageNumber, fileName }) =>
     params: { bookId, pageNumber, fileName },
   }).then(res => res.data);
 
+
+export const fetchTtsObjectUrl = async (text, voice = 'nova') => {
+  if (!text || !text.trim()) throw new Error('읽을 텍스트가 비어있어요.');
+  const url = `${BASE_URL}/api/tts/input`;
+  const res = await axios.get(url, {
+    params: { text, voice },
+    responseType: 'arraybuffer',
+  });
+  const blob = new Blob([res.data], { type: 'audio/mpeg' });
+  return URL.createObjectURL(blob);
+};

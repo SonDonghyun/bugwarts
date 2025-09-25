@@ -16,6 +16,21 @@ function VoiceModal({ bookId, pageNumber }) {
   const waveSurferRef = useRef(null);
   const waveformContainerRef = useRef(null);
 
+   // TTS 제어 이벤트
+   const stopNarration = () => {
+     try { window.dispatchEvent(new CustomEvent('narration:stop')); } catch {}
+   };
+   const resumeNarration = () => {
+     try { window.dispatchEvent(new CustomEvent('narration:resume')); } catch {}
+   };
+
+   // 이전 Blob URL 정리
+   useEffect(() => {
+     return () => {
+       if (audioURL) URL.revokeObjectURL(audioURL);
+     };
+   }, [audioURL]);
+
   const handleClick = () => {
     if (!expanded) {
       startRecording();
@@ -59,6 +74,7 @@ function VoiceModal({ bookId, pageNumber }) {
 
       mediaRecorderRef.current.onstop = async () => {
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        if (audioURL) URL.revokeObjectURL(audioURL);
         const localUrl = URL.createObjectURL(blob);
         setAudioURL(localUrl);
 
@@ -85,7 +101,13 @@ function VoiceModal({ bookId, pageNumber }) {
           const saveRes = await saveRecording({ bookId, pageNumber, fileName });
         } catch (err) {
           console.error('업로드/저장 실패:', err);
-        }
+        } finally {
+           // 마이크 스트림 정리
+           try {
+             const tracks = mediaRecorderRef.current?.stream?.getTracks?.() || [];
+             tracks.forEach((t) => t.stop());
+           } catch {}
+         }
       };
 
       mediaRecorderRef.current.start();
