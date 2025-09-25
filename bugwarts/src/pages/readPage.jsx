@@ -57,7 +57,7 @@ export default function ReadPage() {
 
   // AAC 버튼 클릭
   const handleAacClick = (aac) => {
-    console.log('🖱 handleAacClick 호출됨, aacId:', aacId);
+    console.log('🖱 handleAacClick 호출됨, aac:', aac);
     setSelectedAac(aac);
     setIsModalOpen(true);
     setIsAacClicked(true);

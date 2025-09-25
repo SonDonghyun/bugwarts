@@ -114,10 +114,10 @@ export const useUserStore = create((set) => ({
   // record Page % 
   loadProgressBooks: async (status, page = 0, size = 10) => {
     try {
-      console.log(`🚀 loadProgressBooks 실행됨 (status=${status})`);
+      console.log(`loadProgressBooks 실행됨 (status=${status})`);
       const token = localStorage.getItem('accessToken');
       const data = await fetchProgressBooks(status, page, size, token);
-      console.log(`📚 ${status} 응답:`, data);
+      console.log(`${status} 응답:`, data);
 
       if (status === "COMPLETE") {
         set((state) => ({
