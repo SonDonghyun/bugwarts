@@ -56,14 +56,14 @@ export default function ReadPage() {
   };
 
   // AAC 버튼 클릭
-  const handleAacClick = (aacId) => {
+  const handleAacClick = (aac) => {
     console.log('🖱 handleAacClick 호출됨, aacId:', aacId);
-    setSelectedAac(aacId);
+    setSelectedAac(aac);
     setIsModalOpen(true);
     setIsAacClicked(true);
 
-    if (aacId != undefined) {
-      increaseAAC(aacId);
+    if (aac.id !== undefined) {
+      increaseAAC(aac.id);
     }
     setTimeout(() => setIsAacClicked(false), 320);
   };
@@ -157,7 +157,7 @@ export default function ReadPage() {
             className="aac-card"
             role="button"
             tabIndex={0}
-            onClick={() => handleAacClick(aac.id)}
+            onClick={() => handleAacClick(aac)}
             onKeyDown={(e) => handleAacKeyDown(e, aac.id)}
             aria-label={`AAC-${idx}`}
           >
