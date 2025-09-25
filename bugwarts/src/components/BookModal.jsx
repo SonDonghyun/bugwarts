@@ -77,7 +77,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
               <span
                 style={{ color: 'white', fontWeight: 'bold', fontSize: '20px' }}
               >
-                {progress}%
+                {progress ?? 0}%
               </span>
             </DottedCard>
 
