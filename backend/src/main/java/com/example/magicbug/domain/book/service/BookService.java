@@ -189,12 +189,6 @@ public class BookService {
         );
     }
 
-
-    @Cacheable(
-        cacheNames = "TodayPicks",
-        key = "#memberId + ':' + T(java.time.LocalDate).now(T(java.time.ZoneId).of('Asia/Seoul'))",
-        sync = true
-    )
     public List<TodayPickRes> todayPick(Long memberId) {
         if(memberId != 0) {
             memberRepository.findById(memberId)
