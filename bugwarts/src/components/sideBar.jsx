@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './sideBar.css';
 import DottedCard from './dottedCard';
 import { useAuthStore } from '../stores/useAuthStore';
@@ -11,8 +11,14 @@ import dragon from '../assets/dragon.png';
 
 function SideBar() {
   const location = useLocation();
+  // const navigate = useNavigate
 
   const { isLoggedIn, logout } = useAuthStore();
+
+  const handleLogout = () => {
+    logout();
+    window.location.replace('/')
+  }
 
   const items = [
     {
@@ -54,7 +60,7 @@ function SideBar() {
       border: '#F59E0B',
       iconSize: '75px',
       link: isLoggedIn ? '#' : '/login',
-      onClick: isLoggedIn ? logout : null,
+      onClick: isLoggedIn ? handleLogout : null,
     },
   ];
 

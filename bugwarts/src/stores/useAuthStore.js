@@ -65,3 +65,8 @@ export const useAuthStore = create((set) => ({
     }
   },
 }));
+
+// ✅ 개발자도구에서 접근 가능하도록 추가
+if (process.env.NODE_ENV === 'development') {
+  window.useAuthStore = useAuthStore;
+}
