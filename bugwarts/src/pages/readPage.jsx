@@ -54,7 +54,7 @@ export default function ReadPage() {
 
   // AAC 버튼 클릭
   const handleAacClick = (aacId) => {
-    console.log("🖱 handleAacClick 호출됨, aacId:", aacId);
+    console.log('🖱 handleAacClick 호출됨, aacId:', aacId);
     setIsModalOpen(true);
     setIsAacClicked(true);
 
@@ -136,16 +136,17 @@ export default function ReadPage() {
       </div> */}
       <div className={`aac-container ${isAacClicked ? 'clicked' : ''}`}>
         {currentPageData?.aacList?.map((aac, idx) => (
-          <img
+          <div
             key={idx}
-            src={aac.url}
-            alt={`aac-${idx}`}
-            onClick={() => handleAacClick(aac.Id)} 
-            onKeyDown={(e) => handleAacKeyDown(e, aac.Id)}
+            className="aac-card"
             role="button"
             tabIndex={0}
+            onClick={() => handleAacClick(aac.Id)}
+            onKeyDown={(e) => handleAacKeyDown(e, aac.Id)}
             aria-label={`AAC-${idx}`}
-          />
+          >
+            <img src={aac.url} alt={`aac-${idx}`} />
+          </div>
         ))}
       </div>
       {/* Follow modal */}
