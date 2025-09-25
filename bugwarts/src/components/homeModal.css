@@ -1,0 +1,15 @@
+.homeModal-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5000;
+  display: flex;
+}
+
+.homeModal-Title {
+  font-size: 45px;
+}
+
+.homeModal-LoginBtn {
+}
