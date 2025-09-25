@@ -21,12 +21,14 @@ public class MemberPageController {
     private final MemberPageService memberPageService;
 
     @PostMapping("/record")
-    public ResponseEntity<ApiResponse<MemberPageRes>> saveRecording(
-        @AuthenticationPrincipal CustomUserDetail customUserDetail,
-        @RequestParam Long pageId,
-        @RequestParam String fileName
-    ) {
-        MemberPage memberPage = memberPageService.saveRecording(customUserDetail.id(), pageId, fileName);
-        return ApiResponse.create(MemberPageRes.fromEntity(memberPage));
-    }
+  public ResponseEntity<ApiResponse<MemberPageRes>> saveRecordingByNumber(
+      @AuthenticationPrincipal CustomUserDetail customUserDetail,
+      @RequestParam Long bookId,
+      @RequestParam Integer pageNumber,
+      @RequestParam String fileName
+  ) {
+              MemberPage memberPage = memberPageService
+                      .saveRecordingByBookAndPageNumber(customUserDetail.id(), bookId, pageNumber, fileName);
+              return ApiResponse.create(MemberPageRes.fromEntity(memberPage));
+          }
 }
