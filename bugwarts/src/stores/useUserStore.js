@@ -5,6 +5,7 @@ import {
   recommendBooks,
   updateCurrentPage,
   increaseAACInteraction ,
+  fetchProgressBooks,
 } from '../api/userAPI';
 // import axios from "../api/index";
 
@@ -14,6 +15,11 @@ export const useUserStore = create((set) => ({
   myBooks: [],
   recentBooks: [],
   recommendBooksList: [],
+   progressBooks: {  
+    complete: [],
+    inProgress: [],
+    notStarted: [],
+  },
   error: null,
 
   // 1. 내가 읽은 책
@@ -120,4 +126,34 @@ export const useUserStore = create((set) => ({
       console.log('AAC 상호작용 증가 실패:', err);
     }
   },
+
+  loadProgressBooks: async (status, page = 0, size = 10) => {
+    try {
+      console.log(`🚀 loadProgressBooks 실행됨 (status=${status})`);
+      const token = localStorage.getItem('accessToken');
+      const data = await fetchProgressBooks(status, page, size, token);
+      console.log(`📚 ${status} 응답:`, data);
+
+      if (status === "COMPLETE") {
+        set((state) => ({
+          progressBooks: { ...state.progressBooks, complete: data.content },
+          error: null,
+        }));
+      } else if (status === "IN_PROGRESS") {
+        set((state) => ({
+          progressBooks: { ...state.progressBooks, inProgress: data.content },
+          error: null,
+        }));
+      } else if (status === "NOT_STARTED") {
+        set((state) => ({
+          progressBooks: { ...state.progressBooks, notStarted: data.content },
+          error: null,
+        }));
+      }
+    } catch (err) {
+      console.error(`${status} 불러오기 실패:`, err);
+      set({ error: `${status} 불러오기 실패` });
+    }
+  },
+
 }));
