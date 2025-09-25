@@ -8,6 +8,8 @@ import com.example.magicbug.domain.member.memberpage.exception.NotFoundMemberPag
 import io.micrometer.common.lang.NonNull;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface MemberPageRepository extends JpaRepository<MemberPage, MemberPageId> {
 
@@ -17,5 +19,16 @@ public interface MemberPageRepository extends JpaRepository<MemberPage, MemberPa
         return findByMemberAndPage(user, page)
             .orElseThrow(() -> new NotFoundMemberPageException(user.getId(), page.getId()));
     }
+
+    @Query("""
+        SELECT COUNT(mp)
+        FROM MemberPage mp
+        WHERE mp.member.id = :memberId
+          AND mp.page.book.id = :bookId
+          AND mp.page.readingSentence IS NOT NULL
+          AND mp.url IS NOT NULL
+    """)
+    long countRecordedPagesForBook(@Param("memberId") Long memberId,
+        @Param("bookId") Long bookId);
 
 }

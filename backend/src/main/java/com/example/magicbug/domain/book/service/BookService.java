@@ -23,6 +23,7 @@ import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
 import com.example.magicbug.domain.member.memberpage.repository.MemberPageRepository;
 import com.example.magicbug.domain.page.entity.PageAac;
 import com.example.magicbug.domain.page.repository.PageAacRepository;
+import com.example.magicbug.domain.page.repository.PageRepository;
 import java.util.Arrays;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -49,6 +50,7 @@ public class BookService {
     private final MemberPageRepository memberPageRepository;
     private final MemberRepository memberRepository;
     private final PageAacRepository pageAacRepository;
+    private final PageRepository pageRepository;
 
     private String preprocessSearchTerm(String term) {
         log.info("전처리 입력: '{}'", term);
@@ -114,18 +116,15 @@ public class BookService {
 
         MemberBookId memberBookId = MemberBookId.of(member, book);
         MemberBook memberBook = memberBookRepository.findById(memberBookId)
-            .orElseGet(() -> {
-                MemberBook newMemberBook = MemberBook.of(member, book, 0);
-                return memberBookRepository.save(newMemberBook);
-            });
+            .orElseGet(() -> memberBookRepository.save(MemberBook.of(member, book, 0)));
 
         int totalPages = book.getPages().size();
-
         int readPages = memberBookRepository.findById(MemberBookId.of(member, book))
-            .map(MemberBook::getReadPage)
-            .orElse(0);
+            .map(MemberBook::getReadPage).orElse(0);
 
-        int progress = (totalPages > 0) ? (int) ((readPages * 100.0) / totalPages) : 0;
+        long totalRecordable = pageRepository.countRecordablePages(book.getId());
+        long recorded        = memberPageRepository.countRecordedPagesForBook(member.getId(), book.getId());
+        int progress = (totalRecordable > 0) ? (int)((recorded * 100.0) / totalRecordable) : 0;
 
         List<InteractionRes> interactions = bookInteractionRepository.findByBookId(book.getId()).stream()
                 .map(bi -> InteractionRes.from(bi.getId().getInteractionId()))
