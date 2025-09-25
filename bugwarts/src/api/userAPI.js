@@ -46,9 +46,9 @@ export const updateCurrentPage = (bookId, currentPage, token) =>
     ).then(getResponseData);
 
   // AAC 상호작용  
-export const increaseAACInteraction = (accId, token) =>
+export const increaseAACInteraction = (aacId, token) =>
     axios.patch(
-        `${BASE_URL}/member/aacs/${accId}/increase`,
+        `${BASE_URL}/member/aacs/${aacId}/increase`,
         {},
         {
             headers: {Authorization:`Bearer ${token}` },
