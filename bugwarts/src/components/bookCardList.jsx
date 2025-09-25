@@ -11,7 +11,7 @@ export default function BookGrid() {
    
   
   useEffect(() => {
-    loadRecommendBooks(0, 10); // 첫 페이지, 10개 불러오기
+    loadRecommendBooks(0, 100); // 첫 페이지, 10개 불러오기
   }, [loadRecommendBooks]);
 
 
