@@ -109,11 +109,10 @@ SELECT
     b.id   AS bookId,
     b.title AS title,
     b.cover AS cover,
-    /* progress: recordable(=readingSentence 있는 페이지) 대비 녹음된 페이지 비율(정수) */
+    /* progress: 전체 페이지 대비 녹음된 페이지 비율 */
     CASE 
-        WHEN SUM(CASE WHEN p.readingSentence IS NOT NULL THEN 1 ELSE 0 END) = 0 THEN 0
-        ELSE (SUM(CASE WHEN mp.url IS NOT NULL THEN 1 ELSE 0 END) * 100) /
-             SUM(CASE WHEN p.readingSentence IS NOT NULL THEN 1 ELSE 0 END)
+        WHEN COUNT(p) = 0 THEN 0
+        ELSE (SUM(CASE WHEN mp.url IS NOT NULL THEN 1 ELSE 0 END) * 100) / COUNT(p)
     END AS progress
 FROM Book b
 JOIN b.pages p
@@ -121,32 +120,14 @@ LEFT JOIN MemberPage mp
   ON mp.page = p AND mp.member.id = :memberId
 GROUP BY b.id, b.title, b.cover
 HAVING
-  ( :status = 'COMPLETE'
-      AND (
-        CASE 
-          WHEN SUM(CASE WHEN p.readingSentence IS NOT NULL THEN 1 ELSE 0 END) = 0 THEN 0
-          ELSE (SUM(CASE WHEN mp.url IS NOT NULL THEN 1 ELSE 0 END) * 100) /
-               SUM(CASE WHEN p.readingSentence IS NOT NULL THEN 1 ELSE 0 END)
-        END
-      ) = 100 )
+  ( :status = 'COMPLETE' AND 
+    (SUM(CASE WHEN mp.url IS NOT NULL THEN 1 ELSE 0 END) * 100) / COUNT(p) = 100 )
   OR
-  ( :status = 'IN_PROGRESS'
-      AND (
-        CASE 
-          WHEN SUM(CASE WHEN p.readingSentence IS NOT NULL THEN 1 ELSE 0 END) = 0 THEN 0
-          ELSE (SUM(CASE WHEN mp.url IS NOT NULL THEN 1 ELSE 0 END) * 100) /
-               SUM(CASE WHEN p.readingSentence IS NOT NULL THEN 1 ELSE 0 END)
-        END
-      ) BETWEEN 50 AND 99 )
+  ( :status = 'IN_PROGRESS' AND 
+    (SUM(CASE WHEN mp.url IS NOT NULL THEN 1 ELSE 0 END) * 100) / COUNT(p) BETWEEN 50 AND 99 )
   OR
-  ( :status = 'NOT_STARTED'
-      AND (
-        CASE 
-          WHEN SUM(CASE WHEN p.readingSentence IS NOT NULL THEN 1 ELSE 0 END) = 0 THEN 0
-          ELSE (SUM(CASE WHEN mp.url IS NOT NULL THEN 1 ELSE 0 END) * 100) /
-               SUM(CASE WHEN p.readingSentence IS NOT NULL THEN 1 ELSE 0 END)
-        END
-      ) BETWEEN 1 AND 49 )
+  ( :status = 'NOT_STARTED' AND 
+    (SUM(CASE WHEN mp.url IS NOT NULL THEN 1 ELSE 0 END) * 100) / COUNT(p) BETWEEN 1 AND 49 )
 """)
     Page<BookProgressRes> findBooksProgressByStatus(
         @Param("memberId") Long memberId,
