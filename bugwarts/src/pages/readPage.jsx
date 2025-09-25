@@ -21,7 +21,7 @@ export default function ReadPage() {
   const [isAacClicked, setIsAacClicked] = useState(false);
 
   // Zustand에서 데이터 가져오기
-  const {updatePage} = useUserStore();
+  const { updatePage } = useUserStore();
   const { bookId, title, totalPages, pages, selectedReader, fetchBookDetail } =
     useBookStore();
 
@@ -36,6 +36,9 @@ export default function ReadPage() {
   const currentContent =
     pages.find((p) => p.pageNumber === currentPage)?.content || '';
 
+  // aacList 가져오기위해 추가함 =========================================================================
+  const currentPageData = pages.find((p) => p.pageNumber === currentPage);
+
   const goToPrevPage = () => {
     if (currentPage > 1) {
       setCurrentPage((prev) => prev - 1);
@@ -45,8 +48,8 @@ export default function ReadPage() {
   const goToNextPage = () => {
     if (currentPage < totalPages) {
       const next = currentPage + 1;
-    setCurrentPage(next);
-    updatePage(bookId, next)
+      setCurrentPage(next);
+      updatePage(bookId, next);
     }
   };
 
@@ -69,6 +72,11 @@ export default function ReadPage() {
       {/* 책 배경 + 본문 */}
       <div className="read-back-wrapper">
         <img src={Book} alt="book" className="read-back" />
+        <div className="book-picture">
+          {currentPageData?.pageUrl && (
+            <img src={currentPageData.pageUrl} alt="삽화" />
+          )}
+        </div>
 
         <div className="book-text" key={currentPage}>
           {currentContent
@@ -109,7 +117,7 @@ export default function ReadPage() {
       )}
 
       {/* AAC 버튼 */}
-      <div
+      {/* <div
         className={`aac-container ${isAacClicked ? 'clicked' : ''}`}
         onClick={handleAacClick}
         onKeyDown={handleAacKeyDown}
@@ -119,6 +127,19 @@ export default function ReadPage() {
       >
         <img src="src/assets/aac1.png" alt="aac1" />
         <img src="src/assets/aac2.png" alt="aac2" />
+      </div> */}
+
+      <div
+        className={`aac-container ${isAacClicked ? 'clicked' : ''}`}
+        onClick={handleAacClick}
+        onKeyDown={handleAacKeyDown}
+        role="button"
+        tabIndex={0}
+        aria-label="AAC 열기"
+      >
+        {currentPageData?.aacList?.map((aac, idx) => (
+          <img key={idx} src={aac.url} />
+        ))}
       </div>
 
       {/* Follow modal */}
