@@ -4,17 +4,22 @@ import com.example.magicbug.domain.book.entity.Book;
 import com.example.magicbug.domain.book.repository.BookRepository;
 import com.example.magicbug.domain.member.entity.Member;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
+import com.example.magicbug.domain.member.memberbook.dto.BookProgressRes;
 import com.example.magicbug.domain.member.memberbook.dto.RecommendBook;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.MemberReadingStatsRes;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook;
 import com.example.magicbug.domain.member.memberbook.entity.MemberBook.MemberBookId;
+import com.example.magicbug.domain.member.memberbook.entity.ProgressStatus;
 import com.example.magicbug.domain.member.memberbook.repository.MemberBookRepository;
 import com.example.magicbug.domain.member.repository.MemberRepository;
 import jakarta.transaction.Transactional;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -85,5 +90,9 @@ public class MemberBookService {
             .recommendByAac(memberId, 20, PageRequest.of(page, size));
 
         return recommendedBooks.map(RecentBookRes::from);
+    }
+
+    public Page<BookProgressRes> getBooksByRecordingProgress(Long memberId, ProgressStatus status, Pageable pageable) {
+        return bookRepository.findBooksProgressByStatus(memberId, status.name(), pageable);
     }
 }
