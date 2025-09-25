@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './readPage.css';
 import DottedCard from '../components/dottedCard';
 import VoiceModal from '../components/voiceModal';
@@ -18,6 +18,8 @@ export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [isAacClicked, setIsAacClicked] = useState(false);
+  const [selectedAac, setSelectedAac] = useState(null);
+  const modalRef = useRef(null);
 
   // Zustand에서 데이터 가져오기
   const { updatePage, increaseAAC } = useUserStore();
@@ -55,6 +57,7 @@ export default function ReadPage() {
   // AAC 버튼 클릭
   const handleAacClick = (aacId) => {
     console.log('🖱 handleAacClick 호출됨, aacId:', aacId);
+    setSelectedAac(aacId);
     setIsModalOpen(true);
     setIsAacClicked(true);
 
@@ -70,6 +73,18 @@ export default function ReadPage() {
       handleAacClick(aacId);
     }
   };
+
+  const handleOutsideClick = (e) => {
+    if (modalRef.current && !modalRef.current.contains(e.target)) {
+      setIsModalOpen(false); // ✅ 모달 외부 클릭 시 닫기
+    }
+  };
+
+  useEffect(() => {
+    if (isModalOpen) document.addEventListener('mousedown', handleOutsideClick);
+    else document.removeEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [isModalOpen]);
 
   return (
     <div className="readBook-container">
@@ -160,10 +175,12 @@ export default function ReadPage() {
 
       {/* ReadBookModal */}
       {isModalOpen && (
-        <div className="read-bookModal">
-          <ReadBookModal onClose={() => setIsModalOpen(false)}>
-            <Aac />
-          </ReadBookModal>
+        <div className="read-bookModal-overlay">
+          <div className="read-bookModal" ref={modalRef}>
+            <ReadBookModal selectedAac={selectedAac}>
+              <Aac />
+            </ReadBookModal>
+          </div>
         </div>
       )}
 

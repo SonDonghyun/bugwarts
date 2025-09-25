@@ -202,11 +202,6 @@
   border-radius: 6px;
 }
 
-/* 마우스 오버는 살짝 올라오는 정도로 자연스럽게 */
-.aac-container:hover {
-  transform: translateY(-6px) scale(1.03);
-}
-
 /* 클릭(팝) 애니메이션: 위로 톡 튀었다가 부드럽게 원위치 */
 @keyframes aac-pop {
   0% {
@@ -221,13 +216,6 @@
   100% {
     transform: translateY(0) scale(1);
   }
-}
-
-/* 클래스 기반 실행 — JS에서 토글 */
-.aac-container.clicked {
-  animation: aac-pop 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  /* 클릭시에 살짝 그림자 강조 */
-  box-shadow: 0 10px 26px rgba(2, 63, 134, 0.16);
 }
 
 .home-button {
