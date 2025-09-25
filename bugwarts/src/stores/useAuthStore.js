@@ -66,5 +66,5 @@ export const useAuthStore = create(
         set({ error: '로그아웃 실패'});
       }
     },
-  }))
+  }), { name: 'AuthStore' })
 );

@@ -84,5 +84,5 @@ export const useBookStore = create(
         set({ books: [], error: '오늘의 책 호출 실패'})
       }
     },
-  }))
+  }), { name: 'BookStore' })
 );
