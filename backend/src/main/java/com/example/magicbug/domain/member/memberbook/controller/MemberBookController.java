@@ -1,14 +1,18 @@
 package com.example.magicbug.domain.member.memberbook.controller;
 
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
+import com.example.magicbug.domain.member.memberbook.dto.BookProgressRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.MemberReadingStatsRes;
 import com.example.magicbug.domain.member.memberbook.dto.response.UpdatePageReq;
+import com.example.magicbug.domain.member.memberbook.entity.ProgressStatus;
 import com.example.magicbug.domain.member.memberbook.service.MemberBookService;
 import com.example.magicbug.global.common.response.ApiResponse;
 import com.example.magicbug.global.security.oauth2.dto.CustomUserDetail;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,6 +55,19 @@ public class MemberBookController {
         @RequestParam(defaultValue = "10", required = false) int size) {
 
         return ApiResponse.ok(memberBookService.getCompletedBooks(customUserDetail.id(), page, size));
+    }
+
+    @GetMapping("/book/progress")
+    public ResponseEntity<ApiResponse<Page<BookProgressRes>>> getBooksByRecordingProgress(
+        @AuthenticationPrincipal CustomUserDetail customUserDetail,
+        @RequestParam ProgressStatus status,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<BookProgressRes> res =
+            memberBookService.getBooksByRecordingProgress(customUserDetail.id(), status, pageable);
+        return ApiResponse.ok(res);
     }
 
     // 읽은 페이지 수 업데이트
