@@ -1,8 +1,23 @@
+import { useState, useEffect } from "react";
 import './readBookModal.css';
 import DottedCard from '../components/dottedCard';
 import Lottie  from 'react-lottie-player';
 
 function readBookModal({ children, selectedAac }) {
+
+  const [lottieData, setLottieData] = useState(null);
+
+  useEffect(() => {
+    if (selectedAac?.lottie) {
+      fetch(selectedAac.lottie)
+        .then((res) => res.json())
+        .then((data) => setLottieData(data))
+        .catch((err) => console.error("로띠 불러오기 실패:", err));
+    } else {
+      setLottieData(null);
+    }
+  }, [selectedAac]);
+
   return (
     <div className="readBookModal-container">
       <DottedCard
@@ -36,7 +51,7 @@ function readBookModal({ children, selectedAac }) {
               <Lottie
                 loop
                 play
-                src={selectedAac.lottie}
+                animationData={lottieData}
                 style={{ width: 200, height: 200 }}
               />
             )}
