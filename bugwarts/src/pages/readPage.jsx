@@ -161,16 +161,6 @@ export default function ReadPage() {
             onKeyDown={(e) => handleAacKeyDown(e, aac.id)}
             aria-label={`AAC-${idx}`}
           >
-            {/* {aac.lottie ? (
-              <Lottie
-                loop
-                play
-                src={aac.lottie} 
-                style={{ width: 80, height: 80 }} // 원하는 크기 조절
-              />
-            ) : (
-              <img src={aac.url} alt={aac.name} />
-            )} */}
         <img src={aac.url} alt={`aac-${idx}`} />
           </div>
         ))}
