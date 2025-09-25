@@ -23,8 +23,8 @@ public class MemberPageService {
     private String bucketName;
 
     @Transactional
-    public MemberPage saveRecording(Long userId, Long pageId, String fileName) {
-        Member user = memberRepository.findById(userId)
+    public MemberPage saveRecording(Long memberId, Long pageId, String fileName) {
+        Member user = memberRepository.findById(memberId)
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
         Page page = pageRepository.findById(pageId)
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 페이지입니다."));

@@ -4,8 +4,10 @@ import com.example.magicbug.domain.member.memberpage.dto.response.MemberPageRes;
 import com.example.magicbug.domain.member.memberpage.entity.MemberPage;
 import com.example.magicbug.domain.member.memberpage.service.MemberPageService;
 import com.example.magicbug.global.common.response.ApiResponse;
+import com.example.magicbug.global.security.oauth2.dto.CustomUserDetail;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -18,14 +20,13 @@ public class MemberPageController {
 
     private final MemberPageService memberPageService;
 
-    // TODO: requestbody로 filname받아오기
     @PostMapping("/record")
     public ResponseEntity<ApiResponse<MemberPageRes>> saveRecording(
-        @RequestParam Long memberId, // 나중에 토큰에서 가져오는걸로 변경
+        @AuthenticationPrincipal CustomUserDetail customUserDetail,
         @RequestParam Long pageId,
         @RequestParam String fileName
     ) {
-        MemberPage memberPage = memberPageService.saveRecording(memberId, pageId, fileName);
+        MemberPage memberPage = memberPageService.saveRecording(customUserDetail.id(), pageId, fileName);
         return ApiResponse.create(MemberPageRes.fromEntity(memberPage));
     }
 }

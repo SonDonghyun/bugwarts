@@ -42,10 +42,13 @@ public class S3Service {
         return presignedRequest.url().toString();
     }
 
-    public PresignedUrlRes generateUploadUrl(String objectKey, String contentType) {
+    public PresignedUrlRes generateUploadUrl(String fileName, String contentType) {
+
+        String s3Key = "녹음/" + fileName;
+
         PutObjectRequest putObjectRequest = PutObjectRequest.builder()
             .bucket(bucket)
-            .key(objectKey)
+            .key(s3Key)
             .contentType(contentType)
             .build();
 
