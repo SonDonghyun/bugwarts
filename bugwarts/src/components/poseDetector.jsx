@@ -11,7 +11,7 @@ const WASM_ROOT =
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm";
 const HOLISTIC_MODEL =
   "https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/latest/holistic_landmarker.task";
-const onnxUrl = "/models/gesture_v4.onnx";
+const onnxUrl = "/ai/gesture_v4.onnx";
 const stride = 1;
 const emaAlpha = 0.6;
 const threshold = 0.7;
