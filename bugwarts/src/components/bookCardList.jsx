@@ -9,19 +9,13 @@ export default function BookGrid({ books }) {
   const { recommendBooksList, loadRecommendBooks, error } = useUserStore();
   const [selectedBook, setSelectedBook] = useState(null);
   
-  const {
-    keyword,
-    minpage,
-    maxpage,
-    protagonist,
-    fetchBookSearch,
-  } = useUserStore();
+  const { fetchBookSearch } = useUserStore();
   
   useEffect(() => {
     if(books == null) {
       loadRecommendBooks(0, 100); // 첫 페이지, 10개 불러오기
     } else {
-      fetchBookSearch({ keyword, minpage, maxpage, protagonist })
+      fetchBookSearch()
     }
   }, [loadRecommendBooks, fetchBookSearch, books]);
 
