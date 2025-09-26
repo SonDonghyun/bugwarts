@@ -502,7 +502,7 @@ export default function ReadPage() {
       {speakActive &&
         Array.isArray(readingSentences) &&
         readingSentences.length > 0 && (
-          <FollowSpeak sentence={readingSentences[currentPage - 1]?.readingSentence} />
+          <FollowSpeak sentence={readingSentences[currentPage - 1]} />
         )}
 
       {/* StoryMap 모달 */}
