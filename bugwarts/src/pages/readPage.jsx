@@ -34,7 +34,7 @@ export default function ReadPage() {
   const [selectedAac, setSelectedAac] = useState(null);
   const modalRef = useRef(null);
 
-  // ✅ 낭독 설정: 로컬스토리지에서 로드 (없으면 기본 false/친구)
+  // 낭독 설정: 로컬스토리지에서 로드 (없으면 기본 false/친구)
   const [narrationEnabled, setNarrationEnabled] = useState(
     localStorage.getItem('narrationEnabled') === 'true',
   );
@@ -42,7 +42,7 @@ export default function ReadPage() {
     localStorage.getItem('narrationVoice') || 'friend',
   );
 
-  // ✅ UI → 실제 TTS 보이스명 매핑
+  // UI → 실제 TTS 보이스명 매핑
   const voiceNameByUi = {
     mom: 'shimmer',
     dad: 'onyx',
