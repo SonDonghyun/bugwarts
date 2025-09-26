@@ -1,0 +1,60 @@
+.board-container {
+  /* border: 1px solid blue; */
+  height: 90%;
+  width: 90%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #844a39;
+  border-radius: 20px;
+}
+
+.board-box {
+  height: 85%;
+  width: 92%;
+  background-color: #a17850;
+  border-radius: 15px;
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2), 4px 4px 8px rgba(0, 0, 0, 0.2),
+    6px 6px 12px rgba(0, 0, 0, 0.15), 8px 8px 16px rgba(0, 0, 0, 0.1);
+
+  display: flex; /* 가로 정렬을 위한 flex */
+  flex-direction: row; /* 기본값이 row라 생략 가능 */
+  justify-content: space-around; /* 카드 사이 간격 조절 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 20px; /* 카드 간격 */
+}
+
+.book-card {
+  width: 120px;
+  height: 180px; /* 책 표지에 맞춰 높이 설정 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  perspective: 1000px; /* 3D 효과를 줄 경우 */
+}
+
+.book-cover {
+  width: 100px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 5px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.book-card:hover .book-cover {
+  transform: translateY(-5px);
+}
+
+.book-title {
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.book-progress {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #666;
+}

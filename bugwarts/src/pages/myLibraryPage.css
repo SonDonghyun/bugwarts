@@ -1,0 +1,164 @@
+.library-container {
+  display: flex;
+  flex-direction: column;
+  width: 93%;
+  height: 500px;
+  gap: 24px;
+  margin-bottom: 2%;
+  padding: 10px 0px;
+  margin-top: 1%;
+  overflow: hidden; /* border-radius가 안먹는 이유는 이것 때문 */
+  -webkit-background-clip: padding-box; /* padding 영역까지 배경이 클립되도록 */
+  background-clip: padding-box;
+
+  /* 스크롤 숨기기 */
+  -ms-overflow-style: none; /* IE, Edge */
+  scrollbar-width: none; /* Firefox */
+  overflow-y: auto;
+}
+
+.book-section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 3.5%;
+  margin-left: 1%;
+}
+
+h2.section-title {
+  display: inline-block !important;
+  position: absolute;
+  width: auto !important;
+  top: -15%;
+  left: -1%;
+  margin: 0;
+  background-color: #023f86;
+  color: #fff;
+  padding: 6px 15px;
+  border-radius: 18px;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.books-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  min-height: 180px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.book-item {
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.book-item:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.book-cover {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.book-title {
+  margin-top: 8px;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: #023f86;
+}
+
+.mylibrary-airplane {
+  position: fixed;
+  top: 10%;
+  left: 33%;
+  z-index: 1000;
+}
+
+@keyframes airplane-float {
+  0% {
+    transform: translate(0, 0) rotate(-5deg);
+  }
+  25% {
+    transform: translate(10px, -10px) rotate(5deg);
+  }
+  50% {
+    transform: translate(0, -15px) rotate(-5deg);
+  }
+  75% {
+    transform: translate(-10px, -10px) rotate(5deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(-5deg);
+  }
+}
+
+/* 떠다니는 애니메이션 */
+@keyframes airplane-float {
+  0% {
+    transform: translate(0, 0) rotate(-5deg);
+  }
+  25% {
+    transform: translate(10px, -10px) rotate(5deg);
+  }
+  50% {
+    transform: translate(0, -15px) rotate(-5deg);
+  }
+  75% {
+    transform: translate(-10px, -10px) rotate(5deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(-5deg);
+  }
+}
+
+/* 클릭 시 터지는 효과 */
+@keyframes airplane-click {
+  0% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.3) translateY(-20px) rotate(20deg);
+  }
+  60% {
+    transform: scale(1.1) translateY(-10px) rotate(-10deg);
+  }
+  100% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+.mylibrary-airplane img {
+  width: 120px;
+  animation: airplane-float 4s ease-in-out infinite;
+  transition: transform 0.3s;
+  cursor: pointer;
+}
+
+.mylibrary-airplane img:hover {
+  transform: scale(1.2) rotate(10deg);
+}
+
+/* 클릭 시 airplane-click 애니메이션 적용 */
+.mylibrary-airplane img.clicked {
+  animation: airplane-click 0.6s ease forwards;
+}

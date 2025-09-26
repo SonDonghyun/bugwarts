@@ -1,0 +1,110 @@
+{
+  "bookId": 3,
+  "title": "핑키의 행복한하루",
+  "plot": "핑키가 친구를 만나 행복하게 하루를 보내는 이야기",
+  "cover": "src/assets/book3.png",
+  "totalPages": 15,
+  "readPages": 0,
+  "progress": 0,
+  "interactions": [],
+  "pages": [
+    {
+      "pageNumber": 1,
+      "content": "핑키의 행복한하루\nBy 요술벌레",
+      "readingSentence": "핑키의 행복한하루",
+      "recordUrl": null,
+      "aacList": []
+    },
+    {
+      "pageNumber": 2,
+      "content": "핑키가 아침에 눈을 떴어요. 핑키가 잠에서 깨어났어요.",
+      "readingSentence": "핑키가 아침에 눈을 떴어요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "아침", "깨어났어요"]
+    },
+    {
+      "pageNumber": 3,
+      "content": "핑키가 귀를 쫑긋 세우고 들어요. 엄마의 목소리를 듣고 있어요.",
+      "readingSentence": "핑키가 귀를 쫑긋 세우고 들어요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "듣다", "엄마"]
+    },
+    {
+      "pageNumber": 4,
+      "content": "핑키가 밖으로 나갔어요. 친구를 만나러 가고 있어요.",
+      "readingSentence": "핑키가 밖으로 나갔어요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "나가요", "친구", "만나요"]
+    },
+    {
+      "pageNumber": 5,
+      "content": "핑키가 깡충깡충 뛰어가요. 핑키가 친구를 찾아요.",
+      "readingSentence": "핑키가 깡충깡충 뛰어가요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "뛰어가요", "친구", "찾아요"]
+    },
+    {
+      "pageNumber": 6,
+      "content": "\"안녕!\" 핑키가 큰 소리로 말했어요. 핑키가 친구에게 인사했어요.",
+      "readingSentence": "안녕!",
+      "recordUrl": null,
+      "aacList": ["돼지", "친구", "인사하다"]
+    },
+    {
+      "pageNumber": 7,
+      "content": "친구가 핑키를 보고 웃었어요. 핑키와 친구가 함께 놀아요.",
+      "readingSentence": "친구가 핑키를 보고 웃었어요.",
+      "recordUrl": null,
+      "aacList": ["친구", "돼지", "웃어요", "놀아요"]
+    },
+    {
+      "pageNumber": 8,
+      "content": "핑키가 친구를 꼭 안아주었어요. 핑키는 친구를 사랑해요.",
+      "readingSentence": "핑키가 친구를 꼭 안아주었어요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "친구", "안다", "사랑하다"]
+    },
+    {
+      "pageNumber": 9,
+      "content": "\"사랑해요!\" 핑키가 속삭였어요. 친구도 핑키를 사랑해요.",
+      "readingSentence": "사랑해요!",
+      "recordUrl": null,
+      "aacList": ["친구", "돼지", "사랑하다"]
+    },
+    {
+      "pageNumber": 10,
+      "content": "핑키가 두 손을 모아 기도해요. 핑키가 행복하게 기도해요.",
+      "readingSentence": "핑키가 두 손을 모아 기도해요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "빌어요", "행복해요"]
+    },
+    {
+      "pageNumber": 11,
+      "content": "핑키가 친구를 위해 기도했어요. 친구와 함께여서 행복해요.",
+      "readingSentence": "핑키가 친구를 위해 기도했어요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "빌어요", "친구", "행복해요"]
+    },
+    {
+      "pageNumber": 12,
+      "content": "해가 뉘엿뉘엿 넘어가요. 핑키는 집으로 돌아가요.",
+      "readingSentence": "해가 뉘엿뉘엿 넘어가요.",
+      "recordUrl": null,
+      "aacList": ["해님", "돼지", "집", "돌아가요"]
+    },
+    {
+      "pageNumber": 13,
+      "content": "핑키는 따뜻한 이불 속으로 들어갔어요. 핑키는 이제 자려고 해요.",
+      "readingSentence": "핑키는 따뜻한 이불 속으로 들어갔어요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "이불", "따뜻해요", "잠자다"]
+    },
+    {
+      "pageNumber": 14,
+      "content": "핑키는 사랑하는 마음으로 잠이 들었어요. 핑키는 행복하게 자요.",
+      "readingSentence": "핑키는 사랑하는 마음으로 잠이 들었어요.",
+      "recordUrl": null,
+      "aacList": ["돼지", "사랑하다", "잠자다"]
+    }
+  ]
+}

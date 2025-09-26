@@ -1,0 +1,71 @@
+.home-my-library-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.home-my-library-left,
+.home-my-library-right {
+  flex: 1; /* 좌우 1:1 비율 */
+  height: 100%; /* 부모 높이 채우기 */
+  display: flex; /* 1. 이 요소를 flex 컨테이너로 만듭니다. */
+  flex-direction: column;
+  justify-content: center; /* 3. 수직 중앙 정렬 */
+}
+
+.home-my-library-title {
+  font-size: 5vh;
+  text-align: center;
+  white-space: nowrap; /* 한 줄로 고정 */
+  margin: 0 10px; /* 좌우 간격 */
+  flex: 0 0 auto; /* 크기 고정 */
+  color: white;
+}
+
+.home-my-library-book {
+  height: 50%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.home-my-library-bookCnt {
+  color: #000000;
+  font-size: 5vh;
+  font-family: BinggraeMelona;
+}
+
+.home-my-library-cir {
+  position: relative;
+  top: 11%;
+  left: 42%;
+  z-index: 999;
+}
+
+.home-my-library-right .book-wrapper {
+  width: 160px;
+  height: 85%; /* 기존 220px → 180px로 줄임 */
+  /* position: relative; */
+  margin: 0 auto;
+  cursor: pointer;
+  border-radius: 2px;
+  overflow: hidden;
+
+  /* 입체감/그림자 유지 */
+  box-shadow: 4px 6px 12px rgba(0, 0, 0, 0.25);
+
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.home-my-library-right .book-wrapper:hover {
+  transform: translateY(-6px);
+  box-shadow: 6px 10px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* 책 표지 이미지 */
+.home-my-library-right .book-cover {
+  width: 100%;
+  height: 100%; /* wrapper 높이에 맞춰서 자동 줄어듦 */
+  object-fit: cover;
+  display: block;
+}

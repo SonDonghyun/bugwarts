@@ -1,0 +1,84 @@
+.main-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* .sidebar {
+  width: 13%;
+  height: 100%;
+} */
+
+.main-content {
+  position: relative; /* 추가 */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  height: 85%;
+  width: 100%;
+}
+
+.card-warpper {
+  width: 90%;
+  height: 73%;
+  position: absolute;
+  bottom: 0;
+  display: flex;
+}
+
+.yellow-card-inner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  margin-left: 5%;
+  margin-top: 1%;
+}
+
+.search-fix {
+  position: absolute;
+  top: 8.7%;
+  right: 10%;
+  width: 35%;
+  height: 14.8%;
+}
+
+.FilterBox {
+  position: absolute;
+  top: 7.5%;
+  z-index: 10;
+  width: 11vw;
+  height: 10vh;
+}
+
+.filter-title {
+  display: flex;
+  width: 80%;
+  height: 80%;
+  align-items: center;
+}
+
+.filter-title-text {
+  font-family: BinggraeMelona;
+  font-size: 35px;
+  color: black;
+  margin-left: 10%;
+}
+
+.FilterBox .dotted-card {
+  transition: all 0.3s ease-in-out;
+}
+
+.filter-content {
+  font-family: BinggraeMelona;
+  font-size: 2.5vh;
+}
+
+.filter-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  float: right;
+}

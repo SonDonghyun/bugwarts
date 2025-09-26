@@ -1,0 +1,111 @@
+{
+  "bookId": 1,
+  "title": "다람이의 즐거운하루",
+  "plot": "다람이의 즐거운 하루에 대한 이야기",
+  "cover": "src/assets/book1.png",
+  "totalPages": 14,
+  "readPages": 0,
+  "progress": 60,
+  "interactions": ["좋다", "생각하다", "달리다"],
+  "readingSentences": "우와 신기하다!",
+  "pages": [
+    {
+      "pageNumber": 1,
+      "content": "다람이의 즐거운하루\nBy 요술벌레",
+      "readingSentence": "다람이의 즐거운하루",
+      "recordUrl": null,
+      "aacList": ["다람쥐"]
+    },
+    {
+      "pageNumber": 2,
+      "content": "아침 해가 떴어요. 다람은 눈을 떴어요.",
+      "readingSentence": "아침 해가 떴어요. 다람은 눈을 떴어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "아침"]
+    },
+    {
+      "pageNumber": 3,
+      "content": "다람은 기지개를 켰어요. \"기분이 좋아!\" 다람이 말했어요.",
+      "readingSentence": "기분이 좋아!",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "기분좋아요"]
+    },
+    {
+      "pageNumber": 4,
+      "content": "다람은 무엇을 할까 생각했어요. 다람은 밖으로 나갔어요.",
+      "readingSentence": "다람은 무엇을 할까 생각했어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "생각해요"]
+    },
+    {
+      "pageNumber": 5,
+      "content": "다람은 나무 위를 걸었어요. 다람은 신나게 뛰어갔어요.",
+      "readingSentence": "다람은 나무 위를 걸었어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "나무", "뛰다"]
+    },
+    {
+      "pageNumber": 6,
+      "content": "다람은 동그란 도토리를 봤어요. \"이거 정말 좋다!\" 다람이 말했어요.",
+      "readingSentence": "이거 정말 좋다!",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "도토리", "기분좋아요"]
+    },
+    {
+      "pageNumber": 7,
+      "content": "다람은 도토리를 주웠어요. 다람은 도토리를 사랑했어요.",
+      "readingSentence": "다람은 도토리를 주웠어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "도토리"]
+    },
+    {
+      "pageNumber": 8,
+      "content": "다람은 친구를 만났어요. 다람은 친구와 함께 놀았어요.",
+      "readingSentence": "다람은 친구를 만났어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "친구"]
+    },
+    {
+      "pageNumber": 9,
+      "content": "다람은 도토리를 보여주었어요. \"이거 정말 좋아!\" 다람이 말했어요.",
+      "readingSentence": "이거 정말 좋아!",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "도토리"]
+    },
+    {
+      "pageNumber": 10,
+      "content": "다람은 친구와 도토리를 먹었어요. 다람은 정말 좋았어요.",
+      "readingSentence": "다람은 친구와 도토리를 먹었어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "도토리", "먹다"]
+    },
+    {
+      "pageNumber": 11,
+      "content": "해가 서쪽으로 넘어갔어요. 다람은 집으로 돌아갔어요.",
+      "readingSentence": "해가 서쪽으로 넘어갔어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "집", "돌아가요"]
+    },
+    {
+      "pageNumber": 12,
+      "content": "다람은 오늘을 생각했어요. \"오늘 정말 좋았어!\" 다람이 말했어요.",
+      "readingSentence": "오늘 정말 좋았어!",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "오늘", "생각해요"]
+    },
+    {
+      "pageNumber": 13,
+      "content": "다람은 내일을 생각했어요. 다람은 스르르 잠이 들었어요.",
+      "readingSentence": "다람은 내일을 생각했어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "내일", "생각해요", "잠들어요"]
+    },
+    {
+      "pageNumber": 14,
+      "content": "다람은 좋은 꿈을 꿨어요. 다람은 내일도 좋을 거예요.",
+      "readingSentence": "다람은 좋은 꿈을 꿨어요.",
+      "recordUrl": null,
+      "aacList": ["다람쥐", "꿈", "내일"]
+    }
+  ]
+}

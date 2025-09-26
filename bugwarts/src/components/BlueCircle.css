@@ -1,0 +1,13 @@
+.BlueCircle-container {
+  width: 45px; /* 원 크기 */
+  height: 45px;
+  border-radius: 100px; /* 완전한 원 */
+  background: linear-gradient(
+    to bottom,
+    #87eaf8 0%,
+    /* 위쪽 밝은 하늘색 */ #10def4 50%,
+    /* 중간 기본색 */ #0aaabb 100% /* 아래쪽 진한 청록색 */
+  );
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2), 4px 4px 8px rgba(0, 0, 0, 0.2),
+    2px 2px 1px rgba(0, 0, 0, 0.15), 8px 8px 16px rgba(0, 0, 0, 0.1);
+}
