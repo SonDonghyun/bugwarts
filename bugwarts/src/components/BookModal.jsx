@@ -169,7 +169,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                     {Array.isArray(readingSentences) ? (
                       readingSentences.length > 0 && (
                         <span className="sentence-tag">
-                          {readingSentences[0].readingSentence}
+                          {readingSentences[0]}
                         </span>
                       )
                     ) : (
