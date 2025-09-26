@@ -1,7 +1,7 @@
 
 import './storyMapBtn.css';
 
-function StoryMapBtn(onClick) {
+function StoryMapBtn({onClick}) {
   // 🔑 onClick prop 받기
   return (
     <div>
