@@ -246,7 +246,7 @@ export default function ReadPage() {
 
         const url = await fetchTtsObjectUrl(s, actualVoice);
 
-        // ✅ URL 받은 직후에도 내 차례 재검증(경합 차단 핵심)
+        // URL 받은 직후에도 내 차례 재검증(경합 차단 핵심)
         if (stopFlagRef.current || speakSeqRef.current !== mySeq) {
           URL.revokeObjectURL(url);
           break;

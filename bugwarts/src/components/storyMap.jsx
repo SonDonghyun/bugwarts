@@ -1,6 +1,6 @@
 import './storyMap.css';
 
-function StoryMap(storyMap) {
+function StoryMap({storyMap}) {
   return (
     <div className="storyMap-container">
       {storyMap}
