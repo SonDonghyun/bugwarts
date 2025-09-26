@@ -30,6 +30,8 @@ export default function ReadPage() {
   const [shouldPlayVideo, setShouldPlayVideo] = useState(false);
   const [successAnimationData, setSuccessAnimationData] = useState(null);
   const [animationKey, setAnimationKey] = useState(0);
+  const [poseDetectionDisabled, setPoseDetectionDisabled] = useState(false);
+  const [videoHasEnded, setVideoHasEnded] = useState(false);
 
   const videoRef = useRef(null);
   const [selectedAac, setSelectedAac] = useState(null);
@@ -121,9 +123,12 @@ export default function ReadPage() {
   // PoseDetector 결과 핸들러
   const handlePoseResult = useCallback(
     ({ idx } = {}) => {
+      if (poseDetectionDisabled) {
+        return;
+      }
+
       if (!interactionsEnabled || !firstInteractionId) {
         setPoseMatched(false);
-        console.log({idx})
         return;
       }
 
@@ -134,7 +139,7 @@ export default function ReadPage() {
 
       setPoseMatched(matched);
     },
-    [firstInteractionId, interactionsEnabled]
+    [firstInteractionId, interactionsEnabled, poseDetectionDisabled]
   );
 
   // 페이지 이동
@@ -172,23 +177,24 @@ export default function ReadPage() {
     const videoEl = videoRef.current;
     if (!videoEl) return;
 
-    if (!actActive) {
-      const setToEndFrame = () => {
-        if (!Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
-        const targetTime = Math.max(videoEl.duration - 0.05, 0);
-        try {
-          videoEl.currentTime = targetTime;
-        } catch {}
-      };
+    const setToEndFrame = () => {
+      if (!Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+      const targetTime = Math.max(videoEl.duration - 0.05, 0);
+      try {
+        videoEl.currentTime = targetTime;
+        setVideoHasEnded(true);
+      } catch {}
+    };
 
+    if (!actActive) {
       videoEl.pause();
 
       if (videoEl.readyState >= 1) {
         setToEndFrame();
+      } else {
+        videoEl.addEventListener('loadedmetadata', setToEndFrame);
+        videoEl.addEventListener('loadeddata', setToEndFrame);
       }
-
-      videoEl.addEventListener('loadedmetadata', setToEndFrame);
-      videoEl.addEventListener('loadeddata', setToEndFrame);
 
       return () => {
         videoEl.removeEventListener('loadedmetadata', setToEndFrame);
@@ -197,13 +203,42 @@ export default function ReadPage() {
     }
 
     if (shouldPlayVideo) {
+      if (!poseDetectionDisabled) {
+        setPoseDetectionDisabled(true);
+      }
+      setVideoHasEnded(false);
       const playPromise = videoEl.play();
       if (playPromise?.catch) playPromise.catch(() => {});
     } else {
       videoEl.pause();
-      videoEl.currentTime = 0;
+      if (!videoHasEnded) {
+        try {
+          videoEl.currentTime = 0;
+        } catch {}
+      }
     }
-  }, [shouldPlayVideo, actActive, currentPage, currentPageData?.pageUrl]);
+  }, [shouldPlayVideo, actActive, currentPage, currentPageData?.pageUrl, poseDetectionDisabled, videoHasEnded]);
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    const handleEnded = () => {
+      setVideoHasEnded(true);
+      setShouldPlayVideo(false);
+      if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+        const targetTime = Math.max(videoEl.duration - 0.05, 0);
+        try {
+          videoEl.currentTime = targetTime;
+        } catch {}
+      }
+    };
+
+    videoEl.addEventListener('ended', handleEnded);
+    return () => {
+      videoEl.removeEventListener('ended', handleEnded);
+    };
+  }, [currentPageData?.pageUrl]);
 
   // 🎬 Success Lottie 애니메이션 제어
   useEffect(() => {
@@ -220,19 +255,24 @@ export default function ReadPage() {
     }
 
     if (!successAnimationData) {
+      if (!poseDetectionDisabled) setPoseDetectionDisabled(true);
+      setVideoHasEnded(false);
       setShouldPlayVideo(true);
       return;
     }
 
+    if (!poseDetectionDisabled) setPoseDetectionDisabled(true);
     setShowSuccessAnimation(true);
     setShouldPlayVideo(false);
     setAnimationKey((prev) => prev + 1);
-  }, [poseMatched, successAnimationData, interactionsEnabled]);
+  }, [poseMatched, successAnimationData, interactionsEnabled, poseDetectionDisabled]);
 
   useEffect(() => {
     setPoseMatched(false);
     setShowSuccessAnimation(false);
     setShouldPlayVideo(false);
+    setPoseDetectionDisabled(false);
+    setVideoHasEnded(false);
 
     const videoEl = videoRef.current;
     if (videoEl) {
@@ -242,18 +282,28 @@ export default function ReadPage() {
   }, [firstInteractionId, currentPage]);
 
   useEffect(() => {
-    if (actActive) return;
-    setPoseMatched(false);
-    setShowSuccessAnimation(false);
-    setShouldPlayVideo(false);
-  }, [actActive]);
+    if (!actActive) {
+      setPoseMatched(false);
+      setShowSuccessAnimation(false);
+      setShouldPlayVideo(false);
+      setPoseDetectionDisabled(true);
+      setVideoHasEnded(false);
+      return;
+    }
+
+    if (!poseMatched) {
+      setPoseDetectionDisabled(false);
+    }
+  }, [actActive, poseMatched]);
 
   const handleSuccessAnimationComplete = useCallback(() => {
     setShowSuccessAnimation(false);
     if (poseMatched && interactionsEnabled) {
+      if (!poseDetectionDisabled) setPoseDetectionDisabled(true);
+      setVideoHasEnded(false);
       setShouldPlayVideo(true);
     }
-  }, [poseMatched, interactionsEnabled]);
+  }, [poseMatched, interactionsEnabled, poseDetectionDisabled]);
 
   // 모달 외부 클릭 닫기
   const handleOutsideClick = (e) => {
@@ -386,26 +436,15 @@ export default function ReadPage() {
         <div className="book-picture">
           {currentPageData?.pageUrl &&
             (hasInteractions ? (
-              showSuccessLottie ? (
-                <Lottie
-                  key={animationKey}
-                  play
-                  loop={false}
-                  animationData={successAnimationData}
-                  className="book-media"
-                  onComplete={handleSuccessAnimationComplete}
-                />
-              ) : (
-                <video
-                  ref={videoRef}
-                  src={currentPageData.pageUrl}
-                  className="book-media"
-                  loop={interactionsEnabled}
-                  muted
-                  playsInline
-                  style={showSuccessLottie ? { display: 'none' } : undefined}
-                />
-              )
+              <video
+                ref={videoRef}
+                src={currentPageData.pageUrl}
+                className="book-media"
+                loop={poseDetectionDisabled ? false : interactionsEnabled}
+                muted
+                playsInline
+                style={showSuccessLottie ? { visibility: 'hidden' } : undefined}
+              />
             ) : (
               <img
                 src={currentPageData.pageUrl}
@@ -414,6 +453,26 @@ export default function ReadPage() {
               />
             ))}
         </div>
+
+        {showSuccessLottie && successAnimationData && (
+          <div className="success-lottie-container" key={animationKey}>
+            <Lottie
+              key={`${animationKey}-left`}
+              play
+              loop={false}
+              animationData={successAnimationData}
+              className="success-lottie success-lottie-left"
+              onComplete={handleSuccessAnimationComplete}
+            />
+            <Lottie
+              key={`${animationKey}-right`}
+              play
+              loop={false}
+              animationData={successAnimationData}
+              className="success-lottie success-lottie-right"
+            />
+          </div>
+        )}
 
         <div className="book-text" key={currentPage}>
           {currentContent
@@ -476,7 +535,10 @@ export default function ReadPage() {
           <div className="follow-card">
             <FollowModal interaction={currentPageData.interactionList} />
           </div>
-          <PoseDetector onResult={handlePoseResult} />
+          <PoseDetector
+            onResult={handlePoseResult}
+            disabled={poseDetectionDisabled}
+          />
         </>
       )}
 

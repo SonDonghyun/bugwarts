@@ -58,6 +58,24 @@
   display: block;
 }
 
+.success-lottie-container {
+  position: absolute;
+  top: 4%;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 6%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.success-lottie {
+  width: 160px;
+  max-width: 18%;
+}
+
 /* 오른쪽 절반 텍스트 */
 .book-text {
   position: absolute;

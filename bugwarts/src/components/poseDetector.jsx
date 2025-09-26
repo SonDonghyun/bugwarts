@@ -127,7 +127,7 @@ function softmax(arr) {
 // =========================
 // 메인: UI 없이 추론만, 결과는 onResult로 상위 전달
 // =========================
-export default function PoseDetector({ onResult }) {
+export default function PoseDetector({ onResult, disabled = false }) {
   const webcamRef = useRef(null);
   const lmRef = useRef(null);
   const rafRef = useRef(null);
@@ -135,6 +135,7 @@ export default function PoseDetector({ onResult }) {
   const seqBufRef = useRef([]);
   const frameCntRef = useRef(0);
   const emaRef = useRef(null);
+  const disabledRef = useRef(disabled);
 
   const [inferReady, setInferReady] = useState(false);
 
@@ -159,7 +160,12 @@ export default function PoseDetector({ onResult }) {
         const videoEl = webcamRef.current?.video;
         const lm = lmRef.current;
 
-        if (videoEl && lm && videoEl.readyState >= 2) {
+        if (disabledRef.current) {
+          seqBufRef.current.length = 0;
+          frameCntRef.current = 0;
+        }
+
+        if (videoEl && lm && videoEl.readyState >= 2 && !disabledRef.current) {
           const ts = performance.now();
           const res = lm.detectForVideo(videoEl, ts);
 
@@ -193,9 +199,18 @@ export default function PoseDetector({ onResult }) {
     };
   }, [inferReady]);
 
+  useEffect(() => {
+    disabledRef.current = disabled;
+    if (disabled) {
+      seqBufRef.current.length = 0;
+      frameCntRef.current = 0;
+      emaRef.current = null;
+    }
+  }, [disabled]);
+
   const runInference = async () => {
     const session = onnxSessionRef.current;
-    if (!session) return;
+    if (!session || disabledRef.current) return;
 
     const inName  = session.inputNames?.[0] || "input";
     const outName = session.outputNames?.[0] || "output";
@@ -237,14 +252,6 @@ export default function PoseDetector({ onResult }) {
     for (let i=0;i<smoothed.length;i++) if (smoothed[i] > val) { val = smoothed[i]; idx = i; }
     const passed = idx >= 0 && val >= threshold;
     const resultIdx = passed ? idx : -1;
-
-    // 디버깅: 현재 top1 자세와 확률 출력
-    console.log('[PoseDetector] inference', {
-      topIndex: idx,
-      smoothedProb: Number(val?.toFixed?.(3) ?? val),
-      accepted: resultIdx >= 0,
-      label: resultIdx >= 0 ? GESTURE[resultIdx] : null,
-    });
 
     // 상위로 전달 (기존과 동일하게 +1 보정)
     onResult?.({ idx: resultIdx + 1 });
