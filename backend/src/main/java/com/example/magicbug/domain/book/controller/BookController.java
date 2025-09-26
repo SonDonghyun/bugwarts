@@ -2,6 +2,7 @@ package com.example.magicbug.domain.book.controller;
 
 import com.example.magicbug.domain.book.dto.response.BookDetailRes;
 import com.example.magicbug.domain.book.dto.response.BookSearchRequest;
+import com.example.magicbug.domain.book.exception.InvalidVolumeRangeException;
 import com.example.magicbug.domain.book.service.BookService;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
 import com.example.magicbug.domain.book.dto.response.TodayPickRes;
@@ -31,29 +32,20 @@ public class BookController {
         return ApiResponse.ok(res);
     }
 
-
-    @GetMapping("/search")
+    @PostMapping("/search")
     public ResponseEntity<ApiResponse<Page<RecentBookRes>>> getRecentBooks(
-            @AuthenticationPrincipal CustomUserDetail customUserDetail,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String protagonist,
-            @RequestParam(required = false) Integer minPage,
-            @RequestParam(required = false) Integer maxPage,
-            @RequestParam(defaultValue = "0", required = false) int page,
-            @RequestParam(defaultValue = "10", required = false) int size
+        @AuthenticationPrincipal CustomUserDetail customUserDetail,
+        @RequestBody BookSearchRequest request
     ) {
 
-        BookSearchRequest request = BookSearchRequest.builder()
-                .userId(customUserDetail.id())
-                .keyword(keyword)
-                .protagonist(protagonist)
-                .minPage(minPage)
-                .maxPage(maxPage)
-                .page(page)
-                .size(size)
-                .build();
+        request.setUserId(customUserDetail.id());
 
-        return ApiResponse.ok(bookService.searchBooks(request));
+        try {
+            return ApiResponse.ok(bookService.searchBooks(request));
+        } catch (InvalidVolumeRangeException e) {
+            return ApiResponse.failedOf(e);
+        }
+
     }
 
     // 오늘의 책 3권 추천

@@ -4,6 +4,7 @@ import com.example.magicbug.domain.book.dto.response.BookSearchRequest;
 import com.example.magicbug.domain.book.dto.response.InteractionRes;
 import com.example.magicbug.domain.book.dto.response.ReadingSentenceRes;
 import com.example.magicbug.domain.book.dto.response.TodayPickRes;
+import com.example.magicbug.domain.book.exception.InvalidVolumeRangeException;
 import com.example.magicbug.domain.member.entity.Member;
 import com.example.magicbug.domain.member.exception.MemberNotFoundException;
 import com.example.magicbug.domain.member.memberbook.dto.response.RecentBookRes;
@@ -89,20 +90,46 @@ public class BookService {
 
     private Page<Book> searchWithFTS(BookSearchRequest request, String processedQuery, Pageable pageable) {
         // 깔끔하게 Page<Book> 사용
+        Integer minPage = null;
+        Integer maxPage = null;
+
+        if (request.getVolume() != null && !request.getVolume().isEmpty()) {
+            minPage = request.getVolume().get(0);
+
+            if(request.getVolume().size() > 2) {
+                throw new InvalidVolumeRangeException();
+            } else if (request.getVolume().size() > 1) {
+                maxPage = request.getVolume().get(1);
+            }
+        }
+
         return bookRepository.searchBooks(
                 processedQuery,
                 request.getProtagonist(),
-                request.getMinPage(),
-                request.getMaxPage(),
+                minPage,
+                maxPage,
                 pageable
         );
     }
 
     private Page<Book> searchByFiltersOnly(BookSearchRequest request, Pageable pageable) {
+        Integer minPage = null;
+        Integer maxPage = null;
+
+        if (request.getVolume() != null && !request.getVolume().isEmpty()) {
+            minPage = request.getVolume().get(0);
+
+            if(request.getVolume().size() > 2) {
+                throw new InvalidVolumeRangeException();
+            } else if (request.getVolume().size() > 1) {
+                maxPage = request.getVolume().get(1);
+            }
+        }
+
         return bookRepository.findByFiltersOnly(
                 request.getProtagonist(),
-                request.getMinPage(),
-                request.getMaxPage(),
+                minPage,
+                maxPage,
                 pageable
         );
     }
