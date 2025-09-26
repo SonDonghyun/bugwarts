@@ -25,14 +25,41 @@ export const useUserStore = create((set) => ({
 
   // 검색 정보
   keyword: null,
-  minpage: 0,
-  maxpage: 0,
-  protagonist: null,
-
   setKeyword: (keyword) => set({ keyword }),
-  setMinpage: (minpage) => set({ minpage }),
-  setMaxpage: (maxpage) => set({ maxpage }),
-  setProtagonist: (protagonist) => set({ protagonist }),
+
+  // 필터 정보
+  pageList: {
+    "1 ~ 3 장": false,
+    "4 ~ 9 장": false,
+    "10 ~ 장": false,
+  },
+  protagonistList: {
+    "사 람": true,
+    "동 물": true,
+    "사 물": true,
+  },
+  setPageList: (label, flag) =>
+    set((state) => {
+    // 모든 값을 false로 초기화
+    const newPageList = Object.keys(state.pageList).reduce((acc, key) => {
+      acc[key] = false;
+      return acc;
+    }, {});
+
+    // 선택된 label만 true로 세팅
+    if (flag) {
+      newPageList[label] = true;
+    }
+
+    return { pageList: newPageList };
+  }),
+  setProtagonistList: (label, flag) =>
+  set((state) => ({
+    protagonistList: {
+      ...state.protagonistList,
+      [label]: flag,
+    },
+  })),
 
   // 1. 내가 읽은 책
   loadMyBook: async () => {
@@ -173,8 +200,33 @@ export const useUserStore = create((set) => ({
   // 도서 검색
   fetchBookSearch: async (page = 0, size = 10) => {
     try {
-      const { keyword, minpage, maxpage, protagonist } = useUserStore.getState();
-      const res = await fetchBookSearch({ keyword, minpage, maxpage, protagonist, page, size });
+      const { keyword, pageList, protagonistList } = useUserStore.getState();
+
+      const volume = [];
+
+      Object.entries(pageList).forEach(([label, checked]) => {
+        if (checked) {
+          // label 문자열에서 숫자만 추출
+          const numbers = label.match(/\d+/g);
+
+          if (numbers) {
+            const [min, max] = numbers.map(Number);
+
+            // max가 없는 배열 보정
+            volume.push(min, max || 1000);
+          }
+        }
+      });
+
+      const protagonist = [];
+
+      Object.entries(protagonistList).forEach(([label, checked]) => {
+        if (checked) {
+          protagonist.push(label.replace(/\s/g, ""));   // 스페이스, 탭, 줄바꿈 등 모든 공백 제거
+        }
+      });
+
+      const res = await fetchBookSearch({ keyword, volume, protagonist, page, size });
 
       set({
         recommendBooksList: Array.isArray(res.data.content) ? res.data.content : [],
