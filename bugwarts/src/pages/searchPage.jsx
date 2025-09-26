@@ -6,10 +6,14 @@ import BookCardList from '../components/bookCardList';
 // import { useUserStore } from '../stores/useUserStore';
 import { useState } from 'react';
 import rocekt2 from '../assets/rocket2.png';
+import { useLocation } from "react-router-dom";
 
 export default function SearchPage() {
   const [clicked, setClicked] = useState(false);
   // const { recommendBooksList, loadRecommendBooks, error } = useUserStore();
+
+  const location = useLocation();
+  const { results } = location.state || {};
 
   const handleClick = () => {
     if (clicked) return; // 이미 클릭 중이면 중복 방지
@@ -35,7 +39,7 @@ export default function SearchPage() {
       <MainLayout>
         <div className="Bookcardlist-container">
          
-          <BookCardList />
+          <BookCardList books={results} />
         </div>
       </MainLayout>
     </div>

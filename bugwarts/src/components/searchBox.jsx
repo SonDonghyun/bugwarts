@@ -2,15 +2,14 @@ import './searchBox.css';
 import '../font/merona.css';
 import search from '../assets/search.png';
 import { useUserStore } from '../stores/useUserStore';
+import { useNavigate } from "react-router-dom";
 
 function SearchBox() {
+  const navigate = useNavigate();
+
   const {
     keyword,
-    minpage,
-    maxpage,
-    protagonist,
     setKeyword,
-    fetchBookSearch,
   } = useUserStore();
 
   const handleKeyDown = (e) => {
@@ -22,7 +21,13 @@ function SearchBox() {
   const handleSearch = async () => {
     
     try {
-      const searchRes = fetchBookSearch({ keyword, minpage, maxpage, protagonist })
+      const { keyword } = useUserStore.getState();
+      
+      navigate("/search", {
+        state: { 
+          results: keyword
+        },
+    });
     } catch(err) {
       console.error("도서 검색 실패: ", err);
     }
