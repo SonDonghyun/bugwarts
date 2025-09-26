@@ -14,7 +14,7 @@ import Book from '../assets/Book.png';
 import home from '../assets/home.png';
 import { fetchTtsObjectUrl } from '../api';
 import { useUserStore } from '../stores/useUserStore';
-import StoryMapBtn from '../components/storyMapBnt';
+import StoryMapBtn from '../components/StoryMapBtn';
 import StoryMap from '../components/storyMap';
 
 // Zustand store
