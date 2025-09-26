@@ -77,7 +77,7 @@ export const useUserStore = create((set) => ({
     } catch (err) {
       console.error('최근 읽은 책 불러오기 실패:', err);
       set({
-        recentBooks: data.content,
+        recentBooks: [],
         recentBooksTotal: 0,
         error: '최근 읽은 책 불러오기 실패',
       });
