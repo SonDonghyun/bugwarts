@@ -576,7 +576,7 @@ export default function ReadPage() {
       )}
 
       {/* FollowSpeak 모달 */}
-      {speakActive && currentPageSentence && currentPageSentence  (                    /* [CHANGED] */
+      {speakActive && followReady  && currentPageSentence  (                    /* [CHANGED] */
         <FollowSpeak sentence={currentPageSentence} />            /* [CHANGED] */
       )}
       {/* {speakActive &&
