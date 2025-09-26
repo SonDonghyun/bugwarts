@@ -5,7 +5,7 @@ import { kakaoLogin, googleLogin, refreshToken, logout } from '../api/index.js';
 export const useAuthStore = create(
   devtools((set) => ({
     token: localStorage.getItem('token') || null,
-    isLoggedIn: !!token,
+    isLoggedIn: false,
     error: null,
 
     setToken: (token) => {
