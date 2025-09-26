@@ -331,7 +331,10 @@ export default function ReadPage() {
         : null;
 
       if (currentSentenceObj?.readingSentence) {
-        console.log("📢 페이지 전체 TTS 끝, FollowSpeak 모달 띄움:", currentSentenceObj.readingSentence);
+        console.log(
+          '📢 페이지 전체 TTS 끝, FollowSpeak 모달 띄움:',
+          currentSentenceObj.readingSentence,
+        );
         setSpeakActive(true);
       }
     }
@@ -537,21 +540,23 @@ export default function ReadPage() {
               sentence={readingSentences[currentPage - 1].readingSentence}
             />
           )} */}
-          {speakActive &&
-  Array.isArray(readingSentences) &&
-  (() => {
-    console.log("✅ speakActive:", speakActive);
-    console.log("✅ readingSentences:", readingSentences);
-    console.log("✅ currentPage:", currentPage);
-    console.log("✅ 선택된 문장:", readingSentences[currentPage - 1]?.readingSentence);
+        {speakActive &&
+          Array.isArray(readingSentences) &&
+          (() => {
+            console.log('✅ speakActive:', speakActive);
+            console.log('✅ readingSentences:', readingSentences);
+            console.log('✅ currentPage:', currentPage);
 
-    return readingSentences[currentPage - 1]?.readingSentence ? (
-      <FollowSpeak
-        sentence={readingSentences[currentPage - 1].readingSentence}
-      />
-    ) : null;
-  })()
-}
+            const currentSentenceObj = readingSentences.find(
+              (s) => s.pageNumber === currentPage,
+            );
+
+            console.log('✅ 선택된 문장:', currentSentenceObj?.readingSentence);
+
+            return currentSentenceObj?.readingSentence ? (
+              <FollowSpeak sentence={currentSentenceObj.readingSentence} />
+            ) : null;
+          })()}
 
         {isStoryMapOpen && (
           <div
