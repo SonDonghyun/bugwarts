@@ -67,8 +67,8 @@ export const fetchBookSearch = ({
   minpage,
   maxpage,
   protagonist,
-  page,
-  size,
+  page = 0,
+  size = 10,
 }) =>
   axios
     .get(`${BASE_URL}/api/books/search`, {

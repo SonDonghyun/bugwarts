@@ -4,15 +4,26 @@ import BookModal from './BookModal';
 import { useUserStore } from "../stores/useUserStore"; 
 
 
-export default function BookGrid() {
+export default function BookGrid({ books }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { recommendBooksList, loadRecommendBooks, error } = useUserStore();
   const [selectedBook, setSelectedBook] = useState(null);
-   
+  
+  const {
+    keyword,
+    minpage,
+    maxpage,
+    protagonist,
+    fetchBookSearch,
+  } = useUserStore();
   
   useEffect(() => {
-    loadRecommendBooks(0, 100); // 첫 페이지, 10개 불러오기
-  }, [loadRecommendBooks]);
+    if(books == null) {
+      loadRecommendBooks(0, 100); // 첫 페이지, 10개 불러오기
+    } else {
+      fetchBookSearch({ keyword, minpage, maxpage, protagonist })
+    }
+  }, [loadRecommendBooks, fetchBookSearch, books]);
 
 
   const handleCardClick = (book) => {
