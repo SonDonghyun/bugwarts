@@ -44,13 +44,6 @@ function SearchBox() {
           onChange={(e) => setKeyword(e.target.value)}
           onKeyDown={handleKeyDown}
         />
-        <input
-          type="text"
-          className="searchBox-InputBox"
-          value={keyword || ""}
-          onChange={(e) => setKeyword(e.target.value)}
-          onKeyDown={handleKeyDown}
-        />
       </div>
     </div>
   );
