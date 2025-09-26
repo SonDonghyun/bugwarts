@@ -19,7 +19,7 @@ import StoryMap from '../components/storyMap';
 
 // Zustand store
 import { useBookStore } from '../stores/useBookStore';
-import StoryMap from '../components/storyMap';
+
 
 export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
