@@ -238,7 +238,15 @@ export default function PoseDetector({ onResult }) {
     const passed = idx >= 0 && val >= threshold;
     const resultIdx = passed ? idx : -1;
 
-    // 상위로 전달
+    // 디버깅: 현재 top1 자세와 확률 출력
+    console.log('[PoseDetector] inference', {
+      topIndex: idx,
+      smoothedProb: Number(val?.toFixed?.(3) ?? val),
+      accepted: resultIdx >= 0,
+      label: resultIdx >= 0 ? GESTURE[resultIdx] : null,
+    });
+
+    // 상위로 전달 (기존과 동일하게 +1 보정)
     onResult?.({ idx: resultIdx + 1 });
   };
 
