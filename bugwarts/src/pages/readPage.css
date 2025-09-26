@@ -60,20 +60,20 @@
 
 .success-lottie-container {
   position: absolute;
-  top: 4%;
+  top: 18%;
   left: 0;
-  width: 100%;
+  right: 0;
+  height: 60%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 6%;
   pointer-events: none;
   z-index: 2;
 }
 
 .success-lottie {
-  width: 160px;
-  max-width: 18%;
+  height: 100%;
+  width: auto;
 }
 
 /* 오른쪽 절반 텍스트 */
