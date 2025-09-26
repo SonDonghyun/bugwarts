@@ -182,7 +182,6 @@ export default function StoryMap({ storyMap, readText, voice = 'nova', autoRead 
     // storyMap/readText/voice 변경 시 다시 한 번 읽게 함
   }, [storyMap, readText, voice, autoRead]);
 
-function StoryMap({ storyMap }) {
   return (
     <div className="storyMap-card">
       <div className="storyMap-content">
@@ -193,4 +192,4 @@ function StoryMap({ storyMap }) {
       {/* 버튼/컨트롤 없음 */}
     </div>
   );
-}}
+}
