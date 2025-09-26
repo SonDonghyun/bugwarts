@@ -1,10 +1,11 @@
 import './storyMap.css';
 
-function StoryMap({storyMap}) {
+function StoryMap({ storyMap }) {
   return (
-    <div className="storyMap-container">
-      {storyMap}
-    </div> );
+    <div className="storyMap-card">
+      <div className="storyMap-content">{storyMap}</div>
+    </div>
+  );
 }
 
 export default StoryMap;

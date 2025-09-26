@@ -576,8 +576,21 @@ export default function ReadPage() {
       )}
 
       {/* FollowSpeak 모달 */}
-      {speakActive && followReady  && !!currentPageSentence &&  (                    /* [CHANGED] */
-        <FollowSpeak sentence={currentPageSentence} />            /* [CHANGED] */
+      {speakActive && followReady && !!currentPageSentence && (
+        <div
+          className="followSpeak-overlay"
+          onClick={() => {
+            setSpeakActive(false);
+            setFollowReady(false);
+          }}
+        >
+          <div
+            className="followSpeak-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <FollowSpeak sentence={currentPageSentence} />
+          </div>
+        </div>
       )}
       {/* {speakActive &&
         Array.isArray(readingSentences) &&
@@ -593,7 +606,12 @@ export default function ReadPage() {
         >
           <div className="storyMap-modal" onClick={(e) => e.stopPropagation()}>
             <StoryMap storyMap={currentPageData.storyMap} />
-            <button onClick={() => setIsStoryMapOpen(false)}>닫기</button>
+            <button
+              className="storyMap-close"
+              onClick={() => setIsStoryMapOpen(false)}
+            >
+              닫기
+            </button>
           </div>
         </div>
       )}

@@ -336,3 +336,58 @@
   object-fit: contain;
   pointer-events: none; /* 이미지 클릭 방지 */
 }
+.storyMap-overlay,
+.followSpeak-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999;
+}
+
+.storyMap-modal,
+.followSpeak-modal {
+  position: relative;
+  max-width: 80vw;
+  max-height: 80vh;
+  width: 70vw;
+  height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+}
+
+.followSpeak-modal {
+  width: 60vw;
+  height: 60vh;
+}
+
+.storyMap-modal canvas,
+.storyMap-modal img,
+.storyMap-modal video,
+.storyMap-modal .story-map-root {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.storyMap-close {
+  margin-top: 24px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 999px;
+  background: #ED6F00;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.storyMap-close:hover {
+  background: #ff801a;
+}
