@@ -30,16 +30,20 @@ export default function ReadPage() {
   const [shouldPlayVideo, setShouldPlayVideo] = useState(false);
   const [successAnimationData, setSuccessAnimationData] = useState(null);
   const [animationKey, setAnimationKey] = useState(0);
+  const [poseDetectionDisabled, setPoseDetectionDisabled] = useState(false);
+  const [videoHasEnded, setVideoHasEnded] = useState(false);
+
   const videoRef = useRef(null);
+  const [followReady, setFollowReady] = useState(false);
   const [selectedAac, setSelectedAac] = useState(null);
   const modalRef = useRef(null);
 
   // 낭독 설정: 로컬스토리지에서 로드 (없으면 기본 false/친구)
   const [narrationEnabled, setNarrationEnabled] = useState(
-    localStorage.getItem('narrationEnabled') === 'true',
+    localStorage.getItem('narrationEnabled') === 'true'
   );
   const [narrationVoice, setNarrationVoice] = useState(
-    localStorage.getItem('narrationVoice') || 'friend',
+    localStorage.getItem('narrationVoice') || 'friend'
   );
 
   // UI → 실제 TTS 보이스명 매핑
@@ -62,6 +66,7 @@ export default function ReadPage() {
     actActive,
     speakActive,
     setSpeakActive,
+    readingSentences,
   } = useBookStore();
 
   // 페이지 진입 시 store에서 데이터 가져오기
@@ -77,19 +82,29 @@ export default function ReadPage() {
   const currentContent =
     pages.find((p) => p.pageNumber === currentPage)?.content || '';
 
-  // aacList
   const currentPageData = pages.find((p) => p.pageNumber === currentPage);
+
+  // 현재 페이지의 발화 문장만 사용
+  const currentPageSentence =
+    typeof currentPageData?.readingSentence === 'string'
+      ? currentPageData.readingSentence.trim()
+      : ''; // [CHANGED]
+
 
   const hasInteractions =
     Array.isArray(currentPageData?.interactionList) &&
     currentPageData.interactionList.length > 0;
+
   const firstInteractionId = hasInteractions
     ? currentPageData.interactionList?.[0]?.interactionId
     : null;
+
   const interactionsEnabled = actActive && hasInteractions;
+
   const showSuccessLottie =
     interactionsEnabled && showSuccessAnimation && successAnimationData;
 
+  // ✅ 로띠 JSON 불러오기
   useEffect(() => {
     let isMounted = true;
     const animationUrl = `${import.meta.env.BASE_URL}success.json`;
@@ -106,8 +121,13 @@ export default function ReadPage() {
     };
   }, []);
 
+  // PoseDetector 결과 핸들러
   const handlePoseResult = useCallback(
     ({ idx } = {}) => {
+      if (poseDetectionDisabled) {
+        return;
+      }
+
       if (!interactionsEnabled || !firstInteractionId) {
         setPoseMatched(false);
         return;
@@ -120,9 +140,10 @@ export default function ReadPage() {
 
       setPoseMatched(matched);
     },
-    [firstInteractionId, interactionsEnabled],
+    [firstInteractionId, interactionsEnabled, poseDetectionDisabled]
   );
 
+  // 페이지 이동
   const goToPrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
@@ -142,7 +163,6 @@ export default function ReadPage() {
     setIsAacClicked(true);
     if (aac.id !== undefined) increaseAAC(aac.id);
     setTimeout(() => setIsAacClicked(false), 320);
-    // 모달 열릴 때 TTS 중지(소리 겹침 방지)
     stopTts();
   };
 
@@ -153,31 +173,29 @@ export default function ReadPage() {
     }
   };
 
+  // 🎬 Video 제어
   useEffect(() => {
     const videoEl = videoRef.current;
     if (!videoEl) return;
 
-    if (!actActive) {
-      const setToEndFrame = () => {
-        if (!Number.isFinite(videoEl.duration) || videoEl.duration <= 0) {
-          return;
-        }
-        const targetTime = Math.max(videoEl.duration - 0.05, 0);
-        try {
-          videoEl.currentTime = targetTime;
-        } catch (err) {
-          // 일부 브라우저에서 즉시 시킹 실패할 수 있음
-        }
-      };
+    const setToEndFrame = () => {
+      if (!Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+      const targetTime = Math.max(videoEl.duration - 0.05, 0);
+      try {
+        videoEl.currentTime = targetTime;
+        setVideoHasEnded(true);
+      } catch {}
+    };
 
+    if (!actActive) {
       videoEl.pause();
 
       if (videoEl.readyState >= 1) {
         setToEndFrame();
+      } else {
+        videoEl.addEventListener('loadedmetadata', setToEndFrame);
+        videoEl.addEventListener('loadeddata', setToEndFrame);
       }
-
-      videoEl.addEventListener('loadedmetadata', setToEndFrame);
-      videoEl.addEventListener('loadeddata', setToEndFrame);
 
       return () => {
         videoEl.removeEventListener('loadedmetadata', setToEndFrame);
@@ -186,16 +204,44 @@ export default function ReadPage() {
     }
 
     if (shouldPlayVideo) {
-      const playPromise = videoEl.play();
-      if (playPromise?.catch) {
-        playPromise.catch(() => {});
+      if (!poseDetectionDisabled) {
+        setPoseDetectionDisabled(true);
       }
+      setVideoHasEnded(false);
+      const playPromise = videoEl.play();
+      if (playPromise?.catch) playPromise.catch(() => {});
     } else {
       videoEl.pause();
-      videoEl.currentTime = 0;
+      if (!videoHasEnded) {
+        try {
+          videoEl.currentTime = 0;
+        } catch {}
+      }
     }
-  }, [shouldPlayVideo, actActive, currentPage, currentPageData?.pageUrl]);
+  }, [shouldPlayVideo, actActive, currentPage, currentPageData?.pageUrl, poseDetectionDisabled, videoHasEnded]);
 
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    const handleEnded = () => {
+      setVideoHasEnded(true);
+      setShouldPlayVideo(false);
+      if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+        const targetTime = Math.max(videoEl.duration - 0.05, 0);
+        try {
+          videoEl.currentTime = targetTime;
+        } catch {}
+      }
+    };
+
+    videoEl.addEventListener('ended', handleEnded);
+    return () => {
+      videoEl.removeEventListener('ended', handleEnded);
+    };
+  }, [currentPageData?.pageUrl]);
+
+  // 🎬 Success Lottie 애니메이션 제어
   useEffect(() => {
     if (!interactionsEnabled) {
       setShowSuccessAnimation(false);
@@ -210,19 +256,24 @@ export default function ReadPage() {
     }
 
     if (!successAnimationData) {
+      if (!poseDetectionDisabled) setPoseDetectionDisabled(true);
+      setVideoHasEnded(false);
       setShouldPlayVideo(true);
       return;
     }
 
+    if (!poseDetectionDisabled) setPoseDetectionDisabled(true);
     setShowSuccessAnimation(true);
     setShouldPlayVideo(false);
     setAnimationKey((prev) => prev + 1);
-  }, [poseMatched, successAnimationData, interactionsEnabled]);
+  }, [poseMatched, successAnimationData, interactionsEnabled, poseDetectionDisabled]);
 
   useEffect(() => {
     setPoseMatched(false);
     setShowSuccessAnimation(false);
     setShouldPlayVideo(false);
+    setPoseDetectionDisabled(false);
+    setVideoHasEnded(false);
 
     const videoEl = videoRef.current;
     if (videoEl) {
@@ -232,18 +283,30 @@ export default function ReadPage() {
   }, [firstInteractionId, currentPage]);
 
   useEffect(() => {
-    if (actActive) return;
-    setPoseMatched(false);
-    setShowSuccessAnimation(false);
-    setShouldPlayVideo(false);
-  }, [actActive]);
+    if (!actActive) {
+      setPoseMatched(false);
+      setShowSuccessAnimation(false);
+      setShouldPlayVideo(false);
+      setPoseDetectionDisabled(true);
+      setVideoHasEnded(false);
+      return;
+    }
+
+    if (!poseMatched) {
+      setPoseDetectionDisabled(false);
+    }
+  }, [actActive, poseMatched]);
 
   const handleSuccessAnimationComplete = useCallback(() => {
     setShowSuccessAnimation(false);
     if (poseMatched && interactionsEnabled) {
+      if (!poseDetectionDisabled) setPoseDetectionDisabled(true);
+      setVideoHasEnded(false);
       setShouldPlayVideo(true);
     }
-  }, [poseMatched, interactionsEnabled]);
+  }, [poseMatched, interactionsEnabled, poseDetectionDisabled]);
+
+  // 모달 외부 클릭 닫기
   const handleOutsideClick = (e) => {
     if (modalRef.current && !modalRef.current.contains(e.target)) {
       setIsModalOpen(false);
@@ -258,42 +321,39 @@ export default function ReadPage() {
 
   /* =======================
      🔊 TTS 자동 낭독
-     ======================= */
-
-  // 재생용 오디오 & 상태
+  ======================= */
   const ttsAudioRef = useRef(new Audio());
   const lastUrlRef = useRef(null);
-  const stopFlagRef = useRef(false); // 문장 큐 정지 플래그
-  const speakSeqRef = useRef(0); // 실행 토큰(시퀀스) — StrictMode/경합 방지
-  const devSkipFirstRunRef = useRef(process.env.NODE_ENV === 'development'); // 개발모드 첫 실행 스킵
+  const stopFlagRef = useRef(false);
+  const speakSeqRef = useRef(0);
+  const devSkipFirstRunRef = useRef(process.env.NODE_ENV === 'development');
 
-  // 한 문장 재생
   const playOnce = (objectUrl) =>
     new Promise((resolve, reject) => {
       const a = ttsAudioRef.current;
-      a.playbackRate = 0.9; // 자극 최소화
+      a.playbackRate = 0.9;
       a.volume = 0.5;
       a.src = objectUrl;
-      a.onended = () => {
-        setSpeakActive(true);
-        resolve();
-      };
+      a.onended = () => resolve(); 
+      // a.onended = () => {
+      //   setSpeakActive(true);
+      //   resolve();
+      // };
       a.onerror = (e) => reject(e);
       a.play().catch(reject);
     });
 
-  // 문장 단위로 잘라 순차 재생
   const speakBySentences = async (text, mySeq) => {
     if (!text?.trim()) return;
 
-    const sentences = text.replace(/\n+/g, ' ').match(/[^.!?…]+[.!?…]?/g) || [
-      text,
-    ];
+    const sentences =
+      text.replace(/\n+/g, ' ').match(/[^.!?…]+[.!?…]?/g) || [text];
 
-    stopFlagRef.current = false; // 새 큐 시작
+    stopFlagRef.current = false;
+    setFollowReady(false);
 
     for (const raw of sentences) {
-      if (stopFlagRef.current || speakSeqRef.current !== mySeq) break; // 내 차례 아니면 중단
+      if (stopFlagRef.current || speakSeqRef.current !== mySeq) break;
       const s = raw.trim();
       if (!s) continue;
 
@@ -302,7 +362,6 @@ export default function ReadPage() {
 
         const url = await fetchTtsObjectUrl(s, actualVoice);
 
-        // URL 받은 직후에도 내 차례 재검증(경합 차단 핵심)
         if (stopFlagRef.current || speakSeqRef.current !== mySeq) {
           URL.revokeObjectURL(url);
           break;
@@ -315,7 +374,6 @@ export default function ReadPage() {
       }
     }
 
-    // 큐 정상 종료 시 마지막 URL 정리
     if (
       !stopFlagRef.current &&
       speakSeqRef.current === mySeq &&
@@ -324,9 +382,11 @@ export default function ReadPage() {
       URL.revokeObjectURL(lastUrlRef.current);
       lastUrlRef.current = null;
     }
+    if (!stopFlagRef.current && speakSeqRef.current === mySeq) {
+      setFollowReady(true);
+    }
   };
 
-  // 정리(중지 + URL 해제)
   const stopTts = () => {
     stopFlagRef.current = true;
     try {
@@ -336,44 +396,45 @@ export default function ReadPage() {
       URL.revokeObjectURL(lastUrlRef.current);
       lastUrlRef.current = null;
     }
+    setFollowReady(false);
   };
 
-  // 언마운트 시 정리
   useEffect(() => {
     return () => stopTts();
   }, []);
 
-  // 페이지/텍스트/설정 바뀔 때 자동 낭독
   useEffect(() => {
     if (!narrationEnabled) return;
 
-    // 개발모드 StrictMode 첫 실행은 건너뜀 (중복 호출 방지)
     if (devSkipFirstRunRef.current) {
       devSkipFirstRunRef.current = false;
       return;
     }
 
-    const mySeq = ++speakSeqRef.current; // 이번 실행의 시퀀스 번호
-    stopTts(); // 이전 실행 중단
+    const mySeq = ++speakSeqRef.current;
+    stopTts();
     speakBySentences(currentContent, mySeq);
 
     return () => {
-      speakSeqRef.current++; // 이전 실행 무효화
+      speakSeqRef.current++;
       stopTts();
     };
   }, [currentPage, currentContent, narrationEnabled, actualVoice]);
 
-  // BookModal에서 설정 변경 시 동기화(storage 이벤트)
   useEffect(() => {
     const onStorage = (e) => {
       if (e.key === 'narrationEnabled')
         setNarrationEnabled(e.newValue === 'true');
-      if (e.key === 'narrationVoice') setNarrationVoice(e.newValue || 'friend');
+      if (e.key === 'narrationVoice')
+        setNarrationVoice(e.newValue || 'friend');
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
+  /* =======================
+     JSX 반환
+  ======================= */
   return (
     <div className="readBook-container">
       {/* 책 배경 + 본문 */}
@@ -382,26 +443,15 @@ export default function ReadPage() {
         <div className="book-picture">
           {currentPageData?.pageUrl &&
             (hasInteractions ? (
-              showSuccessLottie ? (
-                <Lottie
-                  key={animationKey}
-                  play
-                  loop={false}
-                  animationData={successAnimationData}
-                  className="book-media"
-                  onComplete={handleSuccessAnimationComplete}
-                />
-              ) : (
-                <video
-                  ref={videoRef}
-                  src={currentPageData.pageUrl}
-                  className="book-media"
-                  loop={interactionsEnabled}
-                  muted
-                  playsInline
-                  style={showSuccessLottie ? { display: 'none' } : undefined}
-                />
-              )
+              <video
+                ref={videoRef}
+                src={currentPageData.pageUrl}
+                className="book-media"
+                loop={poseDetectionDisabled ? false : interactionsEnabled}
+                muted
+                playsInline
+                style={showSuccessLottie ? { visibility: 'hidden' } : undefined}
+              />
             ) : (
               <img
                 src={currentPageData.pageUrl}
@@ -410,6 +460,26 @@ export default function ReadPage() {
               />
             ))}
         </div>
+
+        {showSuccessLottie && successAnimationData && (
+          <div className="success-lottie-container" key={animationKey}>
+            <Lottie
+              key={`${animationKey}-left`}
+              play
+              loop={false}
+              animationData={successAnimationData}
+              className="success-lottie success-lottie-left"
+              onComplete={handleSuccessAnimationComplete}
+            />
+            <Lottie
+              key={`${animationKey}-right`}
+              play
+              loop={false}
+              animationData={successAnimationData}
+              className="success-lottie success-lottie-right"
+            />
+          </div>
+        )}
 
         <div className="book-text" key={currentPage}>
           {currentContent
@@ -472,8 +542,10 @@ export default function ReadPage() {
           <div className="follow-card">
             <FollowModal interaction={currentPageData.interactionList} />
           </div>
-
-          <PoseDetector onResult={handlePoseResult} />
+          <PoseDetector
+            onResult={handlePoseResult}
+            disabled={poseDetectionDisabled}
+          />
         </>
       )}
 
@@ -494,21 +566,26 @@ export default function ReadPage() {
       )}
 
       {/* 오른쪽 상단 홈 버튼 */}
-      <button
-        className="readBook-homeBtn"
-        onClick={() => window.history.back()}
-      >
+      <button className="readBook-homeBtn" onClick={() => window.history.back()}>
         <img src={home} alt="홈으로" />
       </button>
+
+      {/* StoryMap 버튼 */}
       {currentPageData?.storyMap && (
         <StoryMapBtn onClick={() => setIsStoryMapOpen(true)} />
       )}
-      {/* FollowSpeak 모달 - 말하기 모드(speakActive)일 때만 띄움 */}
-      {currentPageData?.readingSentence &&
-        useBookStore.getState().speakActive && (
-          <FollowSpeak sentence={currentPageData.readingSentence} />
-        )}
 
+      {/* FollowSpeak 모달 */}
+      {speakActive && followReady  && !!currentPageSentence &&  (                    /* [CHANGED] */
+        <FollowSpeak sentence={currentPageSentence} />            /* [CHANGED] */
+      )}
+      {/* {speakActive &&
+        Array.isArray(readingSentences) &&
+        readingSentences.length > 0 && (
+          <FollowSpeak sentence={readingSentences[currentPage - 1]?.readingSentence} />
+        )} */}
+
+      {/* StoryMap 모달 */}
       {isStoryMapOpen && (
         <div
           className="storyMap-overlay"
