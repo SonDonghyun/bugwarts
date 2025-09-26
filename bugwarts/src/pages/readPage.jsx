@@ -16,10 +16,10 @@ import { fetchTtsObjectUrl } from '../api';
 import { useUserStore } from '../stores/useUserStore';
 import StoryMapBtn from '../components/StoryMapBtn';
 import StoryMap from '../components/storyMap';
+import FollowSpeak from '../components/FollowSpeak';
 
 // Zustand store
 import { useBookStore } from '../stores/useBookStore';
-
 
 export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -499,9 +499,17 @@ export default function ReadPage() {
       {currentPageData?.storyMap && (
         <StoryMapBtn onClick={() => setIsStoryMapOpen(true)} />
       )}
+      {/* FollowSpeak 모달 - 말하기 모드(speakActive)일 때만 띄움 */}
+      {currentPageData?.readingSentence &&
+        useBookStore.getState().speakActive && (
+          <FollowSpeak sentence={currentPageData.readingSentence} />
+        )}
 
       {isStoryMapOpen && (
-        <div className="storyMap-overlay" onClick={() => setIsStoryMapOpen(false)}>
+        <div
+          className="storyMap-overlay"
+          onClick={() => setIsStoryMapOpen(false)}
+        >
           <div className="storyMap-modal" onClick={(e) => e.stopPropagation()}>
             <StoryMap storyMap={currentPageData.storyMap} />
             <button onClick={() => setIsStoryMapOpen(false)}>닫기</button>
