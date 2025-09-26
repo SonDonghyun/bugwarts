@@ -159,7 +159,7 @@ export default function ModelViewer({ mtlFile, objFile }) {
         width: '100%', 
         height: '100%', 
         borderRadius: '17px',
-        background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)'
+        backgroundColor: '#F9E4B7'
       }}
       camera={{ 
         position: [0, 2, 100], 
@@ -168,8 +168,8 @@ export default function ModelViewer({ mtlFile, objFile }) {
         far: 2000 
       }}
       gl={{
-        antialias: window.devicePixelRatio <= 1, // 저해상도에서만 안티앨리어싱
-        alpha: false, // 투명도 비활성화로 성능 개선
+        antialias: window.devicePixelRatio <= 1,
+        alpha: false,
         powerPreference: 'high-performance'
       }}
     >
