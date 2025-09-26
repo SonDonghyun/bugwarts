@@ -533,13 +533,28 @@ export default function ReadPage() {
         readingSentences.length > 0 && (
           <FollowSpeak sentence={readingSentences[currentPage - 1]} />
         )} */}
-        {speakActive &&
+        {/* {speakActive &&
           Array.isArray(readingSentences) &&
           readingSentences[currentPage - 1]?.readingSentence && (
             <FollowSpeak
               sentence={readingSentences[currentPage - 1].readingSentence}
             />
-          )}
+          )} */}
+          {speakActive &&
+  Array.isArray(readingSentences) &&
+  (() => {
+    console.log("✅ speakActive:", speakActive);
+    console.log("✅ readingSentences:", readingSentences);
+    console.log("✅ currentPage:", currentPage);
+    console.log("✅ 선택된 문장:", readingSentences[currentPage - 1]?.readingSentence);
+
+    return readingSentences[currentPage - 1]?.readingSentence ? (
+      <FollowSpeak
+        sentence={readingSentences[currentPage - 1].readingSentence}
+      />
+    ) : null;
+  })()
+}
 
         {isStoryMapOpen && (
           <div
