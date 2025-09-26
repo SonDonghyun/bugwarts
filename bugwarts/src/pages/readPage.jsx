@@ -276,7 +276,7 @@ export default function ReadPage() {
       a.volume = 0.5;
       a.src = objectUrl;
       a.onended = () => {
-        setSpeakActive(true);
+        // setSpeakActive(true);
         resolve();
       };
       a.onerror = (e) => reject(e);
@@ -330,11 +330,8 @@ export default function ReadPage() {
         ? readingSentences[currentPage - 1]
         : null;
 
-      if (currentSentenceObj && currentSentenceObj.readingSentence) {
-        console.log(
-          'TTS 끝 FollowSpeak 모달 띄움:',
-          currentSentenceObj.readingSentence,
-        );
+      if (currentSentenceObj?.readingSentence) {
+        console.log("📢 페이지 전체 TTS 끝, FollowSpeak 모달 띄움:", currentSentenceObj.readingSentence);
         setSpeakActive(true);
       }
     }
