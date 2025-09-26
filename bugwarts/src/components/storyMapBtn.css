@@ -1,0 +1,32 @@
+.storyBtn {
+  position: absolute; /* 기존 위치 유지 */
+  top: 16%;
+  right: 8%;
+  width: 5%;
+  height: 8%;
+  background-color: #dc0527;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  z-index: 100;
+}
+
+.storyBtn:hover {
+  transform: translateY(-6px) scale(1.05); /* 살짝 올라오기 + 약간 확대 */
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.storyBtn:active {
+  transform: scale(0.95); /* 클릭 시 눌린 느낌 */
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.storyBtn img {
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+  pointer-events: none; /* 이미지 클릭 방지 */
+}
