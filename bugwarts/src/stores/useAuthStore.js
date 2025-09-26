@@ -2,12 +2,10 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { kakaoLogin, googleLogin, refreshToken, logout } from '../api/index.js';
 
-const token = localStorage.getItem('token');
-
 export const useAuthStore = create(
   devtools((set) => ({
-    token=localStorage.getItem('token') || null,
-    isLoggedIn: !!token,
+    token: localStorage.getItem('token') || null,
+    isLoggedIn: false,
     error: null,
 
     setToken: (token) => {
