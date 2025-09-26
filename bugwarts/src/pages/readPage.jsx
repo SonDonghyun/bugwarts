@@ -16,6 +16,7 @@ import { fetchTtsObjectUrl } from '../api';
 import { useUserStore } from '../stores/useUserStore';
 import StoryMapBtn from '../components/StoryMapBtn';
 import StoryMap from '../components/storyMap';
+// import FollowSpeak from '../components/FollowSpeak';
 import FollowSpeak from '../components/FollowSpeak';
 
 // Zustand store
