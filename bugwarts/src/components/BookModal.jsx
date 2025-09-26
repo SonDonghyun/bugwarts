@@ -14,7 +14,8 @@ const voiceMap = {
   '엄마': 'mom',
   '아빠': 'dad',
   '친구': 'friend',
-};
+  '나': 'me',
+}; 
 
 export default function BookModal({ isOpen, onClose, bookId }) {
   const navigate = useNavigate();
@@ -28,12 +29,13 @@ export default function BookModal({ isOpen, onClose, bookId }) {
     fetchBookDetail,
     setSelectedReader,
     setBookId,
+    actActive,
+    setActActive,
   } = useBookStore();
 
   const { isLoggedIn } = useAuthStore();
 
   const [speakActive, setSpeakActive] = useState(false);
-  const [actActive, setActActive] = useState(false);
 
   // ✅ 읽어주기 토글/목소리 선택 상태
   const [readActive, setReadActive] = useState(() => {
@@ -44,7 +46,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
   const [selected, setSelected] = useState(() => {
     const saved = localStorage.getItem('narrationVoice');
     // 저장된 영어 키를 한글 라벨로 역매핑 (없으면 null)
-    const rev = { mom: '엄마', dad: '아빠', friend: '친구' };
+    const rev = { mom: '엄마', dad: '아빠', friend: '친구', me: '나' };
     return saved ? (rev[saved] ?? null) : null;
   });
 

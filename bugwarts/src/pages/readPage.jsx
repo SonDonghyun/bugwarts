@@ -52,7 +52,15 @@ export default function ReadPage() {
 
   // Zustand에서 데이터 가져오기
   const { updatePage, increaseAAC } = useUserStore();
-  const { bookId, title, totalPages, pages, selectedReader, fetchBookDetail } =
+  const {
+    bookId,
+    title,
+    totalPages,
+    pages,
+    selectedReader,
+    fetchBookDetail,
+    actActive,
+  } =
     useBookStore();
 
   // 페이지 진입 시 store에서 데이터 가져오기
@@ -77,6 +85,9 @@ export default function ReadPage() {
   const firstInteractionId = hasInteractions
     ? currentPageData.interactionList?.[0]?.interactionId
     : null;
+  const interactionsEnabled = actActive && hasInteractions;
+  const showSuccessLottie =
+    interactionsEnabled && showSuccessAnimation && successAnimationData;
 
   useEffect(() => {
     let isMounted = true;
@@ -96,7 +107,7 @@ export default function ReadPage() {
 
   const handlePoseResult = useCallback(
     ({ idx } = {}) => {
-      if (!firstInteractionId) {
+      if (!interactionsEnabled || !firstInteractionId) {
         setPoseMatched(false);
         return;
       }
@@ -108,7 +119,7 @@ export default function ReadPage() {
 
       setPoseMatched(matched);
     },
-    [firstInteractionId],
+    [firstInteractionId, interactionsEnabled],
   );
 
   const goToPrevPage = () => {
@@ -145,6 +156,34 @@ export default function ReadPage() {
     const videoEl = videoRef.current;
     if (!videoEl) return;
 
+    if (!actActive) {
+      const setToEndFrame = () => {
+        if (!Number.isFinite(videoEl.duration) || videoEl.duration <= 0) {
+          return;
+        }
+        const targetTime = Math.max(videoEl.duration - 0.05, 0);
+        try {
+          videoEl.currentTime = targetTime;
+        } catch (err) {
+          // 일부 브라우저에서 즉시 시킹 실패할 수 있음
+        }
+      };
+
+      videoEl.pause();
+
+      if (videoEl.readyState >= 1) {
+        setToEndFrame();
+      }
+
+      videoEl.addEventListener('loadedmetadata', setToEndFrame);
+      videoEl.addEventListener('loadeddata', setToEndFrame);
+
+      return () => {
+        videoEl.removeEventListener('loadedmetadata', setToEndFrame);
+        videoEl.removeEventListener('loadeddata', setToEndFrame);
+      };
+    }
+
     if (shouldPlayVideo) {
       const playPromise = videoEl.play();
       if (playPromise?.catch) {
@@ -154,9 +193,15 @@ export default function ReadPage() {
       videoEl.pause();
       videoEl.currentTime = 0;
     }
-  }, [shouldPlayVideo]);
+  }, [shouldPlayVideo, actActive, currentPage, currentPageData?.pageUrl]);
 
   useEffect(() => {
+    if (!interactionsEnabled) {
+      setShowSuccessAnimation(false);
+      setShouldPlayVideo(false);
+      return;
+    }
+
     if (!poseMatched) {
       setShowSuccessAnimation(false);
       setShouldPlayVideo(false);
@@ -171,7 +216,7 @@ export default function ReadPage() {
     setShowSuccessAnimation(true);
     setShouldPlayVideo(false);
     setAnimationKey((prev) => prev + 1);
-  }, [poseMatched, successAnimationData]);
+  }, [poseMatched, successAnimationData, interactionsEnabled]);
 
   useEffect(() => {
     setPoseMatched(false);
@@ -185,12 +230,19 @@ export default function ReadPage() {
     }
   }, [firstInteractionId, currentPage]);
 
+  useEffect(() => {
+    if (actActive) return;
+    setPoseMatched(false);
+    setShowSuccessAnimation(false);
+    setShouldPlayVideo(false);
+  }, [actActive]);
+
   const handleSuccessAnimationComplete = useCallback(() => {
     setShowSuccessAnimation(false);
-    if (poseMatched) {
+    if (poseMatched && interactionsEnabled) {
       setShouldPlayVideo(true);
     }
-  }, [poseMatched]);
+  }, [poseMatched, interactionsEnabled]);
   const handleOutsideClick = (e) => {
     if (modalRef.current && !modalRef.current.contains(e.target)) {
       setIsModalOpen(false);
@@ -326,7 +378,7 @@ export default function ReadPage() {
         <div className="book-picture">
           {currentPageData?.pageUrl &&
             (hasInteractions ? (
-              showSuccessAnimation && successAnimationData ? (
+              showSuccessLottie ? (
                 <Lottie
                   key={animationKey}
                   play
@@ -340,10 +392,10 @@ export default function ReadPage() {
                   ref={videoRef}
                   src={currentPageData.pageUrl}
                   className="book-media"
-                  loop
+                  loop={interactionsEnabled}
                   muted
                   playsInline
-                  style={{ display: showSuccessAnimation ? 'none' : 'block' }}
+                  style={showSuccessLottie ? { display: 'none' } : undefined}
                 />
               )
             ) : (
@@ -411,7 +463,7 @@ export default function ReadPage() {
       </div>
 
       {/* Follow modal */}
-      {hasInteractions && (
+      {interactionsEnabled && (
         <>
           <div className="follow-card">
             <FollowModal interaction={currentPageData.interactionList} />
