@@ -41,9 +41,9 @@ export default function BookModal({ isOpen, onClose, bookId }) {
 
 
   // const [speakActive, setSpeakActive] = useState(false);
-  const [actActive, setActActive] = useState(false);
+  // const [actActive, setActActive] = useState(false);
 
-  const [speakActive, setSpeakActive] = useState(false);
+  // const [speakActive, setSpeakActive] = useState(false);
 
 
   // ✅ 읽어주기 토글/목소리 선택 상태
