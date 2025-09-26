@@ -68,9 +68,12 @@ export default function ReadPage() {
   // 페이지 진입 시 store에서 데이터 가져오기
   useEffect(() => {
     if (!pages || pages.length === 0) {
-      fetchBookDetail();
+      if (bookId) {
+
+        fetchBookDetail();
+      }
     }
-  }, [pages, fetchBookDetail]);
+  }, [pages, bookId, fetchBookDetail]);
 
   const [isStoryMapOpen, setIsStoryMapOpen] = useState(false);
 
@@ -576,3 +579,8 @@ export default function ReadPage() {
     );
   };
 }
+
+
+
+
+
