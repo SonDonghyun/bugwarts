@@ -159,7 +159,7 @@ export default function ModelViewer({ mtlFile, objFile }) {
         width: '100%', 
         height: '100%', 
         borderRadius: '17px',
-        backgroundColor: '#F9E4B7'
+        backgroundColor: '#F9E4B7' // 이 부분이 제대로 적용되지 않을 수 있음
       }}
       camera={{ 
         position: [0, 2, 100], 
@@ -169,8 +169,15 @@ export default function ModelViewer({ mtlFile, objFile }) {
       }}
       gl={{
         antialias: window.devicePixelRatio <= 1,
-        alpha: false,
-        powerPreference: 'high-performance'
+        alpha: true, // false → true로 변경
+        powerPreference: 'high-performance',
+        // 명시적으로 배경색 설정
+        clearColor: '#F9E4B7'
+      }}
+      // scene 배경색 설정 추가
+      onCreated={({ scene, gl }) => {
+        scene.background = new THREE.Color('#F9E4B7');
+        gl.setClearColor('#F9E4B7', 1);
       }}
     >
       <ambientLight intensity={0.6} />
