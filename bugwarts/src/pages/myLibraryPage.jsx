@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import MainLayout from '../components/mainLayout';
 import BookSection from '../components/BookSection';
-import { books } from '../components/mocks/books';
 import { useUserStore } from '../stores/useUserStore';
 import { useState } from 'react';
 import './myLibraryPage.css';
@@ -18,11 +17,11 @@ export default function MyLibraryPage() {
     progressBooks,
   } = useUserStore();
 
-  const books100 = books.filter((book) => book.progress === 100);
-  const books50to99 = books.filter(
+  const books100 = myBooks.filter((book) => book.progress === 100);
+  const books50to99 = myBooks.filter(
     (book) => book.progress >= 50 && book.progress < 100,
   );
-  const books0to49 = books.filter(
+  const books0to49 = myBooks.filter(
     (book) => book.progress >= 0 && book.progress < 50,
   );
   const [clicked, setClicked] = useState(false);
