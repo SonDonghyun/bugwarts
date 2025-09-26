@@ -17,7 +17,7 @@ import { useUserStore } from '../stores/useUserStore';
 import StoryMapBtn from '../components/StoryMapBtn';
 import StoryMap from '../components/storyMap';
 // import FollowSpeak from '../components/FollowSpeak';
-import FollowSpeak from '../components/FollowSpeak';
+import FollowSpeak from '../components/FollowSpeak.jsx';
 
 // Zustand store
 import { useBookStore } from '../stores/useBookStore';
