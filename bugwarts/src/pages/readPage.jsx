@@ -310,7 +310,9 @@ export default function ReadPage() {
         }
 
         lastUrlRef.current = url;
+        console.log('🎤 문장 시작:', s);
         await playOnce(url);
+        console.log('✅ 문장 끝:', s);
       } catch (e) {
         console.warn('TTS 문장 재생 실패:', e);
       }
@@ -324,214 +326,236 @@ export default function ReadPage() {
     ) {
       URL.revokeObjectURL(lastUrlRef.current);
       lastUrlRef.current = null;
-    }
-  };
+      const currentSentenceObj = Array.isArray(readingSentences)
+        ? readingSentences[currentPage - 1]
+        : null;
 
-  // 정리(중지 + URL 해제)
-  const stopTts = () => {
-    stopFlagRef.current = true;
-    try {
-      ttsAudioRef.current.pause();
-    } catch {}
-    if (lastUrlRef.current) {
-      URL.revokeObjectURL(lastUrlRef.current);
-      lastUrlRef.current = null;
-    }
-  };
-
-  // 언마운트 시 정리
-  useEffect(() => {
-    return () => stopTts();
-  }, []);
-
-  // 페이지/텍스트/설정 바뀔 때 자동 낭독
-  useEffect(() => {
-    if (!narrationEnabled) return;
-
-    // 개발모드 StrictMode 첫 실행은 건너뜀 (중복 호출 방지)
-    if (devSkipFirstRunRef.current) {
-      devSkipFirstRunRef.current = false;
-      return;
+      if (currentSentenceObj && currentSentenceObj.readingSentence) {
+        console.log(
+          'TTS 끝 FollowSpeak 모달 띄움:',
+          currentSentenceObj.readingSentence,
+        );
+        setSpeakActive(true);
+      }
     }
 
-    const mySeq = ++speakSeqRef.current; // 이번 실행의 시퀀스 번호
-    stopTts(); // 이전 실행 중단
-    speakBySentences(currentContent, mySeq);
-
-    return () => {
-      speakSeqRef.current++; // 이전 실행 무효화
-      stopTts();
+    // 정리(중지 + URL 해제)
+    const stopTts = () => {
+      stopFlagRef.current = true;
+      try {
+        ttsAudioRef.current.pause();
+      } catch {}
+      if (lastUrlRef.current) {
+        URL.revokeObjectURL(lastUrlRef.current);
+        lastUrlRef.current = null;
+      }
     };
-  }, [currentPage, currentContent, narrationEnabled, actualVoice]);
 
-  // BookModal에서 설정 변경 시 동기화(storage 이벤트)
-  useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === 'narrationEnabled')
-        setNarrationEnabled(e.newValue === 'true');
-      if (e.key === 'narrationVoice') setNarrationVoice(e.newValue || 'friend');
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+    // 언마운트 시 정리
+    useEffect(() => {
+      return () => stopTts();
+    }, []);
 
-  return (
-    <div className="readBook-container">
-      {/* 책 배경 + 본문 */}
-      <div className="read-back-wrapper">
-        <img src={Book} alt="book" className="read-back" />
-        <div className="book-picture">
-          {currentPageData?.pageUrl &&
-            (hasInteractions ? (
-              showSuccessLottie ? (
-                <Lottie
-                  key={animationKey}
-                  play
-                  loop={false}
-                  animationData={successAnimationData}
-                  className="book-media"
-                  onComplete={handleSuccessAnimationComplete}
-                />
+    // 페이지/텍스트/설정 바뀔 때 자동 낭독
+    useEffect(() => {
+      if (!narrationEnabled) return;
+
+      // 개발모드 StrictMode 첫 실행은 건너뜀 (중복 호출 방지)
+      if (devSkipFirstRunRef.current) {
+        devSkipFirstRunRef.current = false;
+        return;
+      }
+
+      const mySeq = ++speakSeqRef.current; // 이번 실행의 시퀀스 번호
+      stopTts(); // 이전 실행 중단
+      speakBySentences(currentContent, mySeq);
+
+      return () => {
+        speakSeqRef.current++; // 이전 실행 무효화
+        stopTts();
+      };
+    }, [currentPage, currentContent, narrationEnabled, actualVoice]);
+
+    // BookModal에서 설정 변경 시 동기화(storage 이벤트)
+    useEffect(() => {
+      const onStorage = (e) => {
+        if (e.key === 'narrationEnabled')
+          setNarrationEnabled(e.newValue === 'true');
+        if (e.key === 'narrationVoice')
+          setNarrationVoice(e.newValue || 'friend');
+      };
+      window.addEventListener('storage', onStorage);
+      return () => window.removeEventListener('storage', onStorage);
+    }, []);
+
+    return (
+      <div className="readBook-container">
+        {/* 책 배경 + 본문 */}
+        <div className="read-back-wrapper">
+          <img src={Book} alt="book" className="read-back" />
+          <div className="book-picture">
+            {currentPageData?.pageUrl &&
+              (hasInteractions ? (
+                showSuccessLottie ? (
+                  <Lottie
+                    key={animationKey}
+                    play
+                    loop={false}
+                    animationData={successAnimationData}
+                    className="book-media"
+                    onComplete={handleSuccessAnimationComplete}
+                  />
+                ) : (
+                  <video
+                    ref={videoRef}
+                    src={currentPageData.pageUrl}
+                    className="book-media"
+                    loop={interactionsEnabled}
+                    muted
+                    playsInline
+                    style={showSuccessLottie ? { display: 'none' } : undefined}
+                  />
+                )
               ) : (
-                <video
-                  ref={videoRef}
+                <img
                   src={currentPageData.pageUrl}
+                  alt="삽화"
                   className="book-media"
-                  loop={interactionsEnabled}
-                  muted
-                  playsInline
-                  style={showSuccessLottie ? { display: 'none' } : undefined}
                 />
-              )
-            ) : (
-              <img
-                src={currentPageData.pageUrl}
-                alt="삽화"
-                className="book-media"
-              />
-            ))}
-        </div>
-
-        <div className="book-text" key={currentPage}>
-          {currentContent
-            .split('.')
-            .filter((sentence) => sentence.trim() !== '')
-            .map((sentence, idx) => (
-              <p key={idx}>{sentence.trim()}.</p>
-            ))}
-        </div>
-      </div>
-
-      {/* 좌측 페이지 이동 */}
-      {currentPage > 1 && (
-        <div className="page-button page-Left" onClick={goToPrevPage}>
-          <DottedCard
-            width="100%"
-            height="100%"
-            bgColor="#DC0527"
-            borderColor="#FFFFFF"
-          >
-            <img src={prePage} alt="previous" />
-          </DottedCard>
-        </div>
-      )}
-
-      {/* 우측 페이지 이동 */}
-      {currentPage < totalPages && (
-        <div className="page-button page-Right" onClick={goToNextPage}>
-          <DottedCard
-            width="100%"
-            height="100%"
-            bgColor="#DC0527"
-            borderColor="#FFFFFF"
-          >
-            <img src={nextPage} alt="next" />
-          </DottedCard>
-        </div>
-      )}
-
-      {/* AAC 버튼 */}
-      <div className={`aac-container ${isAacClicked ? 'clicked' : ''}`}>
-        {currentPageData?.aacList?.map((aac, idx) => (
-          <div
-            key={aac.id}
-            className="aac-card"
-            role="button"
-            tabIndex={0}
-            onClick={() => handleAacClick(aac)}
-            onKeyDown={(e) => handleAacKeyDown(e, aac.id)}
-            aria-label={`AAC-${idx}`}
-          >
-            <img src={aac.url} alt={`aac-${idx}`} />
-          </div>
-        ))}
-      </div>
-
-      {/* Follow modal */}
-      {interactionsEnabled && (
-        <>
-          <div className="follow-card">
-            <FollowModal interaction={currentPageData.interactionList} />
+              ))}
           </div>
 
-          <PoseDetector onResult={handlePoseResult} />
-        </>
-      )}
-
-      {/* VoiceModal (녹음) */}
-      <div className="read-voiceModal">
-        <VoiceModal bookId={bookId} pageNumber={currentPage} />
-      </div>
-
-      {/* ReadBookModal */}
-      {isModalOpen && (
-        <div className="read-bookModal-overlay">
-          <div className="read-bookModal" ref={modalRef}>
-            <ReadBookModal selectedAac={selectedAac}>
-              <Aac />
-            </ReadBookModal>
+          <div className="book-text" key={currentPage}>
+            {currentContent
+              .split('.')
+              .filter((sentence) => sentence.trim() !== '')
+              .map((sentence, idx) => (
+                <p key={idx}>{sentence.trim()}.</p>
+              ))}
           </div>
         </div>
-      )}
 
-      {/* 오른쪽 상단 홈 버튼 */}
-      <button
-        className="readBook-homeBtn"
-        onClick={() => window.history.back()}
-      >
-        <img src={home} alt="홈으로" />
-      </button>
-      {currentPageData?.storyMap && (
-        <StoryMapBtn onClick={() => setIsStoryMapOpen(true)} />
-      )}
-      {/* FollowSpeak 모달 - 말하기 모드(speakActive)일 때만 띄움 */}
-      {/* {currentPageData?.readingSentence &&
+        {/* 좌측 페이지 이동 */}
+        {currentPage > 1 && (
+          <div className="page-button page-Left" onClick={goToPrevPage}>
+            <DottedCard
+              width="100%"
+              height="100%"
+              bgColor="#DC0527"
+              borderColor="#FFFFFF"
+            >
+              <img src={prePage} alt="previous" />
+            </DottedCard>
+          </div>
+        )}
+
+        {/* 우측 페이지 이동 */}
+        {currentPage < totalPages && (
+          <div className="page-button page-Right" onClick={goToNextPage}>
+            <DottedCard
+              width="100%"
+              height="100%"
+              bgColor="#DC0527"
+              borderColor="#FFFFFF"
+            >
+              <img src={nextPage} alt="next" />
+            </DottedCard>
+          </div>
+        )}
+
+        {/* AAC 버튼 */}
+        <div className={`aac-container ${isAacClicked ? 'clicked' : ''}`}>
+          {currentPageData?.aacList?.map((aac, idx) => (
+            <div
+              key={aac.id}
+              className="aac-card"
+              role="button"
+              tabIndex={0}
+              onClick={() => handleAacClick(aac)}
+              onKeyDown={(e) => handleAacKeyDown(e, aac.id)}
+              aria-label={`AAC-${idx}`}
+            >
+              <img src={aac.url} alt={`aac-${idx}`} />
+            </div>
+          ))}
+        </div>
+
+        {/* Follow modal */}
+        {interactionsEnabled && (
+          <>
+            <div className="follow-card">
+              <FollowModal interaction={currentPageData.interactionList} />
+            </div>
+
+            <PoseDetector onResult={handlePoseResult} />
+          </>
+        )}
+
+        {/* VoiceModal (녹음) */}
+        <div className="read-voiceModal">
+          <VoiceModal bookId={bookId} pageNumber={currentPage} />
+        </div>
+
+        {/* ReadBookModal */}
+        {isModalOpen && (
+          <div className="read-bookModal-overlay">
+            <div className="read-bookModal" ref={modalRef}>
+              <ReadBookModal selectedAac={selectedAac}>
+                <Aac />
+              </ReadBookModal>
+            </div>
+          </div>
+        )}
+
+        {/* 오른쪽 상단 홈 버튼 */}
+        <button
+          className="readBook-homeBtn"
+          onClick={() => window.history.back()}
+        >
+          <img src={home} alt="홈으로" />
+        </button>
+        {currentPageData?.storyMap && (
+          <StoryMapBtn onClick={() => setIsStoryMapOpen(true)} />
+        )}
+        {/* FollowSpeak 모달 - 말하기 모드(speakActive)일 때만 띄움 */}
+        {/* {currentPageData?.readingSentence &&
         useBookStore.getState().speakActive && (
           <FollowSpeak sentence={currentPageData.readingSentence} />
         )} */}
 
-      {/* {speakActive && currentPageData?.readingSentence && (
+        {/* {speakActive && currentPageData?.readingSentence && (
         <FollowSpeak sentence={currentPageData.readingSentence} />
       )} */}
 
-      {/* FollowSpeak 모달 */}
-      {speakActive &&
+        {/* FollowSpeak 모달 */}
+        {/* {speakActive &&
         Array.isArray(readingSentences) &&
         readingSentences.length > 0 && (
           <FollowSpeak sentence={readingSentences[currentPage - 1]} />
-        )}
+        )} */}
+        {speakActive &&
+          Array.isArray(readingSentences) &&
+          readingSentences[currentPage - 1]?.readingSentence && (
+            <FollowSpeak
+              sentence={readingSentences[currentPage - 1].readingSentence}
+            />
+          )}
 
-      {isStoryMapOpen && (
-        <div
-          className="storyMap-overlay"
-          onClick={() => setIsStoryMapOpen(false)}
-        >
-          <div className="storyMap-modal" onClick={(e) => e.stopPropagation()}>
-            <StoryMap storyMap={currentPageData.storyMap} />
-            <button onClick={() => setIsStoryMapOpen(false)}>닫기</button>
+        {isStoryMapOpen && (
+          <div
+            className="storyMap-overlay"
+            onClick={() => setIsStoryMapOpen(false)}
+          >
+            <div
+              className="storyMap-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <StoryMap storyMap={currentPageData.storyMap} />
+              <button onClick={() => setIsStoryMapOpen(false)}>닫기</button>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
+        )}
+      </div>
+    );
+  };
 }
