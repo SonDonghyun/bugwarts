@@ -34,6 +34,7 @@ export default function ReadPage() {
   const [videoHasEnded, setVideoHasEnded] = useState(false);
 
   const videoRef = useRef(null);
+  const [followReady, setFollowReady] = useState(false);
   const [selectedAac, setSelectedAac] = useState(null);
   const modalRef = useRef(null);
 
@@ -333,10 +334,11 @@ export default function ReadPage() {
       a.playbackRate = 0.9;
       a.volume = 0.5;
       a.src = objectUrl;
-      a.onended = () => {
-        setSpeakActive(true);
-        resolve();
-      };
+      a.onended = () => resolve(); 
+      // a.onended = () => {
+      //   setSpeakActive(true);
+      //   resolve();
+      // };
       a.onerror = (e) => reject(e);
       a.play().catch(reject);
     });
@@ -348,6 +350,7 @@ export default function ReadPage() {
       text.replace(/\n+/g, ' ').match(/[^.!?…]+[.!?…]?/g) || [text];
 
     stopFlagRef.current = false;
+    setFollowReady(false);
 
     for (const raw of sentences) {
       if (stopFlagRef.current || speakSeqRef.current !== mySeq) break;
@@ -379,6 +382,9 @@ export default function ReadPage() {
       URL.revokeObjectURL(lastUrlRef.current);
       lastUrlRef.current = null;
     }
+    if (!stopFlagRef.current && speakSeqRef.current === mySeq) {
+      setFollowReady(true);
+    }
   };
 
   const stopTts = () => {
@@ -390,6 +396,7 @@ export default function ReadPage() {
       URL.revokeObjectURL(lastUrlRef.current);
       lastUrlRef.current = null;
     }
+    setFollowReady(false);
   };
 
   useEffect(() => {
@@ -569,7 +576,7 @@ export default function ReadPage() {
       )}
 
       {/* FollowSpeak 모달 */}
-      {speakActive && currentPageSentence && (                    /* [CHANGED] */
+      {speakActive && currentPageSentence && currentPageSentence  (                    /* [CHANGED] */
         <FollowSpeak sentence={currentPageSentence} />            /* [CHANGED] */
       )}
       {/* {speakActive &&
