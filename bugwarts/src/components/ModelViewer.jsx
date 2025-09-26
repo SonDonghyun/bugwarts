@@ -59,7 +59,7 @@ function Loader() {
 export default function ModelViewer({ mtlFile, objFile }) {
   return (
     <Canvas
-      style={{ width: '100%', height: '100%', borderRadius: '30px' }}
+      style={{ width: '100%', height: '100%', borderRadius: '17px' }}
       camera={{ position: [0, 2, 100], fov: 60 }}
     >
       <ambientLight intensity={0.6} />
