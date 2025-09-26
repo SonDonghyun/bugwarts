@@ -7,6 +7,7 @@ import FollowModal from '../components/followModal';
 import ReadBookModal from '../components/readBookModal';
 import Aac from '../components/aac';
 import PoseDetector from '../components/poseDetector';
+import Lottie from 'react-lottie-player';
 import prePage from '../assets/prePage.png';
 import nextPage from '../assets/nextPage.png';
 import Book from '../assets/Book.png';
@@ -20,6 +21,10 @@ export default function ReadPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isAacClicked, setIsAacClicked] = useState(false);
   const [poseMatched, setPoseMatched] = useState(false);
+  const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
+  const [shouldPlayVideo, setShouldPlayVideo] = useState(false);
+  const [successAnimationData, setSuccessAnimationData] = useState(null);
+  const [animationKey, setAnimationKey] = useState(0);
   const videoRef = useRef(null);
   const [selectedAac, setSelectedAac] = useState(null);
   const modalRef = useRef(null);
@@ -65,6 +70,22 @@ export default function ReadPage() {
   const firstInteractionId = hasInteractions
     ? currentPageData.interactionList?.[0]?.interactionId
     : null;
+
+  useEffect(() => {
+    let isMounted = true;
+    const animationUrl = `${import.meta.env.BASE_URL}success.json`;
+
+    fetch(animationUrl)
+      .then((res) => res.json())
+      .then((data) => {
+        if (isMounted) setSuccessAnimationData(data);
+      })
+      .catch((err) => console.error('로띠 불러오기 실패:', err));
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handlePoseResult = useCallback(
     ({ idx } = {}) => {
@@ -117,7 +138,7 @@ export default function ReadPage() {
     const videoEl = videoRef.current;
     if (!videoEl) return;
 
-    if (poseMatched) {
+    if (shouldPlayVideo) {
       const playPromise = videoEl.play();
       if (playPromise?.catch) {
         playPromise.catch(() => {});
@@ -126,10 +147,29 @@ export default function ReadPage() {
       videoEl.pause();
       videoEl.currentTime = 0;
     }
-  }, [poseMatched]);
+  }, [shouldPlayVideo]);
+
+  useEffect(() => {
+    if (!poseMatched) {
+      setShowSuccessAnimation(false);
+      setShouldPlayVideo(false);
+      return;
+    }
+
+    if (!successAnimationData) {
+      setShouldPlayVideo(true);
+      return;
+    }
+
+    setShowSuccessAnimation(true);
+    setShouldPlayVideo(false);
+    setAnimationKey((prev) => prev + 1);
+  }, [poseMatched, successAnimationData]);
 
   useEffect(() => {
     setPoseMatched(false);
+    setShowSuccessAnimation(false);
+    setShouldPlayVideo(false);
 
     const videoEl = videoRef.current;
     if (videoEl) {
@@ -137,6 +177,13 @@ export default function ReadPage() {
       videoEl.currentTime = 0;
     }
   }, [firstInteractionId, currentPage]);
+
+  const handleSuccessAnimationComplete = useCallback(() => {
+    setShowSuccessAnimation(false);
+    if (poseMatched) {
+      setShouldPlayVideo(true);
+    }
+  }, [poseMatched]);
   const handleOutsideClick = (e) => {
     if (modalRef.current && !modalRef.current.contains(e.target)) {
       setIsModalOpen(false);
@@ -266,14 +313,26 @@ export default function ReadPage() {
         <div className="book-picture">
           {currentPageData?.pageUrl && (
             hasInteractions ? (
-              <video
-                ref={videoRef}
-                src={currentPageData.pageUrl}
-                className="book-media"
-                loop
-                muted
-                playsInline
-              />
+              showSuccessAnimation && successAnimationData ? (
+                <Lottie
+                  key={animationKey}
+                  play
+                  loop={false}
+                  animationData={successAnimationData}
+                  className="book-media"
+                  onComplete={handleSuccessAnimationComplete}
+                />
+              ) : (
+                <video
+                  ref={videoRef}
+                  src={currentPageData.pageUrl}
+                  className="book-media"
+                  loop
+                  muted
+                  playsInline
+                  style={{ display: showSuccessAnimation ? 'none' : 'block' }}
+                />
+              )
             ) : (
               <img
                 src={currentPageData.pageUrl}
