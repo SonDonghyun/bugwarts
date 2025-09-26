@@ -15,6 +15,7 @@ export const useBookStore = create(
     interactions: [],
     readingSentences: [],
     pages: [],
+    storyMaps: [],  
 
     // 녹음 정보 state
     record: null,

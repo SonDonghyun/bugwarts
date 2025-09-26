@@ -14,7 +14,12 @@ import Book from '../assets/Book.png';
 import home from '../assets/home.png';
 import { fetchTtsObjectUrl } from '../api';
 import { useUserStore } from '../stores/useUserStore';
+import StoryMapBtn from '../components/storyMapBnt';
+import StoryMap from '../components/storyMap';
+
+// Zustand store
 import { useBookStore } from '../stores/useBookStore';
+import StoryMap from '../components/storyMap';
 
 export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -31,10 +36,10 @@ export default function ReadPage() {
 
   // ✅ 낭독 설정: 로컬스토리지에서 로드 (없으면 기본 false/친구)
   const [narrationEnabled, setNarrationEnabled] = useState(
-    localStorage.getItem('narrationEnabled') === 'true'
+    localStorage.getItem('narrationEnabled') === 'true',
   );
   const [narrationVoice, setNarrationVoice] = useState(
-    localStorage.getItem('narrationVoice') || 'friend'
+    localStorage.getItem('narrationVoice') || 'friend',
   );
 
   // ✅ UI → 실제 TTS 보이스명 매핑
@@ -56,6 +61,8 @@ export default function ReadPage() {
       fetchBookDetail();
     }
   }, [pages, fetchBookDetail]);
+
+  const [isStoryMapOpen, setIsStoryMapOpen] = useState(false);
 
   // 현재 페이지 데이터
   const currentContent =
@@ -203,8 +210,8 @@ export default function ReadPage() {
   // 재생용 오디오 & 상태
   const ttsAudioRef = useRef(new Audio());
   const lastUrlRef = useRef(null);
-  const stopFlagRef = useRef(false);   // 문장 큐 정지 플래그
-  const speakSeqRef = useRef(0);       // 실행 토큰(시퀀스) — StrictMode/경합 방지
+  const stopFlagRef = useRef(false); // 문장 큐 정지 플래그
+  const speakSeqRef = useRef(0); // 실행 토큰(시퀀스) — StrictMode/경합 방지
   const devSkipFirstRunRef = useRef(process.env.NODE_ENV === 'development'); // 개발모드 첫 실행 스킵
 
   // 한 문장 재생
@@ -223,8 +230,9 @@ export default function ReadPage() {
   const speakBySentences = async (text, mySeq) => {
     if (!text?.trim()) return;
 
-    const sentences =
-      text.replace(/\n+/g, ' ').match(/[^.!?…]+[.!?…]?/g) || [text];
+    const sentences = text.replace(/\n+/g, ' ').match(/[^.!?…]+[.!?…]?/g) || [
+      text,
+    ];
 
     stopFlagRef.current = false; // 새 큐 시작
 
@@ -252,7 +260,11 @@ export default function ReadPage() {
     }
 
     // 큐 정상 종료 시 마지막 URL 정리
-    if (!stopFlagRef.current && speakSeqRef.current === mySeq && lastUrlRef.current) {
+    if (
+      !stopFlagRef.current &&
+      speakSeqRef.current === mySeq &&
+      lastUrlRef.current
+    ) {
       URL.revokeObjectURL(lastUrlRef.current);
       lastUrlRef.current = null;
     }
@@ -285,8 +297,8 @@ export default function ReadPage() {
       return;
     }
 
-    const mySeq = ++speakSeqRef.current;  // 이번 실행의 시퀀스 번호
-    stopTts();                            // 이전 실행 중단
+    const mySeq = ++speakSeqRef.current; // 이번 실행의 시퀀스 번호
+    stopTts(); // 이전 실행 중단
     speakBySentences(currentContent, mySeq);
 
     return () => {
@@ -298,7 +310,8 @@ export default function ReadPage() {
   // BookModal에서 설정 변경 시 동기화(storage 이벤트)
   useEffect(() => {
     const onStorage = (e) => {
-      if (e.key === 'narrationEnabled') setNarrationEnabled(e.newValue === 'true');
+      if (e.key === 'narrationEnabled')
+        setNarrationEnabled(e.newValue === 'true');
       if (e.key === 'narrationVoice') setNarrationVoice(e.newValue || 'friend');
     };
     window.addEventListener('storage', onStorage);
@@ -311,8 +324,8 @@ export default function ReadPage() {
       <div className="read-back-wrapper">
         <img src={Book} alt="book" className="read-back" />
         <div className="book-picture">
-          {currentPageData?.pageUrl && (
-            hasInteractions ? (
+          {currentPageData?.pageUrl &&
+            (hasInteractions ? (
               showSuccessAnimation && successAnimationData ? (
                 <Lottie
                   key={animationKey}
@@ -339,8 +352,7 @@ export default function ReadPage() {
                 alt="삽화"
                 className="book-media"
               />
-            )
-          )}
+            ))}
         </div>
 
         <div className="book-text" key={currentPage}>
@@ -405,7 +417,7 @@ export default function ReadPage() {
             <FollowModal interaction={currentPageData.interactionList} />
           </div>
 
-          <PoseDetector onResult={ handlePoseResult }/>
+          <PoseDetector onResult={handlePoseResult} />
         </>
       )}
 
@@ -413,7 +425,6 @@ export default function ReadPage() {
       <div className="read-voiceModal">
         <VoiceModal bookId={bookId} pageNumber={currentPage} />
       </div>
-      
 
       {/* ReadBookModal */}
       {isModalOpen && (
@@ -424,8 +435,6 @@ export default function ReadPage() {
             </ReadBookModal>
           </div>
         </div>
-
-        
       )}
 
       {/* 오른쪽 상단 홈 버튼 */}
@@ -435,6 +444,18 @@ export default function ReadPage() {
       >
         <img src={home} alt="홈으로" />
       </button>
+      {currentPageData?.storyMap && (
+        <StoryMapBtn onClick={() => console.log('스토리맵 모달 열기')} />
+      )}
+
+      {isStoryMapOpen && (
+        <div className="storyMap-overlay" onClick={() => setIsStoryMapOpen(false)}>
+          <div className="storyMap-modal" onClick={(e) => e.stopPropagation()}>
+            <StoryMap storyMap={currentPageData.storyMap} />
+            <button onClick={() => setIsStoryMapOpen(false)}>닫기</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
