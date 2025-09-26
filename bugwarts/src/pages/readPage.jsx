@@ -592,7 +592,10 @@ export default function ReadPage() {
           onClick={() => setIsStoryMapOpen(false)}
         >
           <div className="storyMap-modal" onClick={(e) => e.stopPropagation()}>
-            <StoryMap storyMap={currentPageData.storyMap} />
+            <StoryMap 
+              storyMap={currentPageData.storyMap}
+              voice={actualVoice}
+              autoRead={true} />
             <button onClick={() => setIsStoryMapOpen(false)}>닫기</button>
           </div>
         </div>
