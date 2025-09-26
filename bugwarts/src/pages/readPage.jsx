@@ -16,8 +16,7 @@ import { fetchTtsObjectUrl } from '../api';
 import { useUserStore } from '../stores/useUserStore';
 import StoryMapBtn from '../components/StoryMapBtn';
 import StoryMap from '../components/storyMap';
-// import FollowSpeak from '../components/FollowSpeak';
-import FollowSpeak from '../components/FollowSpeak.jsx';
+import FollowSpeak from '../components/FollowSpeak';
 
 // Zustand store
 import { useBookStore } from '../stores/useBookStore';
@@ -61,8 +60,9 @@ export default function ReadPage() {
     selectedReader,
     fetchBookDetail,
     actActive,
-  } =
-    useBookStore();
+    speakActive,
+    setSpeakActive,
+  } = useBookStore();
 
   // 페이지 진입 시 store에서 데이터 가져오기
   useEffect(() => {
@@ -274,7 +274,10 @@ export default function ReadPage() {
       a.playbackRate = 0.9; // 자극 최소화
       a.volume = 0.5;
       a.src = objectUrl;
-      a.onended = () => resolve();
+      a.onended = () => {
+        setSpeakActive(true);
+        resolve();
+      };
       a.onerror = (e) => reject(e);
       a.play().catch(reject);
     });
@@ -344,7 +347,7 @@ export default function ReadPage() {
   useEffect(() => {
     if (!narrationEnabled) return;
 
-    // ✅ 개발모드 StrictMode 첫 실행은 건너뜀 (중복 호출 방지)
+    // 개발모드 StrictMode 첫 실행은 건너뜀 (중복 호출 방지)
     if (devSkipFirstRunRef.current) {
       devSkipFirstRunRef.current = false;
       return;
