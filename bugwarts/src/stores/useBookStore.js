@@ -31,7 +31,7 @@ export const useBookStore = create(
     // 말하기 모드 state
     speakActive: false,
     setSpeakActive: (value) => set({ speakActive: value }),
-
+    
     // 에러 state
     error: null,
 

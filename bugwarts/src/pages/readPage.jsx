@@ -62,6 +62,7 @@ export default function ReadPage() {
     actActive,
     speakActive,
     setSpeakActive,
+    readingSentences,
   } = useBookStore();
 
   // 페이지 진입 시 store에서 데이터 가져오기
@@ -509,9 +510,16 @@ export default function ReadPage() {
           <FollowSpeak sentence={currentPageData.readingSentence} />
         )} */}
 
-      {speakActive && currentPageData?.readingSentence && (
+      {/* {speakActive && currentPageData?.readingSentence && (
         <FollowSpeak sentence={currentPageData.readingSentence} />
-      )}
+      )} */}
+
+      {/* FollowSpeak 모달 */}
+      {speakActive &&
+        Array.isArray(readingSentences) &&
+        readingSentences.length > 0 && (
+          <FollowSpeak sentence={readingSentences[currentPage - 1]} />
+        )}
 
       {isStoryMapOpen && (
         <div
