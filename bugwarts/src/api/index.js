@@ -60,19 +60,22 @@ export const logout = () => axios.post(`${BASE_URL}/api/member/logout`);
 /*  --------------------------------
               도서 api
 --------------------------------  */
-// 1. 도서 검색 / GET 요청
-// : api/books/search?keyword&minpage&maxpage&protagonist&page&size
+// 1. 도서 검색 / POST 요청
+// : api/books/search
 export const fetchBookSearch = ({
   keyword,
-  minpage,
-  maxpage,
+  volume,
   protagonist,
   page = 0,
   size = 10,
 }) =>
   axios
-    .get(`${BASE_URL}/api/books/search`, {
-      params: { keyword, minpage, maxpage, protagonist, page, size },
+    .post(`${BASE_URL}/books/search`, {
+      keyword,
+      volume,
+      protagonist,
+      page,
+      size,
     })
     .then(getResponseData);
 
