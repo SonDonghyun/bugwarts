@@ -4,7 +4,7 @@ const BASE_URL =
   window.location.hostname === 'localhost' ||
   window.location.hostname === '127.0.0.1'
     ? 'http://localhost:8080' // 로컬 백엔드
-    : 'https://j13a206.p.ssafy.io'; // 배포 백엔드
+    : 'https://j13a206.p.ssafy.io/api'; // 배포 백엔드
 
 const getResponseData = (res) => res.data;
 
@@ -51,11 +51,11 @@ export const googleLogin = () =>
 // 3. 토큰 발급 / POST 요청
 // : /auth/refresh
 export const refreshToken = () =>
-  axios.post(`${BASE_URL}/api/auth/refresh`).then(getResponseData);
+  axios.post(`${BASE_URL}/auth/refresh`).then(getResponseData);
 
 // 4. 로그아웃 / POST 요청
 // : /member/logout
-export const logout = () => axios.post(`${BASE_URL}/api/member/logout`);
+export const logout = () => axios.post(`${BASE_URL}/member/logout`);
 
 /*  --------------------------------
               도서 api
@@ -71,7 +71,7 @@ export const fetchBookSearch = ({
   size = 10,
 }) =>
   axios
-    .get(`${BASE_URL}/api/books/search`, {
+    .get(`${BASE_URL}/books/search`, {
       params: { keyword, minpage, maxpage, protagonist, page, size },
     })
     .then(getResponseData);
@@ -79,33 +79,33 @@ export const fetchBookSearch = ({
 // 2. 오늘의 책 / GET 요청
 // : /api/books/today
 export const fetchBookToday = () =>
-  axios.get(`${BASE_URL}/api/books/today`).then(getResponseData);
+  axios.get(`${BASE_URL}/books/today`).then(getResponseData);
 // axios.get(`${BASE_URL}/books/today`).then(getResponseData);
 
 // 3. 책 디테일 / GET 요청
 // : /api/books/{bookId}/{memberId}
 export const fetchBookDetail = (bookId) =>
-  axios.get(`${BASE_URL}/api/books/${bookId}`).then(getResponseData);
+  axios.get(`${BASE_URL}/books/${bookId}`).then(getResponseData);
   // axios.get(`${BASE_URL}/books/${bookId}`).then(getResponseData);
 
 // 4. 음성 녹음 URL / GET 요청
 // : /api/books/presigned/upload?fileName&contentType
 // presigned url 요청
 export const fetchBookRecord = ({ fileName, contentType }) =>
-  axios.get(`${BASE_URL}/api/books/presigned/upload`, {
+  axios.get(`${BASE_URL}/books/presigned/upload`, {
     params: { fileName, contentType },
   }).then(res => res.data);
 
 // DB 저장 요청
 export const saveRecording = ({ bookId, pageNumber, fileName }) =>
-  axios.post(`${BASE_URL}/api/member-page/record`, null, {
+  axios.post(`${BASE_URL}/member-page/record`, null, {
     params: { bookId, pageNumber, fileName },
   }).then(res => res.data);
 
 
 export const fetchTtsObjectUrl = async (text, voice = 'nova') => {
   if (!text || !text.trim()) throw new Error('읽을 텍스트가 비어있어요.');
-  const url = `${BASE_URL}/api/tts/input`;
+  const url = `${BASE_URL}/tts/input`;
   const res = await axios.get(url, {
     params: { text, voice },
     responseType: 'arraybuffer',

@@ -110,6 +110,7 @@ export default function ReadPage() {
     ({ idx } = {}) => {
       if (!interactionsEnabled || !firstInteractionId) {
         setPoseMatched(false);
+        console.log({idx})
         return;
       }
 
