@@ -8,43 +8,24 @@ import { Suspense } from 'react';
 // 텍스처 로더를 모듈 레벨에서 재사용 (싱글톤 패턴)
 const textureLoader = new THREE.TextureLoader();
 
-// 텍스처 캐싱 시스템
+// 텍스처 로딩 (원본 방식에 가깝게)
 const textureCache = new Map();
 const loadTexture = (url) => {
   if (textureCache.has(url)) {
     return textureCache.get(url);
   }
   
-  const texture = textureLoader.load(url, 
-    // onLoad - 텍스처 압축 최적화
-    (texture) => {
-      texture.generateMipmaps = false;
-      texture.minFilter = THREE.LinearFilter;
-      texture.magFilter = THREE.LinearFilter;
-      texture.flipY = false; // GPU 처리 최적화
-    }
-  );
-  
+  const texture = textureLoader.load(url);
   textureCache.set(url, texture);
   return texture;
 };
 
-// 미리 텍스처 로드 (프리로딩)
-const preloadTextures = () => {
-  const textureUrls = [
-    '/models/emissiveMap1_blue.png',
-    '/models/emissiveMap1_green.png', 
-    '/models/emissiveMap1_orange.png'
-  ];
-  
-  return textureUrls.reduce((acc, url) => {
-    acc[url.match(/emissiveMap1_(\w+)\.png/)[1]] = loadTexture(url);
-    return acc;
-  }, {});
+// 텍스처 미리 로드
+const emissiveMaps = {
+  blue: loadTexture('/models/emissiveMap1_blue.png'),
+  green: loadTexture('/models/emissiveMap1_green.png'),
+  orange: loadTexture('/models/emissiveMap1_orange.png'),
 };
-
-// 전역 텍스처 맵 (한 번만 로드)
-const emissiveMaps = preloadTextures();
 
 // 모델 캐시 시스템
 const modelCache = new Map();
@@ -82,20 +63,15 @@ function Model({ mtlFile, objFile }) {
 
         materials.preload();
 
-        // 재질 최적화
+        // 재질 설정 (원본과 동일하게)
         Object.values(materials.materials).forEach((mat) => {
-          // 불필요한 계산 제거
           mat.emissive = new THREE.Color(0xffffff);
           mat.emissiveIntensity = 1;
-          
-          // 파일명 기반 텍스처 매핑 (더 효율적인 조건문)
-          const colorType = mtlFile.includes('blue') ? 'blue' : 
-                          mtlFile.includes('green') ? 'green' : 'orange';
-          mat.emissiveMap = emissiveMaps[colorType];
-          
-          // GPU 최적화
-          mat.transparent = false;
-          mat.alphaTest = 0;
+
+          if (mtlFile.includes('blue')) mat.emissiveMap = emissiveMaps.blue;
+          else if (mtlFile.includes('green')) mat.emissiveMap = emissiveMaps.green;
+          else if (mtlFile.includes('orange')) mat.emissiveMap = emissiveMaps.orange;
+
           mat.needsUpdate = true;
         });
 
@@ -112,20 +88,14 @@ function Model({ mtlFile, objFile }) {
           );
         });
 
-        // 지오메트리 최적화
+        // 지오메트리 처리 (더 보수적으로)
         object.traverse((child) => {
           if (child.isMesh) {
-            // 바운딩 박스 계산 최적화
+            // 기본적인 계산만 수행
             child.geometry.computeBoundingBox();
-            child.geometry.computeVertexNormals();
-            
-            // 메모리 사용량 최적화
-            child.geometry.deleteAttribute('uv2');
-            child.castShadow = false;
-            child.receiveShadow = false;
-            
-            // LOD (Level of Detail) 준비
-            child.frustumCulled = true;
+            if (!child.geometry.attributes.normal) {
+              child.geometry.computeVertexNormals();
+            }
           }
         });
 
