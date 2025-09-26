@@ -1,11 +1,12 @@
 // src/pages/ReadPage.jsx
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './readPage.css';
 import DottedCard from '../components/dottedCard';
 import VoiceModal from '../components/voiceModal';
 import FollowModal from '../components/followModal';
 import ReadBookModal from '../components/readBookModal';
 import Aac from '../components/aac';
+import PoseDetector from '../components/poseDetector';
 import prePage from '../assets/prePage.png';
 import nextPage from '../assets/nextPage.png';
 import Book from '../assets/Book.png';
@@ -18,6 +19,8 @@ export default function ReadPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [isAacClicked, setIsAacClicked] = useState(false);
+  const [poseMatched, setPoseMatched] = useState(false);
+  const videoRef = useRef(null);
   const [selectedAac, setSelectedAac] = useState(null);
   const modalRef = useRef(null);
 
@@ -56,6 +59,30 @@ export default function ReadPage() {
   // aacList
   const currentPageData = pages.find((p) => p.pageNumber === currentPage);
 
+  const hasInteractions =
+    Array.isArray(currentPageData?.interactionList) &&
+    currentPageData.interactionList.length > 0;
+  const firstInteractionId = hasInteractions
+    ? currentPageData.interactionList?.[0]?.interactionId
+    : null;
+
+  const handlePoseResult = useCallback(
+    ({ idx } = {}) => {
+      if (!firstInteractionId) {
+        setPoseMatched(false);
+        return;
+      }
+
+      const matched =
+        typeof idx !== 'undefined' &&
+        idx !== null &&
+        String(idx) === String(firstInteractionId);
+
+      setPoseMatched(matched);
+    },
+    [firstInteractionId],
+  );
+
   const goToPrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
@@ -86,6 +113,30 @@ export default function ReadPage() {
     }
   };
 
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    if (poseMatched) {
+      const playPromise = videoEl.play();
+      if (playPromise?.catch) {
+        playPromise.catch(() => {});
+      }
+    } else {
+      videoEl.pause();
+      videoEl.currentTime = 0;
+    }
+  }, [poseMatched]);
+
+  useEffect(() => {
+    setPoseMatched(false);
+
+    const videoEl = videoRef.current;
+    if (videoEl) {
+      videoEl.pause();
+      videoEl.currentTime = 0;
+    }
+  }, [firstInteractionId, currentPage]);
   const handleOutsideClick = (e) => {
     if (modalRef.current && !modalRef.current.contains(e.target)) {
       setIsModalOpen(false);
@@ -214,7 +265,22 @@ export default function ReadPage() {
         <img src={Book} alt="book" className="read-back" />
         <div className="book-picture">
           {currentPageData?.pageUrl && (
-            <img src={currentPageData.pageUrl} alt="삽화" />
+            hasInteractions ? (
+              <video
+                ref={videoRef}
+                src={currentPageData.pageUrl}
+                className="book-media"
+                loop
+                muted
+                playsInline
+              />
+            ) : (
+              <img
+                src={currentPageData.pageUrl}
+                alt="삽화"
+                className="book-media"
+              />
+            )
           )}
         </div>
 
@@ -274,14 +340,21 @@ export default function ReadPage() {
       </div>
 
       {/* Follow modal */}
-      <div className="follow-card">
-        <FollowModal />
-      </div>
+      {hasInteractions && (
+        <>
+          <div className="follow-card">
+            <FollowModal interaction={currentPageData.interactionList} />
+          </div>
+
+          <PoseDetector onResult={ handlePoseResult }/>
+        </>
+      )}
 
       {/* VoiceModal (녹음) */}
       <div className="read-voiceModal">
         <VoiceModal bookId={bookId} pageNumber={currentPage} />
       </div>
+      
 
       {/* ReadBookModal */}
       {isModalOpen && (
@@ -292,6 +365,8 @@ export default function ReadPage() {
             </ReadBookModal>
           </div>
         </div>
+
+        
       )}
 
       {/* 오른쪽 상단 홈 버튼 */}
