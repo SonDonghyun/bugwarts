@@ -81,6 +81,13 @@ export default function ReadPage() {
 
   const currentPageData = pages.find((p) => p.pageNumber === currentPage);
 
+  // 현재 페이지의 발화 문장만 사용
+  const currentPageSentence =
+    typeof currentPageData?.readingSentence === 'string'
+      ? currentPageData.readingSentence.trim()
+      : ''; // [CHANGED]
+
+
   const hasInteractions =
     Array.isArray(currentPageData?.interactionList) &&
     currentPageData.interactionList.length > 0;
@@ -500,11 +507,14 @@ export default function ReadPage() {
       )}
 
       {/* FollowSpeak 모달 */}
-      {speakActive &&
+      {speakActive && currentPageSentence && (                    /* [CHANGED] */
+        <FollowSpeak sentence={currentPageSentence} />            /* [CHANGED] */
+      )}
+      {/* {speakActive &&
         Array.isArray(readingSentences) &&
         readingSentences.length > 0 && (
           <FollowSpeak sentence={readingSentences[currentPage - 1]?.readingSentence} />
-        )}
+        )} */}
 
       {/* StoryMap 모달 */}
       {isStoryMapOpen && (
