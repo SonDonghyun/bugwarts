@@ -445,7 +445,7 @@ export default function ReadPage() {
         <img src={home} alt="홈으로" />
       </button>
       {currentPageData?.storyMap && (
-        <StoryMapBtn onClick={() => console.log('스토리맵 모달 열기')} />
+        <StoryMapBtn onClick={() => setIsStoryMapOpen(true)} />
       )}
 
       {isStoryMapOpen && (
