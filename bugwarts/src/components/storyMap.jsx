@@ -193,4 +193,4 @@ function StoryMap({ storyMap }) {
       {/* 버튼/컨트롤 없음 */}
     </div>
   );
-}
+}}
