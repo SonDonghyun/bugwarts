@@ -159,7 +159,7 @@ export const useUserStore = create((set) => ({
       const res = await fetchBookSearch({ keyword, minpage, maxpage, protagonist, page, size });
 
       set({
-        recommendBooksList: Array.isArray(res.data) ? res.data : [],
+        recommendBooksList: Array.isArray(res.data.content) ? res.data.content : [],
         error: null
       })
       console.log(res);
