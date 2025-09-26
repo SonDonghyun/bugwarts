@@ -11,11 +11,11 @@ import { useAuthStore } from '../stores/useAuthStore';
 import HomeModal from './homeModal.jsx';
 
 const voiceMap = {
-  '엄마': 'mom',
-  '아빠': 'dad',
-  '친구': 'friend',
-  '나': 'me',
-}; 
+  엄마: 'mom',
+  아빠: 'dad',
+  친구: 'friend',
+  나: 'me',
+};
 
 export default function BookModal({ isOpen, onClose, bookId }) {
   const navigate = useNavigate();
@@ -39,12 +39,10 @@ export default function BookModal({ isOpen, onClose, bookId }) {
 
   const { isLoggedIn } = useAuthStore();
 
-
   // const [speakActive, setSpeakActive] = useState(false);
   // const [actActive, setActActive] = useState(false);
 
   // const [speakActive, setSpeakActive] = useState(false);
-
 
   // ✅ 읽어주기 토글/목소리 선택 상태
   const [readActive, setReadActive] = useState(() => {
@@ -56,7 +54,7 @@ export default function BookModal({ isOpen, onClose, bookId }) {
     const saved = localStorage.getItem('narrationVoice');
     // 저장된 영어 키를 한글 라벨로 역매핑 (없으면 null)
     const rev = { mom: '엄마', dad: '아빠', friend: '친구', me: '나' };
-    return saved ? (rev[saved] ?? null) : null;
+    return saved ? rev[saved] ?? null : null;
   });
 
   useEffect(() => {
@@ -71,7 +69,9 @@ export default function BookModal({ isOpen, onClose, bookId }) {
   const persistNarrationPrefs = (enabled, korVoiceOrNull) => {
     localStorage.setItem('narrationEnabled', String(enabled));
     if (enabled) {
-      const voiceKey = korVoiceOrNull ? voiceMap[korVoiceOrNull] : (localStorage.getItem('narrationVoice') || 'friend');
+      const voiceKey = korVoiceOrNull
+        ? voiceMap[korVoiceOrNull]
+        : localStorage.getItem('narrationVoice') || 'friend';
       localStorage.setItem('narrationVoice', voiceKey);
     }
   };
@@ -109,7 +109,9 @@ export default function BookModal({ isOpen, onClose, bookId }) {
             backgroundSize: 'cover',
           }}
         >
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <button className="modal-close" onClick={onClose}>
+            ✕
+          </button>
 
           <div className="modal-left">
             <h2 className="modal-title">{title}</h2>
@@ -127,13 +129,20 @@ export default function BookModal({ isOpen, onClose, bookId }) {
               borderColor="white"
               style={{ marginLeft: '75%', borderRadius: '100px' }}
             >
-              <span style={{ color: 'white', fontWeight: 'bold', fontSize: '20px' }}>
+              <span
+                style={{ color: 'white', fontWeight: 'bold', fontSize: '20px' }}
+              >
                 {progress ?? 0}%
               </span>
             </DottedCard>
 
             {/* 학습 박스 */}
-            <DottedCard width="95%" height="30%" bgColor="#fff5dd" borderColor="orange">
+            <DottedCard
+              width="95%"
+              height="30%"
+              bgColor="#fff5dd"
+              borderColor="orange"
+            >
               <div className="learning-box">
                 <p className="plot-text">{plot}</p>
 
@@ -147,7 +156,9 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                     ))
                   ) : interactions ? (
                     <span className="word-tag">
-                      {typeof interactions === 'object' ? (interactions.action ?? '') : String(interactions)}
+                      {typeof interactions === 'object'
+                        ? interactions.action ?? ''
+                        : String(interactions)}
                     </span>
                   ) : null}
                 </div>
@@ -170,7 +181,12 @@ export default function BookModal({ isOpen, onClose, bookId }) {
             </DottedCard>
 
             {/* 버튼 카드 */}
-            <DottedCard width="95%" height="30%" bgColor="#023F86" borderColor="white">
+            <DottedCard
+              width="95%"
+              height="30%"
+              bgColor="#023F86"
+              borderColor="white"
+            >
               <div className="button-group">
                 {/* 말하기 / 행동하기 */}
                 <div className="button-row">
@@ -178,9 +194,20 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                     <span className="btn-label">말하기</span>
                     <button
                       className="btn-icon"
-                      onClick={() => setSpeakActive(!speakActive)}
+                      // onClick={() => setSpeakActive(!speakActive)}
+                      onClick={() => {
+                        const next = !speakActive;
+                        setSpeakActive(next);
+                        console.log(
+                          '📢 speakActive 상태가 변경됨:',
+                          next ? 'ON' : 'OFF',
+                        );
+                      }}
                     >
-                      <img src={speakActive ? ModalGreen : ModalRed} alt="말하기 아이콘" />
+                      <img
+                        src={speakActive ? ModalGreen : ModalRed}
+                        alt="말하기 아이콘"
+                      />
                     </button>
                   </div>
 
@@ -190,20 +217,32 @@ export default function BookModal({ isOpen, onClose, bookId }) {
                       className="btn-icon"
                       onClick={() => setActActive(!actActive)}
                     >
-                      <img src={actActive ? ModalGreen : ModalRed} alt="행동하기 아이콘" />
+                      <img
+                        src={actActive ? ModalGreen : ModalRed}
+                        alt="행동하기 아이콘"
+                      />
                     </button>
                   </div>
                 </div>
 
                 {/* 책 읽어주기 */}
                 <div className="button-row">
-                  <div className={`btn-wrapper expand-btn ${readActive ? 'open' : ''}`}>
+                  <div
+                    className={`btn-wrapper expand-btn ${
+                      readActive ? 'open' : ''
+                    }`}
+                  >
                     <span className="btn-label">책 읽어주기</span>
                     <button className="btn-icon" onClick={handleToggleRead}>
-                      <img src={readActive ? ModalGreen : ModalRed} alt="toggle" />
+                      <img
+                        src={readActive ? ModalGreen : ModalRed}
+                        alt="toggle"
+                      />
                     </button>
 
-                    <div className={`expand-content ${readActive ? 'open' : ''}`}>
+                    <div
+                      className={`expand-content ${readActive ? 'open' : ''}`}
+                    >
                       {['엄마', '아빠', '친구'].map((kor) => (
                         <button
                           key={kor}
