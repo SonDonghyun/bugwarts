@@ -504,10 +504,14 @@ export default function ReadPage() {
         <StoryMapBtn onClick={() => setIsStoryMapOpen(true)} />
       )}
       {/* FollowSpeak 모달 - 말하기 모드(speakActive)일 때만 띄움 */}
-      {currentPageData?.readingSentence &&
+      {/* {currentPageData?.readingSentence &&
         useBookStore.getState().speakActive && (
           <FollowSpeak sentence={currentPageData.readingSentence} />
-        )}
+        )} */}
+
+      {speakActive && currentPageData?.readingSentence && (
+        <FollowSpeak sentence={currentPageData.readingSentence} />
+      )}
 
       {isStoryMapOpen && (
         <div
