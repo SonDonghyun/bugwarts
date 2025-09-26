@@ -56,6 +56,7 @@ export const useUserStore = create((set) => ({
 
       set({ myBooks: books, error: null });
     } catch (err) {
+      myBooks: [],
       console.error('내가 읽은 책 불러오기 실패:', err);
       set({ error: '내가 읽은 책 불러오기 실패' });
     }
@@ -76,7 +77,7 @@ export const useUserStore = create((set) => ({
     } catch (err) {
       console.error('최근 읽은 책 불러오기 실패:', err);
       set({
-        recentBooks: data.content,
+        recentBooks: [],
         recentBooksTotal: 0,
         error: '최근 읽은 책 불러오기 실패',
       });
@@ -149,7 +150,24 @@ export const useUserStore = create((set) => ({
       }
     } catch (err) {
       console.error(`${status} 불러오기 실패:`, err);
-      set({ error: `${status} 불러오기 실패` });
+      // ✅ 에러 시 해당 카테고리 데이터 제거
+      const statusMap = {
+      "COMPLETE": "complete",
+      "IN_PROGRESS": "inProgress",
+      "NOT_STARTED": "notStarted"
+      };
+
+      const key = statusMap[status];
+      if (key) {
+        set((state) => ({
+          progressBooks: { 
+            ...state.progressBooks, 
+            [key]: [] // 빈 배열로 초기화!
+          },
+          error: `${status} 불러오기 실패`
+        }));
+        set({ error: `${status} 불러오기 실패` });
+    }
     }
   },
   // 도서 검색

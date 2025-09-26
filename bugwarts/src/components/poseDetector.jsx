@@ -239,7 +239,7 @@ export default function PoseDetector({ onResult }) {
     const resultIdx = passed ? idx : -1;
 
     // 상위로 전달
-    onResult?.({ idx: resultIdx });
+    onResult?.({ idx: resultIdx + 1 });
   };
 
   // 화면엔 아무것도 안 보이게(비디오는 숨김 처리로만 유지)

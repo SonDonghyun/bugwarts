@@ -45,7 +45,6 @@ function FollowModal({ interaction = [] }) {
           {poseSrc ? (
             <>
               <img src={poseSrc} alt={action} className="followModal-pose" />
-              <p>{action}</p>
             </>
           ) : (
             <p>따라 할 동작이 없어요.</p>

@@ -1,9 +1,11 @@
 import './storyMap.css';
 
-function StoryMap() {
+function StoryMap({storyMap}) {
   return (
-    <div className="storyMap-container">따로는 하나의 행동을 따라해요</div>
-  );
+    <div className="storyMap-container">
+      {storyMap}
+    </div> );
 }
 
 export default StoryMap;
+
