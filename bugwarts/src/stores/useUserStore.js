@@ -56,6 +56,7 @@ export const useUserStore = create((set) => ({
 
       set({ myBooks: books, error: null });
     } catch (err) {
+      myBooks: [],
       console.error('내가 읽은 책 불러오기 실패:', err);
       set({ error: '내가 읽은 책 불러오기 실패' });
     }

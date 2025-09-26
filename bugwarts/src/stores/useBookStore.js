@@ -15,6 +15,8 @@ export const useBookStore = create(
     interactions: [],
     readingSentences: [],
     pages: [],
+    storyMaps: [],  
+    actActive: false,
 
     // 녹음 정보 state
     record: null,
@@ -34,6 +36,8 @@ export const useBookStore = create(
     setFileName: (fileName) => set({ fileName }),
 
     setSelectedReader: (reader) => set({ selectedReader: reader }),
+
+    setActActive: (actActive) => set({ actActive }),
 
     fetchBookDetail: async (bookId) => {
       try {
