@@ -5,7 +5,7 @@ function StoryMapBtn({onClick}) {
   // 🔑 onClick prop 받기
   return (
     <div>
-        <button onClick={onClick}>
+        <button type='button' onClick={onClick}>
             스토리맵버튼
         </button>
     </div>
