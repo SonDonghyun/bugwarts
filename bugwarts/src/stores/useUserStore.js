@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { fetchBookSearch } from '../api/index.js';
 import {
   fetchMyBooks,
   fetchRecentBooks,
@@ -21,6 +22,17 @@ export const useUserStore = create((set) => ({
     notStarted: [],
   },
   error: null,
+
+  // 검색 정보
+  keyword: null,
+  minpage: 0,
+  maxpage: 0,
+  protagonist: null,
+
+  setKeyword: (keyword) => set({ keyword }),
+  setMinpage: (minpage) => set({ minpage }),
+  setMaxpage: (maxpage) => set({ maxpage }),
+  setProtagonist: (protagonist) => set({ protagonist }),
 
   // 1. 내가 읽은 책
   loadMyBook: async () => {
@@ -140,5 +152,20 @@ export const useUserStore = create((set) => ({
       set({ error: `${status} 불러오기 실패` });
     }
   },
+  // 도서 검색
+  fetchBookSearch: async (page = 0, size = 10) => {
+    try {
+      const { keyword, minpage, maxpage, protagonist } = useUserStore.getState();
+      const res = await fetchBookSearch({ keyword, minpage, maxpage, protagonist, page, size });
 
+      set({
+        recommendBooksList: Array.isArray(res.data.content) ? res.data.content : [],
+        error: null
+      })
+      console.log(res);
+    } catch(err) {
+      console.error(`도서 검색 실패:`, err);
+      set({ recommendBooksList: [], error: '도서 검색 실패' });
+    }
+  }
 }));
