@@ -27,6 +27,10 @@ export const useBookStore = create(
     // 오늘의 책 정보 state
     books: [],
 
+    // 말하기 모드 state
+    speakActive: false,
+    setSpeakActive: (value) => set({ speakActive: value }),
+
     // 에러 state
     error: null,
 

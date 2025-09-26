@@ -28,11 +28,13 @@ export default function BookModal({ isOpen, onClose, bookId }) {
     fetchBookDetail,
     setSelectedReader,
     setBookId,
+    speakActive,
+    setSpeakActive,
   } = useBookStore();
 
   const { isLoggedIn } = useAuthStore();
 
-  const [speakActive, setSpeakActive] = useState(false);
+  // const [speakActive, setSpeakActive] = useState(false);
   const [actActive, setActActive] = useState(false);
 
   // ✅ 읽어주기 토글/목소리 선택 상태
