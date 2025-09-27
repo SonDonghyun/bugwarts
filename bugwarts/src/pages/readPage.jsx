@@ -12,7 +12,7 @@ import prePage from '../assets/prePage.png';
 import nextPage from '../assets/nextPage.png';
 import Book from '../assets/Book.png';
 import home from '../assets/home.png';
-import { fetchTtsObjectUrl } from '../api';
+import { fetchTtsObjectUrl, fetchMyRecordingPlayableUrl } from '../api';
 import { useUserStore } from '../stores/useUserStore';
 import StoryMapBtn from '../components/StoryMapBtn';
 import StoryMap from '../components/storyMap';
@@ -38,21 +38,20 @@ export default function ReadPage() {
   const [selectedAac, setSelectedAac] = useState(null);
   const modalRef = useRef(null);
 
-  // 낭독 설정: 로컬스토리지에서 로드 (없으면 기본 false/친구)
+  // 🔊 낭독 설정: 로컬스토리지에서 로드 (없으면 기본 false/친구)
   const [narrationEnabled, setNarrationEnabled] = useState(
     localStorage.getItem('narrationEnabled') === 'true'
   );
   const [narrationVoice, setNarrationVoice] = useState(
-    localStorage.getItem('narrationVoice') || 'friend'
+    localStorage.getItem('narrationVoice') || 'friend' // mom|dad|friend|me
   );
 
-  // UI → 실제 TTS 보이스명 매핑
-  const voiceNameByUi = {
-    mom: 'shimmer',
-    dad: 'onyx',
-    friend: 'sage',
-  };
-  const actualVoice = voiceNameByUi[narrationVoice] ?? 'nova';
+  // UI 키 → 백엔드 TTS 보이스명 매핑 (백엔드 /tts/input?voice=...)
+  const VOICE_NAME = { mom: 'shimmer', dad: 'onyx', friend: 'sage' };
+  const getTtsVoiceName = (voiceKey) => VOICE_NAME[voiceKey] ?? 'shimmer'; // 기본 엄마
+  const isMeVoice = narrationVoice === 'me';
+  // StoryMap 등에 전달할 음성(‘나’는 엄마로 폴백)
+  const actualVoice = isMeVoice ? getTtsVoiceName('mom') : getTtsVoiceName(narrationVoice);
 
   // Zustand에서 데이터 가져오기
   const { updatePage, increaseAAC } = useUserStore();
@@ -66,7 +65,6 @@ export default function ReadPage() {
     actActive,
     speakActive,
     setSpeakActive,
-    readingSentences,
   } = useBookStore();
 
   // 페이지 진입 시 store에서 데이터 가져오기
@@ -79,17 +77,14 @@ export default function ReadPage() {
   const [isStoryMapOpen, setIsStoryMapOpen] = useState(false);
 
   // 현재 페이지 데이터
-  const currentContent =
-    pages.find((p) => p.pageNumber === currentPage)?.content || '';
-
   const currentPageData = pages.find((p) => p.pageNumber === currentPage);
+  const currentContent = currentPageData?.content || '';
 
   // 현재 페이지의 발화 문장만 사용
   const currentPageSentence =
     typeof currentPageData?.readingSentence === 'string'
       ? currentPageData.readingSentence.trim()
-      : ''; // [CHANGED]
-
+      : '';
 
   const hasInteractions =
     Array.isArray(currentPageData?.interactionList) &&
@@ -100,7 +95,6 @@ export default function ReadPage() {
     : null;
 
   const interactionsEnabled = actActive && hasInteractions;
-
   const showSuccessLottie =
     interactionsEnabled && showSuccessAnimation && successAnimationData;
 
@@ -124,9 +118,7 @@ export default function ReadPage() {
   // PoseDetector 결과 핸들러
   const handlePoseResult = useCallback(
     ({ idx } = {}) => {
-      if (poseDetectionDisabled) {
-        return;
-      }
+      if (poseDetectionDisabled) return;
 
       if (!interactionsEnabled || !firstInteractionId) {
         setPoseMatched(false);
@@ -320,91 +312,117 @@ export default function ReadPage() {
   }, [isModalOpen]);
 
   /* =======================
-     🔊 TTS 자동 낭독
+     🔊 TTS/녹음 낭독
   ======================= */
   const ttsAudioRef = useRef(new Audio());
-  const lastUrlRef = useRef(null);
+  const lastUrlRef = useRef(null);      // 마지막 재생 URL (blob 또는 http)
   const stopFlagRef = useRef(false);
   const speakSeqRef = useRef(0);
-  const devSkipFirstRunRef = useRef(process.env.NODE_ENV === 'development');
+  const devSkipFirstRunRef = useRef(import.meta.env?.MODE === 'development');
 
-  const playOnce = (objectUrl) =>
+  const revokeIfBlob = (url) => {
+    if (url && typeof url === 'string' && url.startsWith('blob:')) {
+      try { URL.revokeObjectURL(url); } catch {}
+    }
+  };
+
+  const playOnce = (objectOrHttpUrl) =>
     new Promise((resolve, reject) => {
       const a = ttsAudioRef.current;
       a.playbackRate = 0.9;
       a.volume = 0.5;
-      a.src = objectUrl;
-      a.onended = () => resolve(); 
-      // a.onended = () => {
-      //   setSpeakActive(true);
-      //   resolve();
-      // };
+      a.src = objectOrHttpUrl;
+      a.onended = () => resolve();
       a.onerror = (e) => reject(e);
       a.play().catch(reject);
     });
 
-  const speakBySentences = async (text, mySeq) => {
-    if (!text?.trim()) return;
+  // 페이지의 내 녹음 URL 가져오기: 우선 페이지 데이터 필드, 없으면 API 조회
+  const resolveMyRecordingUrl = async () => {
+    // 페이지 데이터에 이미 들어있다면 우선 사용
+    const inline =
+      currentPageData?.myRecordingUrl ||
+      currentPageData?.memberAudioUrl ||
+      null;
+    if (inline) return inline;
 
-    const sentences =
-      text.replace(/\n+/g, ' ').match(/[^.!?…]+[.!?…]?/g) || [text];
+    // 없으면 API 조회 (/recordings/my?bookId=..&page=..)
+    return await fetchMyRecordingPlayableUrl(bookId, currentPage);
+  };
+
+  // voiceKey: 'mom' | 'dad' | 'friend' | 'me'
+  const speakPage = async (text, mySeq, voiceKey) => {
+    if (!text?.trim()) return;
 
     stopFlagRef.current = false;
     setFollowReady(false);
+
+    // 1) '나'면 내 녹음 우선
+    if (voiceKey === 'me') {
+      try {
+        const recUrl = await resolveMyRecordingUrl();
+        if (stopFlagRef.current || speakSeqRef.current !== mySeq) {
+          if (recUrl?.startsWith?.('blob:')) revokeIfBlob(recUrl);
+          return;
+        }
+        if (recUrl) {
+          lastUrlRef.current = recUrl;
+          try { await playOnce(recUrl); } catch (e) { console.warn('내 녹음 재생 실패:', e); }
+          if (!stopFlagRef.current && speakSeqRef.current === mySeq) setFollowReady(true);
+          return; // 녹음이 있으면 여기서 끝
+        }
+      } catch (e) {
+        console.warn('내 녹음 조회 실패:', e);
+      }
+      // 녹음 없으면 엄마 음성으로 폴백
+      voiceKey = 'mom';
+    }
+
+    // 2) TTS (엄마/아빠/친구, 혹은 폴백된 엄마)
+    const voiceName = getTtsVoiceName(voiceKey);
+    const sentences = text.replace(/\n+/g, ' ').match(/[^.!?…]+[.!?…]?/g) || [text];
 
     for (const raw of sentences) {
       if (stopFlagRef.current || speakSeqRef.current !== mySeq) break;
       const s = raw.trim();
       if (!s) continue;
-
       try {
-        if (lastUrlRef.current) URL.revokeObjectURL(lastUrlRef.current);
+        // 기존 blob URL 정리
+        revokeIfBlob(lastUrlRef.current);
 
-        const url = await fetchTtsObjectUrl(s, actualVoice);
-
+        const url = await fetchTtsObjectUrl(s, voiceName); // 백엔드 /tts/input 사용
         if (stopFlagRef.current || speakSeqRef.current !== mySeq) {
-          URL.revokeObjectURL(url);
+          revokeIfBlob(url);
           break;
         }
-
         lastUrlRef.current = url;
         await playOnce(url);
       } catch (e) {
-        console.warn('TTS 문장 재생 실패:', e);
+        console.warn('TTS 재생 실패:', e);
       }
     }
 
-    if (
-      !stopFlagRef.current &&
-      speakSeqRef.current === mySeq &&
-      lastUrlRef.current
-    ) {
-      URL.revokeObjectURL(lastUrlRef.current);
-      lastUrlRef.current = null;
-    }
     if (!stopFlagRef.current && speakSeqRef.current === mySeq) {
+      revokeIfBlob(lastUrlRef.current);
+      lastUrlRef.current = null;
       setFollowReady(true);
     }
   };
 
   const stopTts = () => {
     stopFlagRef.current = true;
-    try {
-      ttsAudioRef.current.pause();
-    } catch {}
-    if (lastUrlRef.current) {
-      URL.revokeObjectURL(lastUrlRef.current);
-      lastUrlRef.current = null;
-    }
+    try { ttsAudioRef.current.pause(); } catch {}
+    revokeIfBlob(lastUrlRef.current);
+    lastUrlRef.current = null;
     setFollowReady(false);
   };
 
-  useEffect(() => {
-    return () => stopTts();
-  }, []);
+  // 컴포넌트 unmount 시 정리
+  useEffect(() => () => stopTts(), []);
 
+  // 📌 스위치 ON일 때만 낭독, 음성 변경/페이지 변경 시 다시 실행
   useEffect(() => {
-    if (!narrationEnabled) return;
+    if (!narrationEnabled) return; // 스위치 OFF면 아무것도 안 함
 
     if (devSkipFirstRunRef.current) {
       devSkipFirstRunRef.current = false;
@@ -413,27 +431,33 @@ export default function ReadPage() {
 
     const mySeq = ++speakSeqRef.current;
     stopTts();
-    speakBySentences(currentContent, mySeq);
+    speakPage(currentContent, mySeq, narrationVoice);
 
     return () => {
       speakSeqRef.current++;
       stopTts();
     };
-  }, [currentPage, currentContent, narrationEnabled, actualVoice]);
+  }, [currentPage, currentContent, narrationEnabled, narrationVoice]);
 
+  // 다른 탭/창에서 모달이 설정 바꾸었을 때 동기화
   useEffect(() => {
     const onStorage = (e) => {
-      if (e.key === 'narrationEnabled')
-        setNarrationEnabled(e.newValue === 'true');
-      if (e.key === 'narrationVoice')
-        setNarrationVoice(e.newValue || 'friend');
+      if (e.key === 'narrationEnabled') setNarrationEnabled(e.newValue === 'true');
+      if (e.key === 'narrationVoice') setNarrationVoice(e.newValue || 'friend');
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
+  // 스토어의 selectedReader가 들어오면 동기화(같은 탭 내 변경)
+  useEffect(() => {
+    if (selectedReader && selectedReader !== narrationVoice) {
+      setNarrationVoice(selectedReader); // mom|dad|friend|me
+    }
+  }, [selectedReader]); 
+
   /* =======================
-     JSX 반환
+     JSX
   ======================= */
   return (
     <div className="readBook-container">
@@ -575,7 +599,7 @@ export default function ReadPage() {
         <StoryMapBtn onClick={() => setIsStoryMapOpen(true)} />
       )}
 
-      {/* FollowSpeak 모달 */}
+      {/* FollowSpeak 모달: TTS/녹음 재생 완료 후 표시 */}
       {speakActive && followReady && !!currentPageSentence && (
         <div
           className="followSpeak-overlay"
@@ -592,13 +616,8 @@ export default function ReadPage() {
           </div>
         </div>
       )}
-      {/* {speakActive &&
-        Array.isArray(readingSentences) &&
-        readingSentences.length > 0 && (
-          <FollowSpeak sentence={readingSentences[currentPage - 1]?.readingSentence} />
-        )} */}
 
-      {/* StoryMap 모달 */}
+      {/* StoryMap 모달 (나=엄마로 폴백) */}
       {isStoryMapOpen && (
         <div
           className="storyMap-overlay"
@@ -608,7 +627,8 @@ export default function ReadPage() {
             <StoryMap
               storyMap={currentPageData.storyMap}
               voice={actualVoice}
-              autoRead={true} />
+              autoRead={true}
+            />
             <button
               className="storyMap-close"
               onClick={() => setIsStoryMapOpen(false)}
