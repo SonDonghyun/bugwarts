@@ -99,6 +99,16 @@ export default function ReadPage() {
   const showSuccessLottie =
     interactionsEnabled && showSuccessAnimation && successAnimationData;
 
+  // ✅ BookModal이 저장한 speak/act를 로컬스토리지에서 불러와 스토어에 반영
+  const [togglesHydrated, setTogglesHydrated] = useState(false);
+  useEffect(() => {
+    const s = localStorage.getItem('speakActive');
+    const a = localStorage.getItem('actActive');
+    if (s !== null) setSpeakActive(s === 'true');
+    if (a !== null) setActActive(a === 'true');
+    setTogglesHydrated(true);
+  }, [setSpeakActive, setActActive]);
+
   // ✅ 로띠 JSON 불러오기
   useEffect(() => {
     let isMounted = true;
@@ -340,14 +350,13 @@ export default function ReadPage() {
 
   // 페이지의 내 녹음 URL 가져오기: 우선 페이지 데이터 필드, 없으면 API 조회
   const resolveMyRecordingUrl = async () => {
-    // 페이지 데이터에 이미 들어있다면 우선 사용
     const inline =
       currentPageData?.myRecordingUrl ||
       currentPageData?.memberAudioUrl ||
       null;
     if (inline) return inline;
 
-    // 없으면 API 조회 (/recordings/my?bookId=..&page=..)
+    // 없으면 API 조회
     return await fetchMyRecordingPlayableUrl(bookId, currentPage);
   };
 
@@ -440,22 +449,15 @@ export default function ReadPage() {
     };
   }, [currentPage, currentContent, narrationEnabled, narrationVoice]);
 
-  // 다른 탭/창에서 모달이 설정 바꾸었을 때 동기화
-  useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === 'narrationEnabled') setNarrationEnabled(e.newValue === 'true');
-      if (e.key === 'narrationVoice') setNarrationVoice(e.newValue || 'friend');
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  // ❌ 읽는 중엔 설정 변경 반영 금지: storage 동기화 제거
+  // (의도적으로 없음)
 
   // 스토어의 selectedReader가 들어오면 동기화(같은 탭 내 변경)
   useEffect(() => {
     if (selectedReader && selectedReader !== narrationVoice) {
       setNarrationVoice(selectedReader); // mom|dad|friend|me
     }
-  }, [selectedReader]); 
+  }, [selectedReader]);
 
   /* =======================
      JSX

@@ -1,3 +1,4 @@
+// src/components/BookModal.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './BookModal.css';
@@ -46,6 +47,15 @@ export default function BookModal({ isOpen, onClose, bookId }) {
     }
   }, [isOpen, bookId, fetchBookDetail, setBookId]);
 
+  // ✅ 모달 열릴 때 이전 토글 상태 복구 (있으면)
+  useEffect(() => {
+    if (!isOpen) return;
+    const s = localStorage.getItem('speakActive');
+    const a = localStorage.getItem('actActive');
+    if (s !== null) setSpeakActive(s === 'true');
+    if (a !== null) setActActive(a === 'true');
+  }, [isOpen, setSpeakActive, setActActive]);
+
   if (!isOpen) return null;
 
   const persistNarrationPrefs = (enabled, korLabelOrNull) => {
@@ -66,18 +76,22 @@ export default function BookModal({ isOpen, onClose, bookId }) {
 
   const handleSelectVoice = (kor) => {
     setSelectedKor(kor);
-    const key = voiceMap[kor]; // mom|dad|friend|me
-    setSelectedReader(key);    // 스토어에도 동일 키로 저장
+    const key = voiceMap[kor];    // mom|dad|friend|me
+    setSelectedReader(key);       // 스토어에도 저장
     if (readActive) persistNarrationPrefs(true, kor);
   };
 
   const startReading = () => {
-    // 시작 전 최종 동기화
+    // 시작 전 최종 동기화 (읽는 동안엔 바뀌지 않음)
     persistNarrationPrefs(readActive, selectedKor);
-    const key = selectedKor ? voiceMap[selectedKor] : (localStorage.getItem('narrationVoice') || 'friend');
+    const key =
+      selectedKor ? voiceMap[selectedKor] : (localStorage.getItem('narrationVoice') || 'friend');
     setSelectedReader(key);
+
+    // ✅ 말하기/행동하기 최종 선택값 저장 → ReadPage가 읽어서 적용
     localStorage.setItem('speakActive', String(speakActive));
     localStorage.setItem('actActive', String(actActive));
+
     navigate('/read');
   };
 
@@ -174,7 +188,10 @@ export default function BookModal({ isOpen, onClose, bookId }) {
 
                 <div className="btn-wrapper">
                   <span className="btn-label">행동하기</span>
-                  <button className="btn-icon" onClick={() => setActActive(!actActive)}>
+                  <button
+                    className="btn-icon"
+                    onClick={() => setActActive(!actActive)}
+                  >
                     <img src={actActive ? ModalGreen : ModalRed} alt="행동하기" />
                   </button>
                 </div>
@@ -210,7 +227,14 @@ export default function BookModal({ isOpen, onClose, bookId }) {
             height="7%"
             bgColor="#DC0527"
             borderColor="white"
-            style={{ marginLeft: '64%', borderRadius: '100px', marginTop: '5%', cursor: 'pointer', zIndex: 2000, position: 'relative' }}
+            style={{
+              marginLeft: '64%',
+              borderRadius: '100px',
+              marginTop: '5%',
+              cursor: 'pointer',
+              zIndex: 2000,
+              position: 'relative'
+            }}
           >
             <div
               style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
