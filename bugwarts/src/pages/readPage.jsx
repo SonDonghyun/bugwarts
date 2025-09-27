@@ -65,6 +65,7 @@ export default function ReadPage() {
     actActive,
     speakActive,
     setSpeakActive,
+    setActActive,
   } = useBookStore();
 
   // 페이지 진입 시 store에서 데이터 가져오기
@@ -574,7 +575,7 @@ export default function ReadPage() {
       )}
 
       {/* VoiceModal (녹음) — 말하기 ON일 때만 마운트 */}
-      {speakActive && (
+      {togglesHydrated && speakActive && (
         <div className="read-voiceModal">
           <VoiceModal
             key={`${bookId}-${currentPage}`}   // 페이지 바뀌면 녹음 세션 초기화
