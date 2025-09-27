@@ -76,6 +76,8 @@ export default function BookModal({ isOpen, onClose, bookId }) {
     persistNarrationPrefs(readActive, selectedKor);
     const key = selectedKor ? voiceMap[selectedKor] : (localStorage.getItem('narrationVoice') || 'friend');
     setSelectedReader(key);
+    localStorage.setItem('speakActive', String(speakActive));
+    localStorage.setItem('actActive', String(actActive));
     navigate('/read');
   };
 
