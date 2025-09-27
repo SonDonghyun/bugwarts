@@ -127,27 +127,26 @@ export const fetchTtsObjectUrl = async (text, voice = 'shimmer') => {
 // 내 녹음 URL(있으면 우선 사용) 조회 유틸
 // 200(JSON:{url}) 또는 200(audio/*) 또는 404(없음)을 가정
 // 필요 시 백엔드에서 GET /api/member-page/record-url?bookId=&pageNumber= 구현
+// ✅ 새로 추가: 내 녹음 URL 조회 (없으면 null)
 export const fetchMyRecordingPlayableUrl = async (bookId, pageNumber) => {
   try {
     const res = await axios.get(`${BASE_URL}/member-page/record-url`, {
       params: { bookId, pageNumber },
-      responseType: 'arraybuffer', // JSON도, audio도 모두 수용
+      responseType: 'arraybuffer',                // JSON/오디오 모두 처리
       validateStatus: (s) => (s >= 200 && s < 300) || s === 404,
     });
 
     if (res.status === 404) return null;
 
     const ctype = res.headers['content-type'] || '';
-    // JSON이면 {url} 파싱
     if (ctype.includes('application/json')) {
       const text = new TextDecoder().decode(res.data);
       const obj = JSON.parse(text || '{}');
-      return obj.url || null;
+      return obj.url || null;                    // 퍼블릭/프리사인 URL
     }
-    // 오디오면 blob URL 생성
     if (ctype.startsWith('audio/')) {
       const blob = new Blob([res.data], { type: ctype });
-      return URL.createObjectURL(blob);
+      return URL.createObjectURL(blob);          // blob:...
     }
     return null;
   } catch (e) {
