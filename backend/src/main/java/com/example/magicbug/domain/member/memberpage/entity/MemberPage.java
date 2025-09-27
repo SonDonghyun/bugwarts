@@ -62,7 +62,7 @@ public class MemberPage{
     @JoinColumn(name = "page_id", nullable = false)
     private Page page;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, columnDefinition = "TEXT")
     @Comment("녹음 파일 URL")
     private String url;
 
