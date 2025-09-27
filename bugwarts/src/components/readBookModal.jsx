@@ -52,7 +52,7 @@ function readBookModal({ children, selectedAac }) {
                 loop
                 play
                 animationData={lottieData}
-                style={{ width: 200, height: 200 }}
+                style={{ width: 300, height: 300 }}
               />
             )}
           </div>

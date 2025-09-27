@@ -46,7 +46,7 @@
   text-align: center;
   word-break: keep-all; /* 한글 단어 중간에서 줄바꿈 금지 */
   overflow-wrap: break-word; /* 필요하면 줄바꿈 */
-  padding: 0 80px;
+  padding: 0 70px;
 }
 
 .storyMap-content > * {
