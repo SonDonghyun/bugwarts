@@ -24,16 +24,28 @@ public class MemberPageService {
 
 
     @Transactional
-  public MemberPage saveRecordingByBookAndPageNumber(Long memberId, Long bookId, Integer pageNumber, String fileName) {
-              Member user = memberRepository.findById(memberId)
-                      .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
-              Page page = pageRepository.findByBook_IdAndPageNumber(bookId, pageNumber)
-                      .orElseThrow(() -> new IllegalArgumentException("해당 페이지가 없습니다."));
+    public MemberPage saveRecordingByBookAndPageNumber(Long memberId, Long bookId, Integer pageNumber, String fileName) {
+        Member user = memberRepository.findById(memberId)
+            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+        Page page = pageRepository.findByBook_IdAndPageNumber(bookId, pageNumber)
+            .orElseThrow(() -> new IllegalArgumentException("해당 페이지가 없습니다."));
 
-                  String fileUrl = "https://" + bucketName + ".s3.amazonaws.com/녹음/" + fileName;
+        String fileUrl = "https://" + bucketName + ".s3.amazonaws.com/녹음/" + fileName;
 
-                  return memberPageRepository.findByMemberAndPage(user, page)
-                      .map(mp -> { mp.updateUrl(fileUrl); return mp; })
-                      .orElseGet(() -> memberPageRepository.save(MemberPage.of(user, page, fileUrl)));
-          }
+        return memberPageRepository.findByMemberAndPage(user, page)
+            .map(mp -> { mp.updateUrl(fileUrl); return mp; })
+            .orElseGet(() -> memberPageRepository.save(MemberPage.of(user, page, fileUrl)));
+    }
+
+    @Transactional(readOnly = true)
+    public String getRecordingUrlByBookAndPageNumber(Long memberId, Long bookId, Integer pageNumber) {
+        Member member = memberRepository.findById(memberId)
+            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자"));
+        Page page = pageRepository.findByBook_IdAndPageNumber(bookId, pageNumber)
+            .orElseThrow(() -> new IllegalArgumentException("페이지가 존재하지 않음"));
+
+        return memberPageRepository.findByMemberAndPage(member, page)
+            .map(MemberPage::getUrl)
+            .orElse(null);
+    }
 }
