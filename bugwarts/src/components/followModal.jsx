@@ -4,7 +4,7 @@ import DottedCard from './dottedCard';
 const POSE_ASSETS = {
   '부탁하다': '/interactions/pray.png',
   '기도하다': '/interactions/pray.png',
-  '달리다': '/interactions/greet.gif',
+  '달리다': '/interactions/run.gif',
   '상상하다': '/interactions/think.png',
   '생각하다': '/interactions/think.png',
   '힘을 내다': '/interactions/cheer.png',
