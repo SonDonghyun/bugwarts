@@ -17,13 +17,19 @@ function Board() {
     <div className="board-container">
       <div className="board-box">
         {books.map((book) => (
-          <div
-            key={book.bookId}
-            className="book-card"
-            onClick={() => handleBookClick(book)}
-          >
-            <img src={book.cover} alt={book.title} className="book-cover" />
-          </div>
+          <>
+            <div
+              key={book.bookId}
+              className="book-card"
+              onClick={() => handleBookClick(book)}
+            >
+              <img src={book.cover} alt={book.title} className="book-cover" />
+            </div>
+            <div className='book-title'>
+              {book.title}
+            </div>
+          </>
+          
         ))}
       </div>
 
