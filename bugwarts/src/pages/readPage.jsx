@@ -91,6 +91,13 @@ export default function ReadPage() {
     Array.isArray(currentPageData?.interactionList) &&
     currentPageData.interactionList.length > 0;
 
+  const pageUrl = currentPageData?.pageUrl ?? '';
+  const pageUrlExtension =
+    typeof pageUrl === 'string'
+      ? pageUrl.split('#')[0]?.split('?')[0]?.split('.').pop()?.toLowerCase()
+      : '';
+  const isVideoBackground = hasInteractions && pageUrlExtension === 'mp4';
+
   const firstInteractionId = hasInteractions
     ? currentPageData.interactionList?.[0]?.interactionId
     : null;
@@ -179,7 +186,7 @@ export default function ReadPage() {
   // 🎬 Video 제어
   useEffect(() => {
     const videoEl = videoRef.current;
-    if (!videoEl) return;
+    if (!videoEl || !isVideoBackground) return;
 
     const setToEndFrame = () => {
       if (!Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
@@ -221,11 +228,19 @@ export default function ReadPage() {
         } catch {}
       }
     }
-  }, [shouldPlayVideo, actActive, currentPage, currentPageData?.pageUrl, poseDetectionDisabled, videoHasEnded]);
+  }, [
+    shouldPlayVideo,
+    actActive,
+    currentPage,
+    currentPageData?.pageUrl,
+    poseDetectionDisabled,
+    videoHasEnded,
+    isVideoBackground,
+  ]);
 
   useEffect(() => {
     const videoEl = videoRef.current;
-    if (!videoEl) return;
+    if (!videoEl || !isVideoBackground) return;
 
     const handleEnded = () => {
       setVideoHasEnded(true);
@@ -242,7 +257,7 @@ export default function ReadPage() {
     return () => {
       videoEl.removeEventListener('ended', handleEnded);
     };
-  }, [currentPageData?.pageUrl]);
+  }, [currentPageData?.pageUrl, isVideoBackground]);
 
   // 🎬 Success Lottie 애니메이션 제어
   useEffect(() => {
@@ -469,7 +484,7 @@ export default function ReadPage() {
         <img src={Book} alt="book" className="read-back" />
         <div className="book-picture">
           {currentPageData?.pageUrl &&
-            (hasInteractions ? (
+            (isVideoBackground ? (
               <video
                 ref={videoRef}
                 src={currentPageData.pageUrl}
