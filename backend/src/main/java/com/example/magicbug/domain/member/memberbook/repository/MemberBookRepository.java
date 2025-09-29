@@ -76,17 +76,29 @@ public interface MemberBookRepository extends JpaRepository<MemberBook, MemberBo
         GROUP BY ba.book_id
     ),
     progress AS (
-        -- 5) 진행도/50% 이상 여부 계산
-        SELECT b.id AS book_id, b.title, b.cover, b.total_page, mb.read_page,
-               CASE
-                 WHEN b.total_page > 0
-                  AND (COALESCE(mb.read_page,0) / b.total_page) >= 0.5
-                 THEN 1 ELSE 0
-               END AS over50
+        -- 5) 진행도/50% 이상 여부 계산: "녹음한 페이지 수" 기준
+        -- member_page.url 이 존재하는 페이지를 '녹음함'으로 간주
+        SELECT
+            b.id AS book_id,
+            b.title,
+            b.cover,
+            b.total_page,
+            COALESCE(rec.rec_pages, 0) AS read_page,  -- 기존 read_page 자리에 녹음 개수 매핑
+            CASE
+              WHEN b.total_page > 0
+               AND (COALESCE(rec.rec_pages, 0)::decimal / b.total_page) >= 0.5
+              THEN 1 ELSE 0
+            END AS over50
         FROM book b
-        LEFT JOIN member_book mb
-          ON mb.member_id = :memberId
-         AND mb.book_id   = b.id
+        LEFT JOIN LATERAL (
+            SELECT COUNT(*) AS rec_pages
+            FROM page p
+            JOIN member_page mp
+              ON mp.page_id = p.id
+             AND mp.member_id = :memberId
+            WHERE p.book_id = b.id
+              AND mp.url IS NOT NULL
+        ) rec ON TRUE
     ),
     -- 6) 세 그룹으로 분리: (A)추천>0, (B)나머지(=0), (C)50%이상
     A_reco AS (
@@ -163,4 +175,9 @@ public interface MemberBookRepository extends JpaRepository<MemberBook, MemberBo
         @Param("kNeighbors") int kNeighbors,
         Pageable pageable
     );
+
+
+
+
+
 }
