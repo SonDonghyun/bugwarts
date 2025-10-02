@@ -7,6 +7,7 @@ import MyLibraryPage from './pages/myLibraryPage';
 import SearchPage from './pages/searchPage';
 import ReadPage from './pages/readPage';
 import MouseEffect from './components/MouseEffect';
+import AccessPage from './pages/accessPage';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="/read" element={<ReadPage />} />
+        <Route path="/access" element={<AccessPage />} />
       </Routes>
     </div>
   );
