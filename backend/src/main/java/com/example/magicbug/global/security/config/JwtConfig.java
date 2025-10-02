@@ -50,7 +50,7 @@ public class JwtConfig {
     }
 
     @Bean
-    public JwtParser refreshJwtParser(
+    public JwtParser jwtParser(
             @Value("${jwt.refresh.secret}") String refreshSecretBase64OrUrl,
             @Value("${jwt.auth.iss}") String issuer,
             @Value("${jwt.refresh.aud}") String refreshAud

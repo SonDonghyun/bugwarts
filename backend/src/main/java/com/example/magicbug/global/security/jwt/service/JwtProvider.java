@@ -1,11 +1,11 @@
 package com.example.magicbug.global.security.jwt.service;
 
 import io.jsonwebtoken.Jwts;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.crypto.SecretKey;
@@ -42,7 +42,7 @@ public class JwtProvider {
     private String refreshAudience;
 
     public String createAccessToken(
-        String userId,
+        Long memberId,
         Map<String, Object> claims
     ) {
         Instant now = Instant.now();        // Instant : UTC 기준의 절대 시각
@@ -54,7 +54,7 @@ public class JwtProvider {
 
         return Jwts.builder()
             .issuer(issuer)                             // iss
-            .subject(userId)                            // sub
+            .subject(String.valueOf(memberId))          // sub
             .audience().add(accessAudience).and()       // aud
             .issuedAt(Date.from(now))                   // iat
             .expiration(Date.from(exp))                 // exp
@@ -64,7 +64,10 @@ public class JwtProvider {
             .compact();                                 // JWT 생성
     }
 
-    public String createRefreshToken(String userId) {
+    public String createRefreshToken(
+        Long memberId,
+        String fid
+    ) {
         Instant now = Instant.now();
         Instant exp = now.plus(refreshExpiration);
         SecretKey key = hs256Key(refreshKey);
@@ -72,11 +75,12 @@ public class JwtProvider {
 
         return Jwts.builder()
             .issuer(issuer)
-            .subject(userId)
+            .subject(String.valueOf(memberId))
             .audience().add(refreshAudience).and()
             .issuedAt(Date.from(now))
             .expiration(Date.from(exp))
             .id(jti)
+            .claim("fid", fid)
             .signWith(key, Jwts.SIG.HS256)
             .compact();
     }
@@ -97,5 +101,13 @@ public class JwtProvider {
             throw new IllegalArgumentException("키 길이가 부족합니다.");
 
         return new SecretKeySpec(raw, "HmacSHA256");
+    }
+
+    public String issueDeviceId() {
+        return UUID.randomUUID().toString();
+    }
+
+    public Duration refreshTtl() {
+        return refreshExpiration;
     }
 }
